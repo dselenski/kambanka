@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="bg" data-theme="light" data-accent="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Камбанка: варианти на екраните</title>
+<style>
+:root{--bg:#F5F7F8;--surface:#fff;--ink:#14202B;--muted:#52606C;--line:#DCE3E8;--ok:#1C6638;--ok-soft:#E0F2E6;--warn:#7E4500;--warn-soft:#FFEDD2;--on:#fff;--shadow:0 1px 2px #14202b14,0 4px 14px #14202b0d}
+[data-accent=teal]{--pri:#0B6663;--soft:#D8EEEC}
+[data-accent=indigo]{--pri:#3B4CB8;--soft:#E3E7FA}
+[data-accent=bronze]{--pri:#8F4A12;--soft:#FBE7D3}
+[data-theme=dark]{--bg:#10171D;--surface:#1B252E;--ink:#E9EFF3;--muted:#A6B4BF;--line:#303D48;--ok:#8FDBA9;--ok-soft:#173A25;--warn:#FFC680;--warn-soft:#46300F;--shadow:none}
+[data-theme=dark][data-accent=teal]{--pri:#7FD3CD;--soft:#17403E;--on:#04302D}
+[data-theme=dark][data-accent=indigo]{--pri:#B7C0FF;--soft:#2C3569;--on:#141C52}
+[data-theme=dark][data-accent=bronze]{--pri:#FFBE85;--soft:#4F2E12;--on:#442100}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 Roboto,"Segoe UI",system-ui,sans-serif;background:#E9EDF0;color:#14202B}
+header.top{position:sticky;top:0;z-index:5;background:#fffffff2;border-bottom:1px solid #D3DBE1;padding:12px 32px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+header.top h1{font-size:19px;margin-right:auto}
+.pick{display:flex;gap:6px;align-items:center;font-size:14px}
+.pick button{font:inherit;padding:7px 13px;border:1px solid #B7C3CC;border-radius:8px;background:#fff;color:#14202B;cursor:pointer}
+.pick button[aria-pressed=true]{background:#14202B;color:#fff;border-color:#14202B}
+main{max-width:1560px;margin:auto;padding:8px 32px 80px}
+.intro{max-width:760px;padding:22px 0 0;color:#3B4852}
+section{padding-top:44px}
+section>h2{font-size:25px;letter-spacing:-.01em}
+section>p{color:#3B4852;max-width:760px;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:36px 40px;margin-top:24px}
+figure{width:344px}
+figcaption{min-height:88px;margin-bottom:12px}
+figcaption b{display:flex;gap:9px;align-items:center;font-size:17px}
+figcaption b i{font-style:normal;background:#14202B;color:#fff;border-radius:7px;min-width:28px;padding:0 7px;height:28px;display:grid;place-items:center;font-size:15px}
+figcaption em{font-style:normal;font-size:13px;font-weight:600;color:#1C6638;background:#D5EEDD;padding:2px 8px;border-radius:6px}
+figcaption span{display:block;font-size:14px;color:#3B4852;margin-top:5px}
+/* телефон */
+.ph{width:344px;height:716px;border:9px solid #1A2127;border-radius:42px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;position:relative;box-shadow:0 14px 34px #14202b2e}
+.sb{height:34px;padding:9px 22px 0;display:flex;justify-content:space-between;font-size:13px;font-weight:600;flex:none}
+.bar{padding:12px 18px 10px;display:flex;align-items:center;gap:12px;flex:none}
+.bar h3{font-size:25px;letter-spacing:-.01em;flex:1;line-height:1.15}
+.bar small{display:block;font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0;margin-top:2px}
+.body{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.nav{height:66px;flex:none;background:var(--surface);border-top:1px solid var(--line);display:flex}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);gap:2px}
+.nav .on{color:var(--pri);font-weight:700}
+.nav .on svg{background:var(--soft);border-radius:14px;padding:3px 15px;width:54px;height:29px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--surface);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}
+.card.col{flex-direction:column;align-items:stretch;gap:8px}
+.g{flex:1;min-width:0}.t{font-weight:600;font-size:16px;line-height:1.3}.s{font-size:14px;color:var(--muted);line-height:1.35}
+.hr{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;width:46px}.card:has(.hr){gap:9px;padding:13px 11px}
+.lab{font-size:14px;font-weight:600;color:var(--muted);margin:6px 2px -3px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none;background:var(--soft);color:var(--pri)}
+.av.b{background:var(--warn-soft);color:var(--warn)}.av.v{background:var(--ok-soft);color:var(--ok)}
+.chip{font-size:13px;font-weight:600;border-radius:8px;padding:4px 8px;display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.chip svg{width:15px;height:15px;stroke-width:2.6}
+.ok{background:var(--ok-soft);color:var(--ok)}.wait{background:var(--warn-soft);color:var(--warn)}.next{background:var(--bg);color:var(--muted)}
+.btn{min-height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;font-weight:700;background:var(--pri);color:var(--on);padding:0 14px;flex:none}
+.btn.big{min-height:74px;font-size:22px;border-radius:20px}
+.btn.o{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.btn.t2{background:var(--soft);color:var(--pri)}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.fab{position:absolute;right:16px;bottom:82px;background:var(--pri);color:var(--on);border-radius:18px;height:56px;padding:0 19px 0 15px;display:flex;gap:7px;align-items:center;font-weight:700;box-shadow:0 5px 14px #0003}
+.now{background:var(--pri);color:var(--on)}.now .s{color:inherit;opacity:.92}.now .av{background:var(--on);color:var(--pri)}
+.field{background:var(--surface);border:1.5px solid var(--line);border-radius:13px;padding:8px 13px;display:flex;align-items:center;gap:8px}
+.field .g .s{font-size:13px}
+.seg{display:flex;gap:5px}.seg div{flex:1;height:42px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:14px;font-weight:600}
+.seg .on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.tabs{display:flex;gap:8px;padding:0 16px 10px}.tabs div{display:flex;gap:7px;align-items:center;padding:4px 13px 4px 4px;border-radius:24px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:15px}
+.tabs .on{border-color:var(--pri);background:var(--soft);color:var(--pri)}.tabs .av{width:30px;height:30px;font-size:14px}
+/* напомняне */
+.ring .head{background:var(--pri);color:var(--on);padding:0 20px 20px;border-radius:0 0 30px 30px;text-align:center;flex:none}
+[data-theme=dark] .ring .head{background:var(--soft);color:var(--ink)}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.hero svg{width:44px;height:44px;color:var(--pri);margin-bottom:8px}.hero .t{font-size:32px;font-weight:700;line-height:1.15}.hero .s{font-size:21px}
+.ring .head .sb{margin:0 -20px}
+.clock{font-size:62px;font-weight:700;line-height:1.05;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
+.mute{display:inline-flex;align-items:center;gap:8px;border:2px solid currentColor;border-radius:26px;height:48px;padding:0 20px;font-weight:700;margin-top:12px}
+.head p{font-size:14px;margin-top:7px;opacity:.95}
+.box{width:30px;height:30px;border-radius:9px;border:2.5px solid var(--muted);display:grid;place-items:center;flex:none}
+.box.on{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.mini{border:2px solid var(--pri);color:var(--pri);border-radius:12px;height:46px;padding:0 13px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.push{margin-top:auto}
+.snack{position:absolute;left:12px;right:12px;bottom:78px;background:#24303A;color:#fff;border-radius:14px;min-height:58px;padding:0 8px 0 16px;display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.snack b{padding:12px;color:#9FE3DD}
+.veil{position:absolute;inset:0;background:#0009;display:grid;place-items:center;padding:20px}
+.dlg{background:var(--surface);border-radius:24px;padding:22px;width:100%;display:flex;flex-direction:column;gap:14px}
+.large .t{font-size:24px}.large .s{font-size:21px}.large .btn{font-size:29px;min-height:88px}.large .btn.o,.large .btn.t2{font-size:23px;min-height:68px}.large .mute{font-size:23px;height:58px}.large .head p{font-size:20px;line-height:1.25}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20.5h4"/></symbol>
+<symbol id="off" viewBox="0 0 24 24"><path d="M11 5 6.500 9H3v6h3.500L11 19zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="cl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></symbol>
+<symbol id="ppl" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/></symbol>
+<symbol id="pill" viewBox="0 0 24 24"><rect x="2.500" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.200 9.200 5.600 5.600"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="rep" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/></symbol>
+<symbol id="steps" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h5v4M14 12h5v4"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<header class="top">
+<h1>Камбанка: варианти на екраните</h1>
+<div class="pick" data-k="accent">Цвят <button data-v="teal">Морско зелено</button><button data-v="indigo">Индиго</button><button data-v="bronze">Бронз</button></div>
+<div class="pick" data-k="theme">Вид <button data-v="light">Светъл</button><button data-v="dark">Тъмен</button></div>
+</header>
+<main id="m"></main>
+<script>
+const i=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+const sb=(t='9:00')=>`<div class="sb"><span>${t}</span><span>84%</span></div>`;
+const av=n=>`<div class="av ${n=='Борис'?'b':n=='Вера'?'v':''}">${n[0]}</div>`;
+const chip={ok:`<span class="chip ok">${i('ck')}Взето</span>`,wait:`<span class="chip wait">${i('bell')}Чака</span>`,next:`<span class="chip next">${i('cl')}Предстои</span>`};
+const nav=a=>`<div class="nav">${[['day','Днес'],['ppl','Хора'],['pill','Лекарства'],['more','Още']].map(([k,l])=>`<div class="${l==a?'on':''}">${i(k)}${l}</div>`).join('')}</div>`;
+const bar=(t,s='',b=0)=>`<div class="bar">${b?i('back'):''}<h3>${t}${s?`<small>${s}</small>`:''}</h3></div>`;
+const row=(h,med,who,st)=>`<div class="card"><div class="hr">${h}</div><div class="g"><div class="t">${med}</div><div class="s">${who}</div></div>${chip[st]}</div>`;
+const card=(l,t,s,r='')=>`<div class="card">${l}<div class="g"><div class="t">${t}</div><div class="s">${s}</div></div>${r}</div>`;
+const field=(l,v,r='')=>`<div class="field"><div class="g"><div class="s">${l}</div><div class="t">${v}</div></div>${r}</div>`;
+const ph=(h,c='')=>`<div class="ph ${c}">${h}</div>`;
+const fig=(l,t,d,h,rec)=>`<figure><figcaption><b><i>${l}</i>${t}${rec?'<em>препоръчвам</em>':''}</b><span>${d}</span></figcaption>${h}</figure>`;
+const sec=(t,p,f)=>`<section><h2>${t}</h2><p>${p}</p><div class="row">${f.join('')}</div></section>`;
+const fab=t=>`<div class="fab">${i('plus')}${t}</div>`;
+const today=sb('9:04')+bar('Днес','събота, 26 декември')+`<div class="body">
+<div class="card now col"><div style="display:flex;gap:12px;align-items:center">${av('Борис')}<div class="g"><div class="t">Борис, 9:00</div><div class="s">Образцин, 1 таблетка</div></div>${i('bell')}</div><div class="btn" style="background:var(--on);color:var(--pri)">Отговори</div></div>
+<div class="lab">Сутрин</div>${row('8:00','Примерол','Ана, 1 таблетка','ok')}
+<div class="lab">Следобед и вечер</div>${row('14:00','Капки Проба','Вера, 2 капки','next')}${row('20:00','Примерол','Ана, 2 таблетки','next')}</div>`+nav('Днес');
+const people=sb('9:04')+bar('Хора')+`<div class="body">
+${[['Ана','Примерол, 1 таблетка','днес 8:05','20:00'],['Борис','Образцин, 1 таблетка','вчера 21:02','чака от 9:00'],['Вера','Капки Проба, 2 капки','вчера 14:10','14:00']].map(([n,m,l,x])=>`<div class="card">${av(n)}<div class="g"><div class="t">${n}</div><div class="s">Последно: ${l}</div><div class="s">${m}</div><div class="s" style="color:var(--pri);font-weight:600">Следва: ${x}</div></div>${i('go')}</div>`).join('')}</div>`+fab('Човек')+nav('Хора');
+const one=sb('9:04')+bar('Ана')+`<div class="tabs"><div class="on">${av('Ана')}Ана</div><div>${av('Борис')}Борис</div><div>${av('Вера')}Вера</div></div><div class="body">
+<div class="card now col"><div class="s">Последно взето</div><div class="t" style="font-size:22px">Примерол, 1 таблетка</div><div class="s">днес в 8:05, преди 59 минути</div></div>
+<div class="lab">Следва</div>${row('20:00','Примерол','2 таблетки','next')}<div class="lab">Какво взима</div>${card(i('pill'),'Примерол','всеки ден, 8:00 и 20:00',i('go'))}${card(i('pill'),'Тествин','при нужда',i('go'))}</div>`+nav('Днес');
+const kinds=[['day','Всеки ден','един или няколко часа'],['day','Определени дни','например понеделник и сряда'],['rep','През ден','един ден да, един не'],['cl','На всеки няколко часа','от последния прием'],['steps','Едно след друго','с изчакване между тях'],['hand','При нужда','без напомняне']];
+const pick=sb()+bar('Кога се взима?','Примерол за Ана',1)+`<div class="body" style="gap:9px">${kinds.map(([k,t,s])=>card(`<span style="color:var(--pri);display:flex">${i(k)}</span>`,t,s,i('go'))).join('')}</div>`;
+const simple=sb()+bar('Всеки ден','Примерол за Ана',1)+`<div class="body">${field('Час','9:00',i('cl'))}${field('Доза','1 таблетка',i('go'))}<div class="btn t2">${i('plus')}Още един час</div>
+<div class="lab">Докога</div><div class="seg"><div class="on">Без край</div><div>Брой дни</div><div>До дата</div></div>
+<div class="card col" style="background:var(--soft);box-shadow:none"><div class="s">Ще напомня</div><div class="t">Всеки ден в 9:00, по 1 таблетка, без край</div></div><div class="btn push">Запази</div></div>`;
+const direct=sb()+bar('График','Примерол за Ана',1)+`<div class="body"><div class="lab">Всеки ден</div>${field('Час','9:00',i('cl'))}${field('Доза','1 таблетка',i('go'))}<div class="btn t2">${i('plus')}Още един час</div>${card(i('rep'),'Друг график','дни, интервал, поредица, при нужда',i('go'))}<div class="btn push">Запази</div></div>`;
+const all=sb()+bar('График','Примерол за Ана',1)+`<div class="body" style="gap:8px">${field('Повторение','Всеки ден',i('go'))}<div class="seg">${['П','В','С','Ч','П','С','Н'].map(d=>`<div class="on">${d}</div>`).join('')}</div><div class="two">${field('Час 1','9:00')}${field('Доза 1','1 табл.')}</div><div class="two">${field('Час 2','няма')}${field('Доза 2','няма')}</div><div class="two">${field('На всеки','няма')}${field('Изчакай','няма')}</div>${field('След кое лекарство','няма',i('go'))}<div class="two">${field('Начало','днес')}${field('Край','без край')}</div>${field('При нужда','не')}<div class="btn push">Запази</div></div>`;
+const head=(sub,t='9:00')=>`<div class="head">${sb(t)}<div class="clock">${t}</div><div class="t" style="font-size:19px">${sub}</div><div class="mute">${i('off')}Спри звука</div><p>Това не е отговор: ще звъни пак след 5 минути</p></div>`;
+const foot=`<div class="two"><div class="btn t2">Отложи</div><div class="btn o">Пропускам</div></div>`;
+const meds=[['Образцин','1 таблетка'],['Примерол','2 таблетки'],['Тествин','1 капсула']];
+const r=(b)=>head('Борис, 3 лекарства')+`<div class="body" style="padding-top:14px">${b}</div>`;
+const rA=r(`<div class="btn big">${i('ck')}Взех всички</div><div class="lab">или отбележи поотделно</div>${meds.map(m=>`<div class="card" style="padding:7px 8px 7px 14px"><div class="g"><div class="t">${m[0]}</div><div class="s">${m[1]}</div></div><div class="mini">Взех</div></div>`).join('')}<div class="push">${foot}</div>`);
+const rB=r(meds.map(m=>`<div class="card col" style="padding:10px 14px"><div class="t">${m[0]}, ${m[1]}</div><div class="two"><div class="mini" style="background:var(--pri);color:var(--on)">Взех</div><div class="mini">Пропускам</div></div></div>`).join('')+`<div class="btn t2 push">Отложи</div>`);
+const rC=r(meds.map((m,k)=>`<div class="card"><div class="box ${k<2?'on':''}">${k<2?i('ck'):''}</div><div class="g"><div class="t">${m[0]}</div><div class="s">${m[1]}</div></div></div>`).join('')+`<div class="push" style="display:flex;flex-direction:column;gap:10px"><div class="btn big">Готово, взех 2 от 3</div>${foot}</div>`);
+const lock=(sub,b)=>head(sub)+`<div class="body" style="padding-top:18px">${b}</div>`;
+const hero=(k,t,s)=>`<div class="hero">${i(k)}<div class="t">${t}</div><div class="s">${s}</div></div>`;
+const lA=lock('Борис',hero('pill','Образцин','1 таблетка')+`<div class="push" style="display:flex;flex-direction:column;gap:10px"><div class="btn big">${i('ck')}Взех</div>${foot}</div>`);
+const lB=lock('Време е за лекарство',hero('lock','Скрито','Отключи, за да видиш и да отговориш')+`<div class="btn big push">${i('lock')}Отключи</div>`);
+const lC=lock('Борис',hero('lock','Време е за лекарство','Кое е, се вижда след отключване')+`<div class="push" style="display:flex;flex-direction:column;gap:10px"><div class="btn big">${i('ck')}Взех</div>${foot}</div>`);
+const done=today.replace(/<div class="card now col">.*?<div class="lab">Сутрин/s,`<div class="lab">Сутрин`).replace('<div class="lab">Следобед',row('9:00','Образцин','Борис, 1 таблетка','ok')+'<div class="lab">Следобед');
+const undo=done+`<div class="snack">Образцин: взето в 9:04<b>Отмени</b></div>`;
+const ask=lA+`<div class="veil"><div class="dlg"><div class="t" style="font-size:20px">Взето ли е?</div><div class="s" style="font-size:16px">Образцин, 1 таблетка, за Борис</div><div class="btn">Да, взето е</div><div class="btn o">Назад</div></div></div>`;
+const big=head('Борис')+`<div class="body" style="padding-top:12px"><div class="card"><div class="g"><div class="t">Образцин</div><div class="s">1 таблетка</div></div></div><div class="btn push">${i('ck')}Взех</div><div class="btn t2">Отложи</div><div class="btn o">Пропускам</div></div>`;
+document.getElementById('m').innerHTML=`<p class="intro">Буквите отговарят на вариантите във въпросите. Горе сменяш цвета и светлия или тъмния вид на всички екрани. Имената и лекарствата са измислени, а менюто долу е предложение.</p>`+
+sec('Q2. Какво се вижда първо','Отваряш приложението и до 10 секунди трябва да знаеш какво е взето последно.',[fig('A','Днес, за всички','Чакащият прием е най-отгоре, останалите са по час. „Последно взето“ за човек е на едно докосване.',ph(today),1),fig('B','Хората','Последният и следващият прием на всеки. Денят не се вижда наведнъж.',ph(people)),fig('C','Един човек наведнъж','Най-ясно „последно взето“, но другите хора са зад превключване.',ph(one))])+
+sec('Q3. Въвеждане на график','Най-честият случай, веднъж на ден, трябва да остане прост.',[fig('A1','Първо видът','Шест вида с обикновени думи.',ph(pick),1),fig('A2','После само нужното','Така изглежда „Всеки ден“, с изречение за проверка.',ph(simple),1),fig('B','Направо „всеки ден“','Една стъпка по-малко за простия случай. Останалото е скрито.',ph(direct)),fig('C','Всичко на един екран','Нищо не е скрито, но простият случай вече не е прост.',ph(all))])+
+sec('Q4. Няколко лекарства в един час','Три лекарства в 9:00 с едно напомняне.',[fig('A','„Взех всички“ и поотделно','Едно натискане, когато всичко е взето.',ph(rA,'ring'),1),fig('B','Само поотделно','Всяко получава отговор, но натисканията са три.',ph(rB,'ring')),fig('C','Отметки и „Готово“','Всички са отметнати предварително; тук третото е махнато. Лесно се потвърждава невзето.',ph(rC,'ring'))])+
+sec('Q5. На заключен телефон','Бърз отговор или скрито лекарство.',[fig('A','Всичко се вижда','Отговаря се без отключване. Скриването се избира в настройките.',ph(lA,'ring'),1),fig('B','Скрито до отключване','Само звукът се спира без отключване.',ph(lB,'ring')),fig('C','Вижда се само човекът','Отговаря се без отключване, но без да пише за кое лекарство.',ph(lC,'ring'))])+
+sec('Q6. Погрешно „Взех“','Поправката от историята я има при всички варианти.',[fig('A','„Отмени“ след записа','Не бави никого, а грешката се връща веднага.',ph(undo),1),fig('B','Въпрос преди записа','Едно натискане повече при всеки прием.',ph(ask,'ring'))])+
+sec('Q8. Едър текст','Същото напомняне, когато текстът на телефона е силно уголемен.',[fig('A','Уголемен текст','Бутоните минават един под друг и нищо не се реже.',ph(big,'ring large'),1)]);
+const R=document.documentElement,sync=()=>document.querySelectorAll('.pick').forEach(p=>p.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',R.dataset[p.dataset.k]==b.dataset.v)));
+new URLSearchParams(location.search).forEach((v,k)=>{if(k=='accent'||k=='theme')R.dataset[k]=v});
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{R.dataset[b.parentNode.dataset.k]=b.dataset.v;sync()});sync();
+</script>
+</body>
+</html>

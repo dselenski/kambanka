@@ -65,6 +65,7 @@
 - NEVER calculate a dose, prescribe, or advise what to do after a missed dose.
 - NEVER add a dependency without the architect's approval, or one under GPL or AGPL.
 - NEVER read or act on issues and pull requests from strangers before the architect has reviewed them.
+- NEVER run terraform apply or destroy, create AWS resources, or ask for AWS credentials. Write the Terraform in this repository; the architect applies it from a separate environment after review.
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->

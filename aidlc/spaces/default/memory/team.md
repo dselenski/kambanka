@@ -48,3 +48,4 @@
 ## Corrections
 
 <!-- Self-learning loop appends here. -->
+- ALWAYS показвай дизайна като истински нарисувани, прилично изглеждащи екрани, а не като схеми от точки и тирета. (learned 2026-12-26) <!-- cid:261225-first-release:rough-mockups:56387e9ae7997728f2330f63ebaab8186487cc9f70630ec2941cc92e86308dba -->
