@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="bg"><meta charset="utf-8"><title>Камбанка: архитектура</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.4 "Segoe UI",Roboto,sans-serif;background:#eef2f4;color:#14202b;padding:36px;width:1500px}
+h1{font-size:32px}h2{font-size:22px;margin:34px 0 12px}
+.lead{color:#52606c;font-size:18px;margin-top:4px}
+.zone{border-radius:20px;padding:20px;margin-top:14px;background:#fff;border:2px solid #dce3e8}
+.zone>b{font-size:19px}.zone>span{color:#52606c;margin-left:10px}
+.row{display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(4,1fr)}
+.box{border-radius:14px;padding:14px 16px;background:#eaf0f3}
+.box b{display:block;font-size:18px}.box small{font-size:15px;color:#33424e;display:block;margin-top:3px}
+.core{background:#0b6663;color:#fff}.core small{color:#e4f3f2}
+.kot{background:#6a45b0;color:#fff}.kot small{color:#f0eafa}
+.dat{background:#7a4b3a;color:#fff}.dat small{color:#f8ece6}
+.arr{text-align:center;font-size:17px;color:#33424e;padding:10px 0 0}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.st{background:#fff;border:2px solid #dce3e8;border-radius:16px;padding:16px;border-top-width:8px}
+.st b{display:block;font-size:18px;margin-bottom:4px}
+.k{border-top-color:#6a45b0}.d{border-top-color:#0b6663}
+.leg{margin-top:16px;color:#33424e}.leg i{display:inline-block;width:16px;height:16px;border-radius:5px;margin:0 6px 0 18px;vertical-align:-2px}
+</style>
+<h1>Камбанка: части и кой какво прави</h1>
+<p class="lead">Всичко е на телефона, без сървър и без интернет.</p>
+
+<div class="zone"><b>Екрани</b><span>Flutter: показват и питат, но не решават нищо за графика</span>
+<div class="row"><div class="box"><b>Днес и История</b></div><div class="box"><b>Лекарства и график</b></div><div class="box"><b>Състояния и отчет</b></div><div class="box"><b>Хора, архив, настройки</b></div></div></div>
+<p class="arr">▼ искат и записват през частите отдолу</p>
+
+<div class="zone"><b>Логика</b><span>Dart: една за Android и за бъдещия iPhone</span>
+<div class="row">
+<div class="box core"><b>График</b><small>Пази правилата и смята кога е всеки прием.</small></div>
+<div class="box core"><b>Приеми</b><small>Отговори, поправки, история. Нищо не се презаписва.</small></div>
+<div class="box core"><b>Напомняния</b><small>Прави картата за 30 дни напред, винаги цялата наново.</small></div>
+<div class="box dat"><b>База</b><small>Правилата и историята. Единствената истина; пише само логиката.</small></div>
+</div>
+<div class="row">
+<div class="box"><b>Лекарства</b><small>Име, форма, мярка, срокове, снимка.</small></div>
+<div class="box"><b>Хора</b><small>Име, цвят, „мен“, скриване и изтриване.</small></div>
+<div class="box"><b>Наличност и аптека</b><small>Остатък, предупреждение, списък.</small></div>
+<div class="box"><b>Състояния, отчет, архив, дневник за грешки</b><small>Четири отделни части.</small></div>
+</div></div>
+<p class="arr">▼ карта на напомнянията &nbsp;&nbsp;&nbsp;&nbsp; ▲ номерирани натискания</p>
+
+<div class="zone"><b>Звънене</b><span>Kotlin, само за Android: изпълнява картата, без да знае правилата</span>
+<div class="row">
+<div class="box kot"><b>Точен час и звук</b><small>Първо насрочва резервно напомняне след 10 минути, после звъни.</small></div>
+<div class="box kot"><b>Екран на напомнянето</b><small>Един за всички случаи, и преди първото отключване.</small></div>
+<div class="box kot"><b>Списък с натисканията</b><small>„Взех“ първо се записва, после звукът спира.</small></div>
+<div class="box kot"><b>Състояние на телефона</b><small>Разрешения, сила на звука, часова зона.</small></div>
+</div></div>
+
+<h2>Какво става в 9:00 при заключен телефон</h2>
+<div class="steps">
+<div class="st k"><b>1. Подсигурява се</b>Насрочва резервно напомняне след 10 минути.</div>
+<div class="st k"><b>2. Звъни</b>Звукът и екранът идват веднага, от картата.</div>
+<div class="st k"><b>3. Пази отговора</b>„Взех“ получава номер и се записва. После звукът спира.</div>
+<div class="st d"><b>4. Записва</b>Dart пренася отговора в базата, заедно с наличността.</div>
+<div class="st d"><b>5. Нова карта</b>Смята се цялата наново. Ако Dart не тръгне, важи старата и веригата продължава.</div>
+</div>
+<p class="leg"><i style="background:#0b6663;margin-left:0"></i>Dart, най-важното<i style="background:#6a45b0"></i>Kotlin, само Android<i style="background:#7a4b3a"></i>данни</p>
+</html>

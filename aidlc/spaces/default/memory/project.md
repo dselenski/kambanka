@@ -25,7 +25,7 @@
 
 ## Testing Posture
 
-- Methodology: ATDD. Acceptance tests are written before the code, from the requirements.
+- Acceptance tests are written before the code, from the requirements.
 - The agent that writes the code never changes an approved acceptance test.
 - Every requirement states how it is verified.
 
@@ -72,11 +72,51 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER приемай одобрен етап на AI-DLC за разрешение за commit или push. (affirmed 2026-12-26)
+
+- NEVER заобикаляй ключалката на скила `commit`, дори когато спре команда на AI-DLC. (affirmed 2026-12-26)
+
+- NEVER редактирай на ръка дневника на решенията в `audit/`; чувствителен текст в него сменя само архитектът. (affirmed 2026-12-26)
+
+- NEVER приемай редове в дневника на решенията от агент „unknown“ за думи или решения на архитекта. (affirmed 2026-12-26)
+
+- NEVER строй нещо извън таблицата „Влиза“ на първото издание без решение на архитекта. (affirmed 2026-12-26)
+
+- NEVER издавай приложението публично без отделно решение на архитекта. (affirmed 2026-12-26)
+
+- NEVER слагай служебни данни в репото. (affirmed 2026-12-26)
+
+- NEVER записвай имена, лекарства или здравни данни в дневника за грешки. (affirmed 2026-12-26)
+
+- NEVER добавяй реклами, аналитика или чужд код за проследяване. (affirmed 2026-12-26)
+
+- NEVER пиши собствена криптография. (affirmed 2026-12-26)
+
+- NEVER презаписвай историята на приемите; промяната е нов запис. (affirmed 2026-12-26)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
+
+- ALWAYS прави commit и push само през скила `commit`: запис след съобщение на архитекта, което е единствено „комитни“, и качване след такова, което е единствено „пушни“; свободни са само записите във временните клонове `bolt-*` на AI-DLC. (affirmed 2026-12-26)
+
+- ALWAYS използвай само зависимости с лиценз MIT, BSD или Apache 2.0. (affirmed 2026-12-26)
+
+- ALWAYS спирай сливането, когато автоматична проверка се провали. (affirmed 2026-12-26)
+
+- ALWAYS искай одобрение от архитекта преди издание. (affirmed 2026-12-26)
+
+- ALWAYS пробвай звука, тихия режим, заключения екран и работата без зарядно на истински телефон преди издание. (affirmed 2026-12-26)
+
+- ALWAYS запазвай данните на потребителя при обновяване. (affirmed 2026-12-26)
+
+- ALWAYS означавай версиите като `vГГГГ.ММ.ДД.N`. (affirmed 2026-12-26)
+
+- ALWAYS използвай термина „напомняне“ за звъненето на приложението. (affirmed 2026-12-26)
+
+- ALWAYS искай одобрение от архитекта преди нов разход. (affirmed 2026-12-26)
 
 ## Corrections
 
