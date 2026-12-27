@@ -1,0 +1,7 @@
+{"occurredAt":1799737500000,"kind":"ringLate","plannedAt":1799737200000,"actualAt":1799737320000,"technicalCode":null,"appVersion":"v2027.01.12.0"}
+{"occurredAt":1799737500000,"kind":"ringMissing","plannedAt":1799737200000,"actualAt":null,"technicalCode":"afterBoot","appVersion":"v2027.01.12.0"}
+{"occurredAt":1799737500000,"kind":"mapRejected","plannedAt":null,"actualAt":null,"technicalCode":"noSpace","appVersion":"v2027.01.12.0"}
+{"occurredAt":1799737500000,"kind":"pressFailed","plannedAt":null,"actualAt":null,"technicalCode":null,"appVersion":"v2027.01.12.0"}
+{"occurredAt":1799737500000,"kind":"wakeTimeout","plannedAt":null,"actualAt":null,"technicalCode":null,"appVersion":"v2027.01.12.0"}
+{"occurredAt":1799737500000,"kind":"wakeFailed","plannedAt":null,"actualAt":null,"technicalCode":null,"appVersion":"v2027.01.12.0"}
+{"occurredAt":1799737500000,"kind":"unhandledError","plannedAt":null,"actualAt":null,"technicalCode":"FormatException","appVersion":"v2027.01.12.0"}

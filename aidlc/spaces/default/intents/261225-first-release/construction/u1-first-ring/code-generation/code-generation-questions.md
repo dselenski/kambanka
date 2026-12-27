@@ -11,12 +11,13 @@ Approve the code plan for u1-first-ring?
 - Touches: нови папки `lib/`, `packages/schedule/`, `android/`, `ios/`, `contracts/`, `test/`, `tool/`, `.github/`; два нови документа в `docs/`; от твоите файлове само `.gitignore`
 - Tests: 35 приемни, описани в `unit-test-instructions.md`, и около 150 малки (Dart, Kotlin и скриптовете); 16 проби на телефона след това
 - Adds: 3 неща в данните, които никое изискване не назовава: `RingerWake`, `wakeId`, `stopAfter`; see Assumptions
+- Already changed before you approved (4 files): .flutter-plugins-dependencies, .flutter-version, .metadata, integration_test/tools_test.dart.
 
 Full plan: aidlc/spaces/default/intents/261225-first-release/construction/u1-first-ring/code-generation/code-generation-plan.md
 Test instructions: aidlc/spaces/default/intents/261225-first-release/construction/u1-first-ring/code-generation/unit-test-instructions.md
 
-[Approval Fingerprint]: sha256:v3:35b9bcda4fbda9df203a8b7cc6b37da875f235d9c890c533c6438470c0292837
-[Planned Source]: 27f1e69444fbfbbc44a553d929aa043c127f920f655ca633a019578c01097c6a
+[Approval Fingerprint]: sha256:v3:b18b63822ef6f14b03c3c841f9157effd85189287674598b68d5dbb1ba4f5ea9
+[Planned Source]: fa2cb611a568c963b7c29a28b8dbb7d506beeefa399ee198a73694d8c28ef145
 
 - A. Approve Plan
 - B. Request Changes

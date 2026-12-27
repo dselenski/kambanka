@@ -1,0 +1,10 @@
+{"formatVersion":1,"ringTraceId":1,"occurredAt":1799737200900,"intakeKey":"plan-1|2027-01-12|slot-1","attempt":1,"plannedAt":1799737200000,"actualAt":1799737200800,"code":"rang"}
+{"formatVersion":1,"ringTraceId":2,"occurredAt":1799737800900,"intakeKey":"plan-1|2027-01-12|slot-1","attempt":2,"plannedAt":1799737200000,"actualAt":1799737800800,"code":"vibrateOnly"}
+{"formatVersion":1,"ringTraceId":3,"occurredAt":1799738400900,"intakeKey":"plan-1|2027-01-12|slot-1","attempt":3,"plannedAt":1799737200000,"actualAt":1799738400800,"code":"notificationOnly"}
+{"formatVersion":1,"ringTraceId":4,"occurredAt":1799739000900,"intakeKey":"plan-1|2027-01-12|slot-1","attempt":4,"plannedAt":1799737200000,"actualAt":null,"code":"soundFailed"}
+{"formatVersion":1,"ringTraceId":5,"occurredAt":1799739600900,"intakeKey":"plan-1|2027-01-12|slot-1","attempt":5,"plannedAt":1799737200000,"actualAt":null,"code":"notShown"}
+{"formatVersion":1,"ringTraceId":6,"occurredAt":1799748000000,"intakeKey":"plan-1|2027-01-12|slot-1","attempt":1,"plannedAt":1799737200000,"actualAt":null,"code":"afterBoot"}
+{"formatVersion":1,"ringTraceId":7,"occurredAt":1799740200900,"intakeKey":"plan-1|2027-01-12|slot-1","attempt":6,"plannedAt":1799737200000,"actualAt":1799740200800,"code":"backupUsed"}
+{"formatVersion":1,"ringTraceId":8,"occurredAt":1799737320000,"intakeKey":null,"attempt":null,"plannedAt":null,"actualAt":null,"code":"wakeTimeout"}
+{"formatVersion":1,"ringTraceId":9,"occurredAt":1799737380000,"intakeKey":null,"attempt":null,"plannedAt":null,"actualAt":null,"code":"wakeFailed"}
+{"formatVersion":1,"ringTraceId":10,"occurredAt":1799737440000,"intakeKey":null,"attempt":null,"plannedAt":null,"actualAt":null,"code":"pressFailed"}

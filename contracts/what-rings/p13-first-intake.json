@@ -1,0 +1,171 @@
+{
+  "formatVersion": 1,
+  "id": "П13",
+  "about": "Ново име в 14:00.",
+  "zone": { "name": "Europe/Sofia", "offsetSeconds": 7200, "changes": [] },
+  "maps": {
+    "от утре": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 1,
+      "lastPressNumber": 0,
+      "createdAt": 1799755200000,
+      "coversUntil": 1802347200000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-01-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799823600000,
+          "at": 1799823600000,
+          "windowStart": 1799823600000,
+          "attemptsFrom": 1799823600000,
+          "countFrom": 1799823600000,
+          "nextIntakeAt": 1799910000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799910000000,
+          "at": 1799910000000,
+          "windowStart": 1799910000000,
+          "attemptsFrom": 1799910000000,
+          "countFrom": 1799910000000,
+          "nextIntakeAt": 1799996400000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    },
+    "от днес": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 1,
+      "lastPressNumber": 0,
+      "createdAt": 1799755200000,
+      "coversUntil": 1802347200000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-01-12|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799758800000,
+          "at": 1799758800000,
+          "windowStart": 1799758800000,
+          "attemptsFrom": 1799758800000,
+          "countFrom": 1799758800000,
+          "nextIntakeAt": 1799845200000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799845200000,
+          "at": 1799845200000,
+          "windowStart": 1799845200000,
+          "attemptsFrom": 1799845200000,
+          "countFrom": 1799845200000,
+          "nextIntakeAt": 1799931600000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799931600000,
+          "at": 1799931600000,
+          "windowStart": 1799931600000,
+          "attemptsFrom": 1799931600000,
+          "countFrom": 1799931600000,
+          "nextIntakeAt": 1800018000000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    }
+  },
+  "ringer": [
+    {
+      "name": "с час 9:00: първото звънене е утре",
+      "observeFrom": 1799755200000,
+      "observeUntil": 1799827500000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": null, "ringNowStartedAt": null },
+      "runs": [{ "name": "по първата карта", "map": "от утре", "presses": [] }],
+      "expected": {
+        "sounds": [
+          { "from": 1799823600000, "to": 1799823720000, "attempt": 1 },
+          { "from": 1799824200000, "to": 1799824320000, "attempt": 2 },
+          { "from": 1799824800000, "to": 1799824920000, "attempt": 3 },
+          { "from": 1799825400000, "to": 1799825520000, "attempt": 4 },
+          { "from": 1799826000000, "to": 1799826120000, "attempt": 5 },
+          { "from": 1799826600000, "to": 1799826720000, "attempt": 6 }
+        ],
+        "noAnswers": [{ "intakeKey": "plan-1|2027-01-13|slot-1", "at": 1799827200000 }]
+      }
+    },
+    {
+      "name": "с час 15:00: първото звънене е днес",
+      "observeFrom": 1799755200000,
+      "observeUntil": 1799762700000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": null, "ringNowStartedAt": null },
+      "runs": [{ "name": "по първата карта", "map": "от днес", "presses": [] }],
+      "expected": {
+        "sounds": [
+          { "from": 1799758800000, "to": 1799758920000, "attempt": 1 },
+          { "from": 1799759400000, "to": 1799759520000, "attempt": 2 },
+          { "from": 1799760000000, "to": 1799760120000, "attempt": 3 },
+          { "from": 1799760600000, "to": 1799760720000, "attempt": 4 },
+          { "from": 1799761200000, "to": 1799761320000, "attempt": 5 },
+          { "from": 1799761800000, "to": 1799761920000, "attempt": 6 }
+        ],
+        "noAnswers": [{ "intakeKey": "plan-1|2027-01-12|slot-1", "at": 1799762400000 }]
+      }
+    }
+  ],
+  "dart": [
+    {
+      "name": "с час 9:00: за днес няма ред и няма звънене",
+      "before": { "firstRing": null, "map": null },
+      "comparedUntil": 1799877540000,
+      "steps": [
+        {
+          "at": 1799755200000,
+          "do": "save",
+          "name": "Примерол",
+          "time": "09:00",
+          "after": { "entries": [], "waits": [], "map": "от утре" }
+        }
+      ]
+    },
+    {
+      "name": "с час 15:00: звъни още днес",
+      "before": { "firstRing": null, "map": null },
+      "comparedUntil": 1799877540000,
+      "steps": [
+        {
+          "at": 1799755200000,
+          "do": "save",
+          "name": "Примерол",
+          "time": "15:00",
+          "after": { "entries": [], "waits": [], "map": "от днес" }
+        }
+      ]
+    }
+  ]
+}

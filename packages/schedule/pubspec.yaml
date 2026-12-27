@@ -1,0 +1,11 @@
+name: schedule
+description: Логика на графика. Чист Dart, без Flutter, база и часовник.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ">=3.14.4 <3.15.0"
+
+resolution: workspace
+
+# Нарочно няма нито една зависимост. Тестовете са в test/schedule/ на корена.

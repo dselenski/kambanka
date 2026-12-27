@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "dataSetId": "data-set-1",
+  "mapVersion": 1,
+  "people": [],
+  "medicines": [
+    {
+      "medicineId": "medicine-1",
+      "name": "Примерол"
+    }
+  ],
+  "doses": [
+    {
+      "planVersionId": "version-1",
+      "slotId": "slot-1",
+      "text": "1 таблетка"
+    }
+  ],
+  "notes": []
+}

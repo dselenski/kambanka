@@ -1,0 +1,230 @@
+{
+  "formatVersion": 1,
+  "id": "П17",
+  "about": "Прием в 3:30 в София в двете нощи, в които се сменя времето.",
+  "zone": {
+    "name": "Europe/Sofia",
+    "offsetSeconds": 7200,
+    "changes": [{ "at": 1806195600000, "offsetSeconds": 10800 }, { "at": 1824944400000, "offsetSeconds": 7200 }]
+  },
+  "maps": {
+    "пролетната": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 1,
+      "lastPressNumber": 0,
+      "createdAt": 1806170400000,
+      "coversUntil": 1808762400000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-03-28|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1806195600000,
+          "at": 1806195600000,
+          "windowStart": 1806195600000,
+          "attemptsFrom": 1806195600000,
+          "countFrom": 1806195600000,
+          "nextIntakeAt": 1806280200000
+        },
+        {
+          "intakeKey": "plan-1|2027-03-29|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1806280200000,
+          "at": 1806280200000,
+          "windowStart": 1806280200000,
+          "attemptsFrom": 1806280200000,
+          "countFrom": 1806280200000,
+          "nextIntakeAt": 1806366600000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    },
+    "есенната": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 1,
+      "lastPressNumber": 0,
+      "createdAt": 1824915600000,
+      "coversUntil": 1827507600000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-10-31|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1824942600000,
+          "at": 1824942600000,
+          "windowStart": 1824942600000,
+          "attemptsFrom": 1824942600000,
+          "countFrom": 1824942600000,
+          "nextIntakeAt": 1825032600000
+        },
+        {
+          "intakeKey": "plan-1|2027-11-01|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1825032600000,
+          "at": 1825032600000,
+          "windowStart": 1825032600000,
+          "attemptsFrom": 1825032600000,
+          "countFrom": 1825032600000,
+          "nextIntakeAt": 1825119000000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    }
+  },
+  "ringer": [
+    {
+      "name": "когато 3:30 липсва, звъни в 4:00",
+      "observeFrom": 1806192000000,
+      "observeUntil": 1806199500000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": null, "ringNowStartedAt": null },
+      "runs": [{ "name": "по картата", "map": "пролетната", "presses": [] }],
+      "expected": {
+        "sounds": [
+          { "from": 1806195600000, "to": 1806195720000, "attempt": 1 },
+          { "from": 1806196200000, "to": 1806196320000, "attempt": 2 },
+          { "from": 1806196800000, "to": 1806196920000, "attempt": 3 },
+          { "from": 1806197400000, "to": 1806197520000, "attempt": 4 },
+          { "from": 1806198000000, "to": 1806198120000, "attempt": 5 },
+          { "from": 1806198600000, "to": 1806198720000, "attempt": 6 }
+        ],
+        "noAnswers": [{ "intakeKey": "plan-1|2027-03-28|slot-1", "at": 1806199200000 }]
+      }
+    },
+    {
+      "name": "когато 3:30 се повтаря, звъни веднъж, първия път",
+      "observeFrom": 1824940800000,
+      "observeUntil": 1824951600000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": null, "ringNowStartedAt": null },
+      "runs": [{ "name": "по картата", "map": "есенната", "presses": [] }],
+      "expected": {
+        "sounds": [
+          { "from": 1824942600000, "to": 1824942720000, "attempt": 1 },
+          { "from": 1824943200000, "to": 1824943320000, "attempt": 2 },
+          { "from": 1824943800000, "to": 1824943920000, "attempt": 3 },
+          { "from": 1824944400000, "to": 1824944520000, "attempt": 4 },
+          { "from": 1824945000000, "to": 1824945120000, "attempt": 5 },
+          { "from": 1824945600000, "to": 1824945720000, "attempt": 6 }
+        ],
+        "noAnswers": [{ "intakeKey": "plan-1|2027-10-31|slot-1", "at": 1824946200000 }]
+      }
+    }
+  ],
+  "dart": [
+    {
+      "name": "когато 3:30 липсва, приемът е в 4:00",
+      "before": {
+        "firstRing": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "lastMapVersion": 1,
+          "checkedUntil": 1806170400000,
+          "lastPressNumber": 0,
+          "personId": "person-1",
+          "names": [
+            {
+              "medicineId": "medicine-1",
+              "planId": "plan-1",
+              "slotId": "slot-1",
+              "name": "Примерол",
+              "isTest": false,
+              "createdAt": 1805781600000,
+              "versions": [
+                {
+                  "planVersionId": "version-1",
+                  "localTime": "03:30",
+                  "zone": "Europe/Sofia",
+                  "fromDate": "2027-03-28",
+                  "createdAt": 1805781600000
+                }
+              ]
+            }
+          ],
+          "waits": [],
+          "entries": []
+        },
+        "map": null
+      },
+      "comparedUntil": 1806321600000,
+      "steps": [
+        {
+          "at": 1806170400000,
+          "do": "open",
+          "zone": {
+            "name": "Europe/Sofia",
+            "offsetSeconds": 7200,
+            "changes": [{ "at": 1806195600000, "offsetSeconds": 10800 }]
+          },
+          "after": { "entries": [], "waits": [], "map": "пролетната" }
+        }
+      ]
+    },
+    {
+      "name": "когато 3:30 се повтаря, приемът е при първото",
+      "before": {
+        "firstRing": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "lastMapVersion": 1,
+          "checkedUntil": 1824915600000,
+          "lastPressNumber": 0,
+          "personId": "person-1",
+          "names": [
+            {
+              "medicineId": "medicine-1",
+              "planId": "plan-1",
+              "slotId": "slot-1",
+              "name": "Примерол",
+              "isTest": false,
+              "createdAt": 1824526800000,
+              "versions": [
+                {
+                  "planVersionId": "version-1",
+                  "localTime": "03:30",
+                  "zone": "Europe/Sofia",
+                  "fromDate": "2027-10-31",
+                  "createdAt": 1824526800000
+                }
+              ]
+            }
+          ],
+          "waits": [],
+          "entries": []
+        },
+        "map": null
+      },
+      "comparedUntil": 1825070400000,
+      "steps": [
+        {
+          "at": 1824915600000,
+          "do": "open",
+          "zone": {
+            "name": "Europe/Sofia",
+            "offsetSeconds": 10800,
+            "changes": [{ "at": 1824944400000, "offsetSeconds": 7200 }]
+          },
+          "after": { "entries": [], "waits": [], "map": "есенната" }
+        }
+      ]
+    }
+  ]
+}

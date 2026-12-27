@@ -1,0 +1,10 @@
+/.gradle
+/captures/
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Ключовете никога не влизат в репото.
+key.properties
+**/*.keystore
+**/*.jks

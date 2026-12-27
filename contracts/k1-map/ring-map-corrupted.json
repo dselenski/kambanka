@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "dataSetId": "data-set-1",
+  "mapVersion": 1,
+  "lastPressNumber": 0,
+  "createdAt": 1799733600000,
+  "coversUntil": 1802325600000,
+  "hideNames": false,
+  "ringModes": [
+    {
+      "medicineId": "medicine-1",
+      "mode": "intermittent",
+      "durationMinutes": 60
+    }
+  ],
+  "timing": {
+    "attemptSeconds": 120,
+    "retryMinutes": 10,
+    "afterSilenceMinutes": 5,
+    "snoozeMarginMinutes": 10
+  },
+  "rings": [
+    {
+      "intakeKey": "plan-1|2027-01-12|slot-1",
+      "slotId": "slot-1",
+      "planVersionId": "version-1",
+      "personId": "person-1",
+      "medicineId": "medicine-1",
+      "plannedAt": 1799737200000,
+      "at": 1799737200000,
+      "windowStart": 1799737200000,
+      "attemptsFrom": 1799737200000,
+      "countFrom": 1799737200000,
+      "nextIntakeAt": 1799823600000
+    },
+    {
+     

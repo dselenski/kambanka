@@ -1,0 +1,1935 @@
+{
+  "formatVersion": 1,
+  "id": "П18",
+  "about": "Телефонът е бил изключен 31 дни.",
+  "zone": { "name": "Europe/Sofia", "offsetSeconds": 7200, "changes": [] },
+  "maps": {
+    "старата": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 1,
+      "lastPressNumber": 0,
+      "createdAt": 1799733600000,
+      "coversUntil": 1802325600000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-01-12|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799737200000,
+          "at": 1799737200000,
+          "windowStart": 1799737200000,
+          "attemptsFrom": 1799737200000,
+          "countFrom": 1799737200000,
+          "nextIntakeAt": 1799823600000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799823600000,
+          "at": 1799823600000,
+          "windowStart": 1799823600000,
+          "attemptsFrom": 1799823600000,
+          "countFrom": 1799823600000,
+          "nextIntakeAt": 1799910000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799910000000,
+          "at": 1799910000000,
+          "windowStart": 1799910000000,
+          "attemptsFrom": 1799910000000,
+          "countFrom": 1799910000000,
+          "nextIntakeAt": 1799996400000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-15|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799996400000,
+          "at": 1799996400000,
+          "windowStart": 1799996400000,
+          "attemptsFrom": 1799996400000,
+          "countFrom": 1799996400000,
+          "nextIntakeAt": 1800082800000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-16|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800082800000,
+          "at": 1800082800000,
+          "windowStart": 1800082800000,
+          "attemptsFrom": 1800082800000,
+          "countFrom": 1800082800000,
+          "nextIntakeAt": 1800169200000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-17|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800169200000,
+          "at": 1800169200000,
+          "windowStart": 1800169200000,
+          "attemptsFrom": 1800169200000,
+          "countFrom": 1800169200000,
+          "nextIntakeAt": 1800255600000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-18|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800255600000,
+          "at": 1800255600000,
+          "windowStart": 1800255600000,
+          "attemptsFrom": 1800255600000,
+          "countFrom": 1800255600000,
+          "nextIntakeAt": 1800342000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-19|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800342000000,
+          "at": 1800342000000,
+          "windowStart": 1800342000000,
+          "attemptsFrom": 1800342000000,
+          "countFrom": 1800342000000,
+          "nextIntakeAt": 1800428400000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-20|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800428400000,
+          "at": 1800428400000,
+          "windowStart": 1800428400000,
+          "attemptsFrom": 1800428400000,
+          "countFrom": 1800428400000,
+          "nextIntakeAt": 1800514800000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-21|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800514800000,
+          "at": 1800514800000,
+          "windowStart": 1800514800000,
+          "attemptsFrom": 1800514800000,
+          "countFrom": 1800514800000,
+          "nextIntakeAt": 1800601200000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-22|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800601200000,
+          "at": 1800601200000,
+          "windowStart": 1800601200000,
+          "attemptsFrom": 1800601200000,
+          "countFrom": 1800601200000,
+          "nextIntakeAt": 1800687600000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-23|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800687600000,
+          "at": 1800687600000,
+          "windowStart": 1800687600000,
+          "attemptsFrom": 1800687600000,
+          "countFrom": 1800687600000,
+          "nextIntakeAt": 1800774000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-24|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800774000000,
+          "at": 1800774000000,
+          "windowStart": 1800774000000,
+          "attemptsFrom": 1800774000000,
+          "countFrom": 1800774000000,
+          "nextIntakeAt": 1800860400000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-25|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800860400000,
+          "at": 1800860400000,
+          "windowStart": 1800860400000,
+          "attemptsFrom": 1800860400000,
+          "countFrom": 1800860400000,
+          "nextIntakeAt": 1800946800000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-26|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1800946800000,
+          "at": 1800946800000,
+          "windowStart": 1800946800000,
+          "attemptsFrom": 1800946800000,
+          "countFrom": 1800946800000,
+          "nextIntakeAt": 1801033200000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-27|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801033200000,
+          "at": 1801033200000,
+          "windowStart": 1801033200000,
+          "attemptsFrom": 1801033200000,
+          "countFrom": 1801033200000,
+          "nextIntakeAt": 1801119600000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-28|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801119600000,
+          "at": 1801119600000,
+          "windowStart": 1801119600000,
+          "attemptsFrom": 1801119600000,
+          "countFrom": 1801119600000,
+          "nextIntakeAt": 1801206000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-29|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801206000000,
+          "at": 1801206000000,
+          "windowStart": 1801206000000,
+          "attemptsFrom": 1801206000000,
+          "countFrom": 1801206000000,
+          "nextIntakeAt": 1801292400000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-30|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801292400000,
+          "at": 1801292400000,
+          "windowStart": 1801292400000,
+          "attemptsFrom": 1801292400000,
+          "countFrom": 1801292400000,
+          "nextIntakeAt": 1801378800000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-31|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801378800000,
+          "at": 1801378800000,
+          "windowStart": 1801378800000,
+          "attemptsFrom": 1801378800000,
+          "countFrom": 1801378800000,
+          "nextIntakeAt": 1801465200000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-01|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801465200000,
+          "at": 1801465200000,
+          "windowStart": 1801465200000,
+          "attemptsFrom": 1801465200000,
+          "countFrom": 1801465200000,
+          "nextIntakeAt": 1801551600000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-02|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801551600000,
+          "at": 1801551600000,
+          "windowStart": 1801551600000,
+          "attemptsFrom": 1801551600000,
+          "countFrom": 1801551600000,
+          "nextIntakeAt": 1801638000000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-03|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801638000000,
+          "at": 1801638000000,
+          "windowStart": 1801638000000,
+          "attemptsFrom": 1801638000000,
+          "countFrom": 1801638000000,
+          "nextIntakeAt": 1801724400000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-04|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801724400000,
+          "at": 1801724400000,
+          "windowStart": 1801724400000,
+          "attemptsFrom": 1801724400000,
+          "countFrom": 1801724400000,
+          "nextIntakeAt": 1801810800000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-05|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801810800000,
+          "at": 1801810800000,
+          "windowStart": 1801810800000,
+          "attemptsFrom": 1801810800000,
+          "countFrom": 1801810800000,
+          "nextIntakeAt": 1801897200000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-06|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801897200000,
+          "at": 1801897200000,
+          "windowStart": 1801897200000,
+          "attemptsFrom": 1801897200000,
+          "countFrom": 1801897200000,
+          "nextIntakeAt": 1801983600000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-07|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1801983600000,
+          "at": 1801983600000,
+          "windowStart": 1801983600000,
+          "attemptsFrom": 1801983600000,
+          "countFrom": 1801983600000,
+          "nextIntakeAt": 1802070000000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-08|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1802070000000,
+          "at": 1802070000000,
+          "windowStart": 1802070000000,
+          "attemptsFrom": 1802070000000,
+          "countFrom": 1802070000000,
+          "nextIntakeAt": 1802156400000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-09|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1802156400000,
+          "at": 1802156400000,
+          "windowStart": 1802156400000,
+          "attemptsFrom": 1802156400000,
+          "countFrom": 1802156400000,
+          "nextIntakeAt": 1802242800000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-10|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1802242800000,
+          "at": 1802242800000,
+          "windowStart": 1802242800000,
+          "attemptsFrom": 1802242800000,
+          "countFrom": 1802242800000,
+          "nextIntakeAt": 1802329200000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    },
+    "новата": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 2,
+      "lastPressNumber": 32,
+      "createdAt": 1802426700000,
+      "coversUntil": 1805018700000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-02-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1802502000000,
+          "at": 1802502000000,
+          "windowStart": 1802502000000,
+          "attemptsFrom": 1802502000000,
+          "countFrom": 1802502000000,
+          "nextIntakeAt": 1802588400000
+        },
+        {
+          "intakeKey": "plan-1|2027-02-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1802588400000,
+          "at": 1802588400000,
+          "windowStart": 1802588400000,
+          "attemptsFrom": 1802588400000,
+          "countFrom": 1802588400000,
+          "nextIntakeAt": 1802674800000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    }
+  },
+  "ringer": [
+    {
+      "name": "при пускането всички изтекли приеми от картата се записват наведнъж",
+      "observeFrom": 1802426400000,
+      "observeUntil": 1802426430000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": 1802426400000, "ringNowStartedAt": null },
+      "runs": [{ "name": "по старата карта", "map": "старата", "presses": [] }],
+      "expected": {
+        "sounds": [],
+        "noAnswers": [
+          { "intakeKey": "plan-1|2027-01-12|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-13|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-14|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-15|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-16|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-17|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-18|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-19|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-20|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-21|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-22|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-23|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-24|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-25|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-26|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-27|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-28|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-29|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-30|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-01-31|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-01|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-02|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-03|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-04|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-05|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-06|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-07|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-08|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-09|slot-1", "at": 1802426400000 },
+          { "intakeKey": "plan-1|2027-02-10|slot-1", "at": 1802426400000 }
+        ]
+      }
+    },
+    {
+      "name": "след записа не звъни до следващия ден",
+      "observeFrom": 1802426730000,
+      "observeUntil": 1802501940000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": 1802426400000, "ringNowStartedAt": null },
+      "runs": [
+        {
+          "name": "по старата карта",
+          "map": "старата",
+          "presses": [
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 1,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1001000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 2,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-13|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799823600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1002000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 3,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-14|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799910000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1003000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 4,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-15|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799996400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1004000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 5,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-16|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800082800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1005000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 6,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-17|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800169200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1006000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 7,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-18|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800255600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1007000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 8,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-19|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800342000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1008000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 9,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-20|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800428400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1009000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 10,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-21|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800514800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1010000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 11,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-22|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800601200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1011000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 12,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-23|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800687600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1012000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 13,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-24|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800774000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1013000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 14,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-25|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800860400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1014000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 15,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-26|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800946800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1015000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 16,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-27|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801033200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1016000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 17,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-28|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801119600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1017000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 18,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-29|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801206000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1018000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 19,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-30|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801292400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1019000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 20,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-31|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801378800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1020000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 21,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-01|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801465200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1021000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 22,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-02|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801551600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1022000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 23,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-03|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801638000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1023000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 24,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-04|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801724400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1024000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 25,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-05|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801810800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1025000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 26,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-06|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801897200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1026000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 27,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-07|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801983600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1027000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 28,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-08|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1802070000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1028000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 29,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-09|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1802156400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1029000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 30,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-10|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1802242800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1030000
+            }
+          ]
+        },
+        { "name": "по новата карта", "map": "новата", "presses": [] }
+      ],
+      "expected": { "sounds": [], "noAnswers": [] }
+    }
+  ],
+  "dart": [
+    {
+      "name": "и двата приема извън картата получават по един ред",
+      "before": {
+        "firstRing": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "lastMapVersion": 1,
+          "checkedUntil": 1799733600000,
+          "lastPressNumber": 0,
+          "personId": "person-1",
+          "names": [
+            {
+              "medicineId": "medicine-1",
+              "planId": "plan-1",
+              "slotId": "slot-1",
+              "name": "Примерол",
+              "isTest": false,
+              "createdAt": 1799301600000,
+              "versions": [
+                {
+                  "planVersionId": "version-1",
+                  "localTime": "09:00",
+                  "zone": "Europe/Sofia",
+                  "fromDate": "2027-01-12",
+                  "createdAt": 1799301600000
+                }
+              ]
+            }
+          ],
+          "waits": [],
+          "entries": []
+        },
+        "map": "старата"
+      },
+      "comparedUntil": 1802555940000,
+      "steps": [
+        {
+          "at": 1802426700000,
+          "do": "wake",
+          "reasons": ["unlocked"],
+          "presses": [
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 1,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1001000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 2,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-13|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799823600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1002000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 3,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-14|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799910000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1003000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 4,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-15|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799996400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1004000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 5,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-16|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800082800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1005000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 6,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-17|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800169200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1006000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 7,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-18|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800255600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1007000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 8,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-19|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800342000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1008000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 9,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-20|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800428400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1009000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 10,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-21|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800514800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1010000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 11,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-22|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800601200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1011000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 12,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-23|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800687600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1012000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 13,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-24|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800774000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1013000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 14,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-25|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800860400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1014000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 15,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-26|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1800946800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1015000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 16,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-27|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801033200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1016000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 17,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-28|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801119600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1017000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 18,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-29|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801206000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1018000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 19,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-30|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801292400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1019000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 20,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-31|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801378800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1020000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 21,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-01|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801465200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1021000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 22,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-02|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801551600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1022000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 23,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-03|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801638000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1023000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 24,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-04|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801724400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1024000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 25,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-05|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801810800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1025000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 26,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-06|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801897200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1026000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 27,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-07|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1801983600000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1027000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 28,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-08|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1802070000000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1028000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 29,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-09|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1802156400000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1029000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 30,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-02-10|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1802242800000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1802426400000,
+              "bootCount": 7,
+              "elapsedMs": 1030000
+            }
+          ],
+          "after": {
+            "entries": [
+              {
+                "intakeKey": "plan-1|2027-01-12|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1799737200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 1
+              },
+              {
+                "intakeKey": "plan-1|2027-01-13|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1799823600000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 2
+              },
+              {
+                "intakeKey": "plan-1|2027-01-14|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1799910000000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 3
+              },
+              {
+                "intakeKey": "plan-1|2027-01-15|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1799996400000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 4
+              },
+              {
+                "intakeKey": "plan-1|2027-01-16|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800082800000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 5
+              },
+              {
+                "intakeKey": "plan-1|2027-01-17|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800169200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 6
+              },
+              {
+                "intakeKey": "plan-1|2027-01-18|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800255600000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 7
+              },
+              {
+                "intakeKey": "plan-1|2027-01-19|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800342000000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 8
+              },
+              {
+                "intakeKey": "plan-1|2027-01-20|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800428400000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 9
+              },
+              {
+                "intakeKey": "plan-1|2027-01-21|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800514800000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 10
+              },
+              {
+                "intakeKey": "plan-1|2027-01-22|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800601200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 11
+              },
+              {
+                "intakeKey": "plan-1|2027-01-23|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800687600000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 12
+              },
+              {
+                "intakeKey": "plan-1|2027-01-24|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800774000000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 13
+              },
+              {
+                "intakeKey": "plan-1|2027-01-25|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800860400000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 14
+              },
+              {
+                "intakeKey": "plan-1|2027-01-26|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1800946800000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 15
+              },
+              {
+                "intakeKey": "plan-1|2027-01-27|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801033200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 16
+              },
+              {
+                "intakeKey": "plan-1|2027-01-28|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801119600000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 17
+              },
+              {
+                "intakeKey": "plan-1|2027-01-29|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801206000000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 18
+              },
+              {
+                "intakeKey": "plan-1|2027-01-30|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801292400000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 19
+              },
+              {
+                "intakeKey": "plan-1|2027-01-31|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801378800000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 20
+              },
+              {
+                "intakeKey": "plan-1|2027-02-01|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801465200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 21
+              },
+              {
+                "intakeKey": "plan-1|2027-02-02|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801551600000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 22
+              },
+              {
+                "intakeKey": "plan-1|2027-02-03|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801638000000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 23
+              },
+              {
+                "intakeKey": "plan-1|2027-02-04|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801724400000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 24
+              },
+              {
+                "intakeKey": "plan-1|2027-02-05|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801810800000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 25
+              },
+              {
+                "intakeKey": "plan-1|2027-02-06|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801897200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 26
+              },
+              {
+                "intakeKey": "plan-1|2027-02-07|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1801983600000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 27
+              },
+              {
+                "intakeKey": "plan-1|2027-02-08|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1802070000000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 28
+              },
+              {
+                "intakeKey": "plan-1|2027-02-09|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1802156400000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 29
+              },
+              {
+                "intakeKey": "plan-1|2027-02-10|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1802242800000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426400000,
+                "pressNumber": 30
+              },
+              {
+                "intakeKey": "plan-1|2027-02-11|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1802329200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426700000,
+                "pressNumber": 31
+              },
+              {
+                "intakeKey": "plan-1|2027-02-12|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1802415600000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1802426700000,
+                "pressNumber": 32
+              }
+            ],
+            "waits": [],
+            "map": "новата"
+          }
+        }
+      ]
+    }
+  ]
+}
