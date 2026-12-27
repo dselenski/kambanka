@@ -1,0 +1,20 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-first-ring",
+  "upstream_ids": ["NFR6.2", "NFR4.4", "NFR1.4", "NFR3.1", "NFR4.1", "NFR9.1", "NFR9.2", "NFR10.1", "NFR11.1", "NFR12.1", "NFR13.1", "NFR14.3", "NFR14.1"],
+  "coverage": [
+    { "id": "NFR6.2", "status": "OK", "target": "infrastructure-specification.md: Лаптопът, стъпка 4, отказ при INTERNET" },
+    { "id": "NFR4.4", "status": "OK", "target": "monitoring-design.md: Metrics & KPIs, четене на картата на телефона" },
+    { "id": "NFR1.4", "status": "OK", "target": "monitoring-design.md: Metrics & KPIs, време на Dart; cicd-pipeline.md: двата емулатора" },
+    { "id": "NFR3.1", "status": "OK", "target": "monitoring-design.md: Metrics & KPIs, първи екран" },
+    { "id": "NFR4.1", "status": "OK", "target": "monitoring-design.md: Metrics & KPIs, 3000 приема; cicd-pipeline.md: двата емулатора" },
+    { "id": "NFR9.1", "status": "OK", "target": "cicd-pipeline.md: тестове на компютъра и двата емулатора" },
+    { "id": "NFR9.2", "status": "OK", "target": "cicd-pipeline.md: Емулаторите, най-голям текст" },
+    { "id": "NFR10.1", "status": "OK", "target": "cicd-pipeline.md: Емулаторите, завъртане на напомнянето" },
+    { "id": "NFR11.1", "status": "OK", "target": "infrastructure-specification.md: емулатори с Android 12 и Android 17" },
+    { "id": "NFR12.1", "status": "OK", "target": "cicd-pipeline.md: бързи проверки за текст в кода и думи; Емулаторите, английски с 12-часов часовник" },
+    { "id": "NFR13.1", "status": "OK", "target": "cicd-pipeline.md: Емулаторите, отворена клавиатура" },
+    { "id": "NFR14.3", "status": "OK", "target": "cicd-pipeline.md: работа „покритие и проби на телефона“" },
+    { "id": "NFR14.1", "status": "OK", "target": "cicd-pipeline.md: работа „покритие и проби на телефона“, 80% и 95%" }
+  ]
+}

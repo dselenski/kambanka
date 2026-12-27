@@ -44,6 +44,28 @@
 - **Construction Iteration**: unit-major
 - **Construction Execution**: serial
 
+- **Unit Ownership**: solo
+
+- **Skeleton Stance**: on
+
+
+
+
+
+
+
+
+
+
+
+
+
+- **Active Unit**: u1-first-ring
+
+- **Unit Stage**: code-generation
+
+- **Unit State**: in-progress
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -104,7 +126,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-27T10:47:30Z
+- **Last Updated**: 2026-12-27T16:58:30Z
 
 - **Construction Autonomy Mode**: gated
 
