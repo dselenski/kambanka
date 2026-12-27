@@ -128,6 +128,8 @@
 
 - ALWAYS предлагай нов разговор в началото на всяка част от строенето, за да не се препрочита старият. (learned 2026-12-27) <!-- cid:261225-first-release:units-generation:115425925823b5cb5de6b52ba3bacfaa3c7203c3bbc5895d0db4b0bf6f2c5b82 -->
 
+- ALWAYS предлагай запис (commit) през скила `commit` след всеки одобрен етап, след голяма промяна на правилата и след всяка завършена задача с код, преди да започне следващото, за да може да се върнем назад или да сравним какво се е променило; записът пак чака „комитни“. (learned 2026-12-27) <!-- cid:261225-first-release:refined-mockups:6b669415bb873e1e23a3f24b68820fcbc935997ce15259d154da2619d8f2209b -->
+
 ## Corrections
 
 <!-- Project-specific corrections from human feedback. -->
