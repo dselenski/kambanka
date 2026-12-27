@@ -3,6 +3,7 @@
 
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
+- 2026-12-27T07:36:30Z — възстановено: правилата в „Допускания“ и редовете с „предл.“ в `requirements.md` са предложени без отделен въпрос, освен приетите с Q17 до Q22. Показани са в документа, одобрен от архитекта.
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->

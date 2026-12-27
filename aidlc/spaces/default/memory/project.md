@@ -31,6 +31,8 @@
 
 <!-- Project-specific specialisation. -->
 
+- ALWAYS пробвай на истински телефон преди издание и напомнянето след рестарт, без приложението да е отваряно, заедно със звука, тихия режим, заключения екран и работата без зарядно. (learned 2026-12-27) <!-- cid:261225-first-release:units-generation:a48916ebdc0d852101c5a2b4205c99c6e5743503b3df54a5a8c7287020acbc3c -->
+
 ## Guard Policy
 
 <!-- Project-specific. Mode: strict, relaxed, or off. Strict here holds for every intent, whatever one person asks in chat; relaxed or off here applies to every intent whose policy came from its scope, unless the person sets another; changing this line changes it. A section under the retired Change Control heading, written by an earlier release, is still read. -->
@@ -117,6 +119,14 @@
 - ALWAYS използвай термина „напомняне“ за звъненето на приложението. (affirmed 2026-12-26)
 
 - ALWAYS искай одобрение от архитекта преди нов разход. (affirmed 2026-12-26)
+
+- ALWAYS спирай и питай архитекта, когато последната позволена рецензия на етап или част е NOT-READY; не продължавай към следващия етап, преди да отговори. (learned 2026-12-27) <!-- cid:261225-first-release:units-generation:9a652f2e63a042723281a72e35081b0cc17fd72f1618603273e0e929b83b0685 -->
+
+- ALWAYS записвай в `memory.md` на етапа, още докато работиш, всяко решение, взето без въпрос към архитекта, и ги изброявай при искането за одобрение; решение, записано по-късно по памет или от файловете, се отбелязва като „възстановено“. (learned 2026-12-27) <!-- cid:261225-first-release:units-generation:3c09c26add8e57c7ba85042b909f265b8d5971a70962ccd57dedf5205aaa7ca4 -->
+
+- ALWAYS спирай и казвай на архитекта, когато едно и също нещо се провали два пъти по един и същ начин; не опитвай трети път без отговор. (learned 2026-12-27) <!-- cid:261225-first-release:units-generation:42b1fb6f7f897b1ec0a2f472c50d73b980c3de4a23a1661384ee20804fbfdefe -->
+
+- ALWAYS предлагай нов разговор в началото на всяка част от строенето, за да не се препрочита старият. (learned 2026-12-27) <!-- cid:261225-first-release:units-generation:115425925823b5cb5de6b52ba3bacfaa3c7203c3bbc5895d0db4b0bf6f2c5b82 -->
 
 ## Corrections
 

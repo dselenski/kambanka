@@ -9,7 +9,7 @@
 - **Start Date**: 2026-12-25T22:42:13Z
 - **Question Id**: fce8595b
 - **State Version**: 8
-- **Active Agent**: aidlc-architect-agent
+- **Active Agent**: aidlc-design-agent
 - **Worktree Path**:
 - **Bolt Refs**:
 - **Practices Affirmed Timestamp**: 2026-12-26T13:55:27Z
@@ -20,7 +20,7 @@
 - **Depth**: Standard
 - **Test Strategy**: Standard
 - **Review Override**: 
-- **Guard Policy**: off (from scope mvp)
+- **Guard Policy**: strict (set by you)
 - **Sensors**: on (from scope mvp)
 - **Learnings**: on (from scope mvp)
 - **Summary Confirmation**: on (from scope mvp)
@@ -35,8 +35,8 @@
 
 ## Execution Plan Summary
 - **Total Stages**: 22
-- **Completed**: 12
-- **In Progress**: units-generation
+- **Completed**: 10
+- **In Progress**: refined-mockups
 
 ## Runtime State
 - **Revision Count**: 7
@@ -75,9 +75,9 @@
 - [x] practices-discovery — EXECUTE
 - [x] requirements-analysis — EXECUTE
 - [x] user-stories — EXECUTE
-- [x] refined-mockups — EXECUTE
-- [x] domain-design — EXECUTE
-- [-] units-generation — EXECUTE
+- [-] refined-mockups — EXECUTE
+- [ ] domain-design — EXECUTE
+- [ ] units-generation — EXECUTE
 - [ ] contract-design — EXECUTE
 - [ ] delivery-planning — EXECUTE
 
@@ -101,12 +101,14 @@
 
 ## Current Status
 - **Lifecycle Phase**: INCEPTION
-- **Current Stage**: units-generation
-- **Next Stage**: contract-design
+- **Current Stage**: refined-mockups
+- **Next Stage**: domain-design
 - **Status**: Running
-- **Last Updated**: 2026-12-27T06:55:23Z
+- **Last Updated**: 2026-12-27T07:38:14Z
+
+- **Construction Autonomy Mode**: gated
 
 ## Session Resume Point
-- **Last Completed Stage**: domain-design
-- **Next Action**: Execute Units Generation
+- **Last Completed Stage**: user-stories
+- **Next Action**: Execute Refined Mockups
 - **Pending Artifacts**: none

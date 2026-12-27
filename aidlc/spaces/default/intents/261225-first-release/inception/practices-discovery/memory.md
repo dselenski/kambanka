@@ -12,3 +12,4 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-12-27T07:36:30Z — възстановено: по време на етапа бележки не са водени; кои дребни решения са взети без въпрос, не може да се установи надеждно от файловете.
