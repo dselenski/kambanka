@@ -13,7 +13,7 @@
 | US1.5 | U5; U7; U8; U11; U12 | u5-people-medicines; u7-full-reminder; u8-today-history; u11-conditions-diary; u12-photo-stock | U5 скриване и изтриване; U7 чакащият прием; U8 историята на скрит човек; U11 и U12 изтриват и своите данни |
 | US2.1 | U5; U6 | u5-people-medicines; u6-schedule-entry | U5 лекарството; U6 дозата в мярката му |
 | US2.2 | U2; U6 | u2-schedule-logic; u6-schedule-entry | U2 приемите; U6 екранът |
-| US2.3 | U2; U6 | u2-schedule-logic; u6-schedule-entry | U2 равните интервали; U6 екранът |
+| US2.3 | U2; U6 | u2-schedule-logic; u6-schedule-entry | U2 приемите през 1 до 72 часа; U6 екраните |
 | US2.4 | U2; U6 | u2-schedule-logic; u6-schedule-entry | U2 дните; U6 екраните |
 | US2.5 | U6; U8 | u6-schedule-entry; u8-today-history | U6 създаване; U8 „Взех сега“ |
 | US2.6 | U2; U6 | u2-schedule-logic; u6-schedule-entry | U2 следващите три и краят; U6 изречението и грешките |
@@ -33,7 +33,7 @@
 | US3.10 | U1; U3 | u1-first-ring; u3-database | U1 рестарт и изключен телефон; U3 обновяване с истински данни |
 | US3.11 | U2; U6; U7; U8 | u2-schedule-logic; u6-schedule-entry; u7-full-reminder; u8-today-history | U2 правилото; U6 създаване; U7 звънене; U8 изчакването в „Днес“ и вписан прием |
 | US3.12 | U2; U6; U7; U8 | u2-schedule-logic; u6-schedule-entry; u7-full-reminder; u8-today-history | U2 правилото; U6 създаване; U7 звънене; U8 поправка и вписан прием |
-| US3.13 | U2; U3; U7; U8 | u2-schedule-logic; u3-database; u7-full-reminder; u8-today-history | U2 правилата; U3 зоната в записа; U7 въпросът; U8 лентата |
+| US3.13 | U2; U3; U6; U8 | u2-schedule-logic; u3-database; u6-schedule-entry; u8-today-history | U2 правилата; U3 зоната в записа; U6 смяната на часа; U8 редът в „Днес“ |
 | US3.14 | U2; U3; U8 | u2-schedule-logic; u3-database; u8-today-history | U2 лятното време; U3 датите от телефона; U8 историята при сменен часовник |
 | US3.15 | U1 | u1-first-ring | |
 | US4.1 | U4; U8 | u4-app-shell; u8-today-history | U4 простият „Днес“; U8 пълният |
@@ -62,7 +62,7 @@
 | Структура на данните за 26-те случая (FR18.1, FR18.2, FR18.3, FR18.4) | U2; U3 | U3 |
 | Без разрешение за интернет (NFR6) | U1, после при всяко качване | U14 |
 | Покритие с тестове (NFR14) | U1 проверката; U2 95%; всяка част 80% общо | U14 |
-| Точност и устойчивост (NFR1, NFR2) | U1; U10 | U14 |
+| Точност и устойчивост (NFR1, NFR2) | U1; U3; U7; U10 | U14 |
 | Бързина и обем (NFR3, NFR4) | U2 смятането на приемите; U3 размерът и записът на картата; U8 „Днес“ | U14 |
 | Нищо да не се губи (NFR5) | U1 натискането; U3 базата и обновяването | U14 |
 | Сигурност и лични данни (NFR7, NFR8) | U1 изключва автоматичното копиране; всяка част; U3 базата, U7 заключеният екран, U9 архивът, U10 дневникът за грешки | U14 |
@@ -83,8 +83,8 @@
 | U3 | таблиците и обновяването; US3.4; US4.4; US2.7; US3.10; US3.14; US3.13 |
 | U4 | рамката; US4.1; US4.3 |
 | U5 | US1.3; US2.1; US1.5 |
-| U6 | US2.2; US2.3; US2.6; US2.1 дозата; US1.4; US2.4; US2.5; US3.11, US3.12 създаване; US2.7; US2.8; US4.3 |
-| U7 | US3.4 за няколко; US3.6; US3.5; US3.7; US3.3; US3.8, US1.3; US3.9; US3.11, US3.12; US2.8, US1.5 чакащият прием; US3.13 |
+| U6 | US2.2; US2.3; US2.6; US2.1 дозата; US1.4; US2.4; US2.5; US3.11, US3.12 създаване; US2.7; US2.8; US4.3; US3.13 смяната на часа |
+| U7 | US3.4 за няколко; US3.6; US3.5; US3.7; US3.3; US3.8, US1.3; US3.9; US3.11, US3.12; US2.8, US1.5 чакащият прием |
 | U8 | US4.1; US4.2, US3.7, US2.5; US4.3; US4.4, US2.8, US1.5; US4.5; US4.6; US3.11, US3.12; US3.13, US3.14 |
 | U9 | US6.1; US6.2; US6.3 |
 | U10 | US1.1; US1.2; US6.4; подписаната версия |

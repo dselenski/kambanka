@@ -33,6 +33,8 @@
 
 - ALWAYS пробвай на истински телефон преди издание и напомнянето след рестарт, без приложението да е отваряно, заедно със звука, тихия режим, заключения екран и работата без зарядно. (learned 2026-12-27) <!-- cid:261225-first-release:units-generation:a48916ebdc0d852101c5a2b4205c99c6e5743503b3df54a5a8c7287020acbc3c -->
 
+- ALWAYS предлагай симулация (на истинския телефон или в емулатор) вместо проба, която иска дни чакане, и казвай какво симулацията не може да покаже. (learned 2026-12-27) <!-- cid:261225-first-release:delivery-planning:6cd58a54b574f8e95037d770d02afd75cb0acf9e0626ec0f6119e8829434ad6f -->
+
 ## Guard Policy
 
 <!-- Project-specific. Mode: strict, relaxed, or off. Strict here holds for every intent, whatever one person asks in chat; relaxed or off here applies to every intent whose policy came from its scope, unless the person sets another; changing this line changes it. A section under the retired Change Control heading, written by an earlier release, is still read. -->

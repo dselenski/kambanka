@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Камбанка: проба на графика</title>
+<style>
+:root{--bg:#F5F7F8;--surface:#fff;--ink:#14202B;--muted:#52606C;--line:#DCE3E8;--edge:#75838F;--ok:#1C6638;--ok-soft:#E0F2E6;--bad:#A8261C;--on:#fff;--pri:#0B6663;--soft:#D8EEEC;--shadow:0 1px 2px #14202b14,0 4px 14px #14202b0d}
+@media(prefers-color-scheme:dark){:root{--bg:#10171D;--surface:#1B252E;--ink:#E9EFF3;--muted:#A6B4BF;--line:#303D48;--edge:#7F8E9B;--ok:#8FDBA9;--ok-soft:#173A25;--bad:#FFB4A9;--on:#04302D;--pri:#7FD3CD;--soft:#17403E;--shadow:none}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:16px/1.45 Roboto,"Segoe UI",system-ui,sans-serif;background:#E9EDF0;color:var(--ink);display:grid;place-items:center}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:inherit}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ph{width:100%;height:100dvh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(max-width:599px){.ph{position:fixed;left:0;top:var(--vt,0px);height:var(--vh,100dvh)}}
+.typing .foot{padding:8px 16px}
+@media(min-width:600px){.ph{width:390px;height:min(812px,96vh);border:9px solid #1A2127;border-radius:42px;box-shadow:0 14px 34px #14202b2e}}
+.bar{padding:14px 18px 10px 8px;display:flex;align-items:center;gap:4px;flex:none}
+.bar.nob{padding-left:18px}
+.bar h1{font-size:25px;letter-spacing:-.01em;line-height:1.15}
+.bar small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.back{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+.body{flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.body>*{flex:none}
+.foot{flex:none;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px 16px;display:flex;flex-direction:column;gap:9px}
+.card{width:100%;background:var(--surface);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;min-height:56px}
+.g{flex:1;min-width:0}.t{font-weight:600;font-size:16px;line-height:1.3}.s{font-size:14px;color:var(--muted);line-height:1.35}
+.lab{font-size:14px;font-weight:600;color:var(--muted);margin:6px 2px -3px}
+.ico{color:var(--pri);display:flex}
+.btn{width:100%;text-align:center;min-height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;background:var(--pri);color:var(--on);padding:0 14px}
+.btn.o{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.push{margin-top:auto}
+.two{display:flex;gap:10px}.two>*{flex:1;min-width:0}
+.field{display:block;width:100%;background:var(--surface);border:1.5px solid var(--edge);border-radius:13px;padding:8px 13px}
+.field .s{display:block;font-size:13px}
+.field input{width:100%;border:0;background:none;outline:0;font-weight:600;min-height:28px;color-scheme:light dark}
+.field input::placeholder{color:var(--muted);opacity:1;font-weight:400}
+.drum{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:240px}.drum::before{content:"";position:absolute;left:0;right:0;top:96px;height:48px;border-radius:14px;background:var(--soft)}
+.whl{position:relative;height:240px;width:96px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;cursor:grab;-webkit-mask:linear-gradient(#0000,#000 38%,#000 62%,#0000);mask:linear-gradient(#0000,#000 38%,#000 62%,#0000);border-radius:14px}
+.whl::-webkit-scrollbar{display:none}.whl.wide{width:200px}.whl i{display:block;height:96px}
+.whl div{height:48px;display:grid;place-items:center;scroll-snap-align:center;font-size:24px;font-weight:500;color:var(--muted);user-select:none;font-variant-numeric:tabular-nums}
+.whl div.on{font-size:30px;font-weight:700;color:var(--ink)}.col{position:relative;font-size:30px;font-weight:700}
+.seg.w.q>*{flex:1 0 30%}
+.fb{display:flex;align-items:center;text-align:left}.fb svg{color:var(--pri)}.fb .none{color:var(--muted);font-weight:400}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.cal span{font-size:14px;color:var(--muted);padding:6px 0}.cal button{min-height:44px;text-align:center;border-radius:50%;font-weight:600}.cal .past{color:var(--muted);font-weight:400}.cal .now{border:2px solid var(--pri)}.cal .on{background:var(--pri);color:var(--on)}
+.mon{display:flex;align-items:center;justify-content:space-between}.mon .fwd svg{transform:scaleX(-1)}
+.field:focus-within{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.seg{display:flex;gap:5px}.seg.w{flex-wrap:wrap}.seg.w>*{flex:1 0 46%}
+.seg button{flex:1;min-height:48px;padding:2px;text-align:center;border-radius:11px;border:1.5px solid var(--edge);background:var(--surface);font-size:14px;font-weight:600}
+.seg .on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.radio{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--muted);flex:none}.on>.radio{border:8px solid var(--pri)}
+.err{outline:2px solid var(--bad);outline-offset:3px;border-radius:13px}
+.msg{color:var(--bad);font-size:14px;font-weight:600;display:flex;gap:7px;margin:0 4px}.msg svg{width:18px;height:18px}
+.sum{background:var(--soft);border-radius:16px;padding:8px 13px}
+.veil{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end}
+.veil.mid{align-items:center;padding:20px}
+.sheet{background:var(--bg);width:100%;border-radius:26px 26px 0 0;padding:20px 16px 18px;display:flex;flex-direction:column;gap:10px;max-height:96%;overflow-y:auto}.sheet>*{flex:none}
+.mid .sheet{background:var(--surface);border-radius:24px;padding:22px}
+h2{font-size:21px;line-height:1.2}
+.hero{flex:1!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.hero svg{width:44px;height:44px;color:var(--pri)}.hero .t{font-size:24px}.hero .s{font-size:16px}
+.task{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:18px;line-height:1.5}
+.toast{position:absolute;left:12px;right:12px;bottom:24px;background:#24303A;color:#fff;border-radius:14px;padding:15px 16px;font-size:15px}
+.prog{display:flex;gap:6px;padding:0 18px 10px;flex:none}.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.prog .on{background:var(--pri)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles button{min-height:72px;padding:8px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-weight:600;text-align:center;font-size:17px;line-height:1.25}.tiles .on{outline:3px solid var(--pri);outline-offset:-3px;background:var(--soft)}
+.card.big{min-height:84px}.card.big .t{font-size:19px}.down svg{transform:rotate(90deg)}
+table{border-collapse:collapse;width:100%;background:var(--surface);border-radius:16px}td{padding:9px 13px;border-top:1px solid var(--line);font-size:15px;vertical-align:top}tr:first-child td{border:0}td:last-child{font-weight:600}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="cl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></symbol>
+<symbol id="pill" viewBox="0 0 24 24"><rect x="2.500" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.200 9.200 5.600 5.600"/></symbol>
+<symbol id="rep" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/></symbol>
+<symbol id="steps" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h5v4M14 12h5v4"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 7 1.500-3h5L16 7"/><circle cx="12" cy="13.500" r="3.500"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.500"/><path d="M5 9v11h14V9M10 13h4"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20.500h4"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3.500 21.500 20h-19zM12 10v4.500M12 17.200v.1"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+</svg>
+<div class="ph" id="app"></div>
+<script>
+// Макет за проба с човек. Нищо не се записва и не се изпраща; всичко изчезва при затваряне.
+const app=document.getElementById('app');
+const ic=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`,go=ic('go');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const PARTS=[['Сутрин',480],['Обед',780],['Вечер',1200],['Преди лягане',1320]];
+const BY={1:[],2:[0,2],3:[0,1,2],4:[0,1,2,3]};
+// форма: [име, една, много, броят се с готови бутони, стъпка на барабана, най-много]
+const FORMS=[['Таблетка или капсула','таблетка','таблетки',1,.25,10],['Сироп','мл','мл',0,.5,50],['Капки','капка','капки',0,1,60],['Спрей','впръскване','впръсквания',0,1,10],['Мехлем','нанасяне','нанасяния',0,1,10],['Инхалатор','впръскване','впръсквания',0,1,10],
+ ['Инжекция','инжекция','инжекции',0,1,10],['Лепенка','лепенка','лепенки',1,.25,10],['Свещичка','свещичка','свещички',1,.25,10],['Пакетче прах','пакетче','пакетчета',1,.25,10]];
+const MAIN=6;
+const TASKS={1:['Примерол, таблетки.','3 пъти на ден по 1, след хранене, 7 дни.'],2:['Тествин, сироп.','По 5 мл на 8 часа, 10 дни. Първият прием е в 7:00.']};
+const NAMES={med:'Лекарство',forms:'Избор на форма',kind:'Как се взима',other:'Друг график',often:'Колко пъти на ден',hours:'През колко часа',last:'Часове и хранене'};
+const MEALS=['Без значение','Преди','По време','След'],MEALT=['','преди хранене','по време на хранене','след хранене'];
+const DOSES=['½','1','2'],EVERY=[8,12,24],EVMAX=72;
+const QUICK=[3,5,7,10,14,21];
+const fresh=(task=1)=>({task,view:'task',name:'',form:0,more:false,extra:false,amount:'',how:0,n:0,ev:0,dose:'',rows:[],first:480,edited:false,meal:0,till:0,days:'',date:'',errs:{},t0:0,fails:0,backs:0,log:{},seen:'',at:0,sheet:null,secs:0});
+let S=fresh();
+const hm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const p2=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const full=d=>`${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()}`;
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>addDays(new Date(),0);
+const MON=['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'];
+const dmy=d=>`${d.getDate()} ${MON[d.getMonth()]}`;
+const F=()=>FORMS[S.form];
+// Число за дозата: броят е с дроби, останалото със запетая.
+const amt=x=>{const w=Math.floor(x),f=x-w;return F()[3]?(w||'')+({0:'','0.25':'¼','0.5':'½','0.75':'¾'})[f]:String(x).replace('.',',')};
+const unit=v=>(['¼','½','¾','1'].includes(v)?F()[1]:F()[2]);
+const dose=v=>`${v} ${unit(v)}`;
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' и '+a[a.length-1];
+const times=()=>S.how==2?Array.from({length:Math.max(1,Math.floor(24/S.ev))},(_,k)=>({m:S.first+k*S.ev*60,d:S.dose})):S.rows;
+const daily=()=>S.how!=2||24%S.ev==0;
+const inH=h=>h==1?'на 1 час':`на ${h} часа`;
+// Когато часовете не се повтарят всеки ден, броим от първия час нататък.
+const line=()=>{const now=new Date(),a=today();a.setHours(0,S.first,0,0);if(a<=now)a.setDate(a.getDate()+1);return Array.from({length:4},(_,k)=>new Date(+a+k*S.ev*36e5))};
+const say=a=>{const k=Math.round((addDays(a,0)-today())/864e5);return `${k==0?'днес':k==1?'утре':dmy(a)} в ${hm(a.getHours()*60+a.getMinutes())}`};
+const endDay=()=>S.till==1&&+S.days>0?addDays(today(),+S.days-1):S.till==2&&S.date?new Date(S.date+'T00:00'):null;
+function problems(){const e={},v=S.view;
+ if(v=='med'&&!S.name.trim())e.name='Напиши името на лекарството.';
+ if(v=='often'){if(!S.n)e.n='Избери колко пъти на ден.';if(!(S.rows.length?S.rows.every(r=>r.d):S.dose))e.dose='Избери доза.';}
+ if(v=='hours'){if(!S.ev)e.ev='Избери през колко часа.';if(!S.dose)e.dose='Избери доза.'}
+ if(v=='last'&&S.how==1&&S.rows.some(r=>r.m==null||!r.d))e.rows=S.rows.some(r=>r.m==null)?'Избери част от деня или час.':'Избери доза за всеки час.';
+ if(v=='often'||v=='hours'){if(S.till==1&&!(+S.days>0))e.till='Избери колко дни.';
+  if(S.till==2&&(!S.date||endDay()<today()))e.till=S.date?'Краят е преди началото. Избери дата от днес нататък.':'Избери дата.'}
+ return e}
+function sentence(){const a=[...times()],same=a.every(r=>r.d==a[0].d);let s;
+ if(S.how==2)s=`${S.ev==1?'На всеки час':`На всеки ${S.ev} часа`} по ${dose(S.dose)}${daily()?S.ev<4?'':': в '+and(a.map(r=>hm(r.m))):', първият прием е в '+hm(S.first)}`;
+ else s=`${S.n==1?'1 път':S.n+' пъти'} на ден${same?' по '+dose(a[0].d):': '+and(a.map(r=>dose(r.d)+' в '+hm(r.m)))}`;
+ if(S.meal)s+=', '+MEALT[S.meal];
+ if(S.till==1)s+=', '+(S.days==1?'1 ден':S.days+' дни');
+ if(S.till==2)s+=', до '+dmy(endDay());
+ return s}
+function next3(){const out=[],now=new Date(),end=endDay();
+ if(!daily())return line().filter(a=>!end||a<addDays(end,1)).slice(0,3).map(say).join(', ');
+ for(let d=0;d<4;d++)for(const r of times()){
+  const at=new Date(addDays(today(),d).getTime());at.setHours(0,r.m%1440,0,0);
+  if(at>now&&(!end||at<addDays(end,1)))out.push(at)}
+ return out.sort((a,b)=>a-b).slice(0,3).map(say).join(', ')}
+const bar=(t,s,b,k)=>`<div class="bar ${b?'':'nob'}">${b?`<button class="back" data-a="back" aria-label="Назад">${ic('back')}</button>`:''}<h1>${t}${s?`<small>${s}</small>`:''}</h1></div>${k?`<div class="prog" role="img" aria-label="Стъпка ${k} от 4">${[1,2,3,4].map(j=>`<i class="${j<=k?'on':''}"></i>`).join('')}</div>`:''}`;
+const lab=t=>`<div class="lab">${t}</div>`,msg=k=>S.errs[k]?`<div class="msg" role="alert">${ic('warn')}<span>${S.errs[k]}</span></div>`:'';
+const card=(i,t,s,a,v='',c='')=>`<button class="card ${c}" data-a="${a}" data-v="${v}"><span class="ico">${ic(i)}</span><span class="g"><span class="t" style="display:block">${t}</span>${s?`<span class="s">${s}</span>`:''}</span>${go}</button>`;
+const seg=(a,sel,act,w='')=>`<div class="seg ${w}">${a.map((t,k)=>`<button data-a="${act}" data-v="${k}" aria-pressed="${k==sel}" class="${k==sel?'on':''}">${t}</button>`).join('')}</div>`;
+const field=(l,k,v,x='')=>`<label class="field"><span class="s">${l}</span><input enterkeyhint="done" data-i="${k}" value="${esc(v)}" ${x}></label>`;
+// Часът и датата са наши: браузърът ги показва по своя език, например с AM и PM.
+const wheel=(k,l,n,sel,f,c='')=>`<div class="whl ${c}" data-w="${k}" data-s="${sel}" tabindex="0" role="listbox" aria-label="${l}"><i></i>${Array.from({length:n},(_,j)=>`<div role="option" data-j="${j}">${f(j)}</div>`).join('')}<i></i></div>`;
+const drum=m=>`<div class="drum">${wheel('h','Час',24,Math.floor(m/60),String)}<span class="col">:</span>${wheel('m','Минути',60,m%60,p2)}</div>`;
+const nDays=n=>n==1?'1 ден':n+' дни';
+const until=n=>`${nDays(n)}, последният е ${dmy(addDays(today(),n-1))}`;
+const pickField=(l,v,a,i,x='')=>`<button class="field fb" data-a="${a}" data-v="${x}"><span class="g"><span class="s">${l}</span><span class="t ${v?'':'none'}">${v||'избери'}</span></span>${ic(i)}</button>`;
+const dateField=(l,v)=>`<button class="field fb" data-a="cal"><span class="g"><span class="s">${l}</span><span class="t ${v?'':'none'}">${v?full(new Date(v+'T00:00')):'дд.мм.гггг'}</span></span>${ic('day')}</button>`;
+const btn=(t,a,c='',v='')=>`<button class="btn ${c}" data-a="${a}" data-v="${v}">${t}</button>`;
+const wrap=(k,h)=>`<div data-k="${k}" class="${S.errs[k]?'err':''}">${h}</div>${msg(k)}`;
+const foot=(h,top='')=>`<div class="foot">${top}${h}</div>`;
+// where: за всички часове или само за отворения в листа
+function doseBox(cur,where){if(!F()[3])return pickField(dlab(),cur?dose(cur):'','dsheet','go',where);
+ const own=cur&&!DOSES.includes(cur);
+ return seg([...DOSES,own?cur:'Друго'],own?3:DOSES.indexOf(cur),where=='all'?'dose':'sdose')}
+const tile=k=>`<button data-a="form" data-v="${k}" aria-pressed="${k==S.form}" class="${k==S.form?'on':''}">${FORMS[k][0]}</button>`;
+const dlab=()=>(F()[2]=='впръсквания'?'Доза, във ':'Доза, в ')+F()[2];
+const mix=()=>S.rows.length&&!S.rows.every(r=>r.d==S.rows[0].d);
+const tillBox=()=>{const end=endDay();return lab('За колко време')+wrap('till',seg(['Без край','Брой дни','До дата'],S.till,'till')+(S.till==1?`<div style="height:8px"></div>${pickField('Дни',S.days?nDays(+S.days)+(end?', последният е '+dmy(end):''):'','days','go')}`:'')+(S.till==2?`<div style="height:8px"></div>`+dateField('До дата',S.date):''))};
+const V={
+ task:()=>`${bar('Проба на Камбанка','Приложение, което напомня за лекарства.')}<div class="body"><p>Представи си, че лекарят ти е казал:</p><div class="task"><b>${TASKS[S.task][0]}</b><br>${TASKS[S.task][1]}</div><p>Въведи го в приложението. Няма правилно и грешно: пробваме екрана, а не теб.</p><p class="s">Лекарството е измислено. Нищо не се записва и не се изпраща.</p><div class="push"></div>${btn('Започни','start')}${btn(`Покажи задача ${3-S.task}`,'task','o',3-S.task)}</div>`,
+ home:()=>`${bar('Лекарства')}<div class="body"><div class="hero">${ic('pill')}<div class="t">Още няма лекарства</div><div class="s">Добави първото лекарство и кога се взима.</div></div>${btn('Добави лекарство','add')}</div>`,
+ med:()=>`${bar('Ново лекарство','',1,1)}<div class="body">${wrap('name',field('Име','name',S.name,'autocomplete="off"'))}${pickField('Форма',F()[0],'forms','go')}<button class="card ${S.extra?'down':''}" data-a="extra" aria-expanded="${S.extra}"><span class="g"><span class="t" style="display:block">Още данни</span><span class="s">по желание</span></span>${go}</button>${S.extra?field('Сила на лекарството','amount',S.amount,'autocomplete="off" placeholder="например 500 мг" aria-describedby="amt"')+`<div class="s" id="amt" style="margin:-5px 4px 2px">Пише до името на опаковката.</div>`+card('cam','Снимка на опаковката','','out')+card('box','Наличност и срокове','','out')+card('heart','За състояние','','out')+card('bell','Как да напомня','с прекъсвания, до 1 час','out'):''}</div>${foot(btn('Напред','next'))}`,
+ forms:()=>{const more=S.more||S.form>=MAIN;return `${bar('Каква е формата?',esc(S.name),1,1)}<div class="body"><div class="tiles">${FORMS.map((f,k)=>k<MAIN||more?tile(k):'').join('')}${more?'<button data-a="out">Друга</button>':''}</div>${more?'':btn('Още форми','more','o')}</div>`},
+ kind:()=>`${bar('Как се взима?',esc(S.name),1,2)}<div class="body">${card('day','Веднъж или няколко пъти на ден','например сутрин и вечер','kind',1,'big')}${card('cl','През няколко часа','например на 8 часа','kind',2,'big')}${card('steps','Друг график','определени дни, при нужда…','other','','big')}</div>`,
+ other:()=>`${bar('Друг график',esc(S.name),1,2)}<div class="body">${[['day','Определени дни','например понеделник и сряда'],['rep','През ден','един ден да, един не'],['cl','Според последния прием','следващият час се мести, ако закъснееш'],['steps','Едно след друго','с изчакване между тях'],['hand','При нужда','без напомняне'],['pill','Засега без график','само запази лекарството']].map(x=>card(...x,'out')).join('')}</div>`,
+ often:()=>{const mixed=mix();
+  return `${bar('Колко пъти на ден?',esc(S.name),1,3)}<div class="body">${wrap('n',seg([1,2,3,4],S.n-1,'n'))}${mixed?lab('Доза: различна'):F()[3]?lab(dlab()):''}${wrap('dose',doseBox(mixed?'':S.dose,'all'))}${tillBox()}</div>${foot(btn('Напред','next'))}`},
+ hours:()=>`${bar('През колко часа?',esc(S.name),1,3)}<div class="body">${wrap('ev',seg([...EVERY.map(h=>h+' часа'),S.ev&&!EVERY.includes(S.ev)?inH(S.ev).slice(3):'Друго'],S.ev?EVERY.includes(S.ev)?EVERY.indexOf(S.ev):3:-1,'ev'))}${F()[3]?lab(dlab()):''}${wrap('dose',doseBox(S.dose,'all'))}${tillBox()}</div>${foot(btn('Напред','next'))}`,
+ last:()=>`${bar('Часове и хранене',esc(S.name),1,4)}<div class="body">${lab('Кога')}${S.how==1
+  ?wrap('rows',`<div class="tiles">${S.rows.map((r,k)=>`<button data-a="row" data-v="${k}">${r.m==null?'Избери кога':(r.p!=null?`<span class="s" style="display:block">${PARTS[r.p][0]}</span>`:'')+hm(r.m)}${mix()?`<span class="s" style="display:block">${r.d?dose(r.d):'без доза'}</span>`:''}</button>`).join('')}</div>`)
+  :`${pickField('Първи час',hm(S.first),'first','cl')}<div class="sum">${daily()?`<div class="s">Всеки ден</div><div class="t" style="font-size:${S.ev>3?20:16}px">${S.ev==1?'на всеки час':and(times().map(r=>hm(r.m)))}</div>`:''}<div class="s">${daily()?'Закъснял прием не ги мести.':(S.ev%24?'Часовете са различни всеки ден. ':'')+'Закъснял прием не мести следващите.'}</div></div>`}${lab('Хранене')}${seg(MEALS,S.meal,'meal','w')}</div>${foot(btn('Запази','next'),Object.keys(problems()).length?'':sumBox())}`,
+
+ saved:()=>`${bar('Лекарства')}<div class="body"><div class="card"><span class="ico">${ic('pill')}</span><span class="g"><span class="t" style="display:block">${esc(S.name)}${S.amount?', '+esc(S.amount):''}</span><span class="s">${sentence()}</span></span></div><div class="hero">${ic('ck')}<div class="t">Записано</div><div class="s">Готово, това беше всичко. Върни телефона.</div></div>${btn('Резултат от пробата','result','o')}</div>`,
+ result:()=>{const r=[['Лекарство',esc(S.name)],['Форма',F()[0].toLowerCase()],['График',sentence()],['Часове',daily()?and(times().map(x=>hm(x.m))):'първи в '+hm(S.first)]];
+  const t=Object.entries(NAMES).filter(([k])=>S.log[k]).map(([k,n])=>[n,Math.round(S.log[k]/1000)+' сек']);
+  const ok=S.task==1?S.form==0&&S.how==1&&S.n==3&&times().every(x=>x.d=='1')&&S.meal==3&&S.till==1&&+S.days==7
+   :S.form==1&&S.how==2&&S.ev==8&&S.dose=='5'&&S.first==420&&S.meal==0&&S.till==1&&+S.days==10;
+  const tab=a=>`<table>${a.map(([x,y])=>`<tr><td>${x}</td><td>${y}</td></tr>`).join('')}</table>`;
+  return `${bar('Резултат',`Задача ${S.task}, за този, който води пробата.`)}<div class="body"><div class="task"><b>${S.secs} секунди</b> от „Ново лекарство“ до записа.<br>${ok?'Въведеното е точно както в задачата.':'Въведеното се различава от задачата. Виж по-долу.'}<br>Опити с липсващо поле: ${S.fails}. Връщания назад: ${S.backs}.</div>${lab('Време на всеки екран')}${tab(t)}${lab('Въведено')}${tab(r)}<p class="s">Времето е ориентир. По-важно е къде човекът спря, върна се или попита. Целта на телефона е до 60 секунди.</p><div class="push"></div>${btn(`Към задача ${3-S.task}`,'task','',3-S.task)}${btn('Същата задача отначало','task','o',S.task)}</div>`}
+};
+const sumBox=()=>`<div class="sum"><div class="s">Ще напомня</div><div class="t">${sentence()}</div><div class="s">${next3()?'Следващите три: '+next3():'Няма следващ прием.'}</div></div>`;
+const doseN=()=>Math.round(F()[5]/F()[4]);
+function overlay(){const h=S.sheet;if(!h)return'';
+ if(h.k=='ask')return `<div class="veil mid"><div class="sheet" role="dialog" aria-modal="true"><h2>${h.t}</h2><p>${h.p}</p>${btn(h.yes,'yes')}${btn(h.no,'close','o')}</div></div>`;
+ if(h.k=='time')return `<div class="veil" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><h2>Първи час</h2>${drum(h.m)}${btn('Готово','apply')}</div></div>`;
+ if(h.k=='dose')return `<div class="veil" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><h2>${dlab()}</h2><div class="drum">${wheel('x','Доза',doseN()+1,h.j,j=>j?dose(amt(j*F()[4])):'–','wide')}</div>${btn('Готово','apply')}</div></div>`;
+ if(h.k=='ev')return `<div class="veil" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><h2>През колко часа?</h2><div class="drum">${wheel('x','През колко часа',EVMAX+1,h.j,j=>j?inH(j):'–','wide')}</div>${btn('Готово','apply')}</div></div>`;
+ if(h.k=='days')return `<div class="veil" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><h2>Колко дни?</h2>${seg(QUICK.map(nDays),QUICK.indexOf(h.n),'quick','w q')}<div class="drum">${wheel('d','Брой дни',365,h.n-1,j=>nDays(j+1),'wide')}</div><div class="sum t" id="until" aria-live="polite">${until(h.n)}</div>${btn('Готово','apply')}</div></div>`;
+ if(h.k=='cal'){const f=new Date(h.y,h.m,1),gap=(f.getDay()+6)%7,n=new Date(h.y,h.m+1,0).getDate(),now=iso(today());
+  return `<div class="veil" data-a="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="До дата"><div class="mon"><button class="back" data-a="mon" data-v="-1" aria-label="Предишен месец">${ic('back')}</button><h2>${MON[f.getMonth()][0].toUpperCase()+MON[f.getMonth()].slice(1)} ${f.getFullYear()}</h2><button class="back fwd" data-a="mon" data-v="1" aria-label="Следващ месец">${ic('back')}</button></div><div class="cal">${['П','В','С','Ч','П','С','Н'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(gap)}${Array.from({length:n},(_,k)=>{const d=new Date(h.y,h.m,k+1),v=iso(d);return `<button data-a="pick" data-v="${v}" aria-label="${dmy(d)} ${h.y}" class="${v<now?'past ':''}${v==now?'now ':''}${v==S.date?'on':''}">${k+1}</button>`}).join('')}</div>${btn('Назад','close','o')}</div></div>`}
+ return `<div class="veil" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><h2>Кога</h2>${seg(PARTS.map(p=>`${p[0]}, ${hm(p[1])}`),h.p==null?-1:h.p,'part','w')}${lab('Точен час')}${drum(h.m)}${lab('Доза само за този час')}${doseBox(h.d,'one')}<div class="two">${S.rows.length>1?btn('Махни','drop','o'):''}${btn('Готово','apply')}</div></div></div>`}
+function track(){if(S.seen==S.view)return;const n=Date.now();if(S.at)S.log[S.seen]=(S.log[S.seen]||0)+n-S.at;S.seen=S.view;S.at=n}
+function draw(keep){track();const b=app.querySelector('.body'),y=keep&&b?b.scrollTop:0;app.innerHTML=V[S.view]()+overlay();if(y)app.querySelector('.body').scrollTop=y;aim=null;app.querySelectorAll('.whl').forEach(mount)}
+// Барабан. aim помни към кое число върти бутон, за да не се брои пътят до него за избор.
+let aim=null;
+const marks=(a,v)=>app.querySelectorAll(`[data-a=${a}]`).forEach((b,j)=>{b.classList.toggle('on',j==v);b.setAttribute('aria-pressed',j==v)});
+function spun(k,j){const h=S.sheet;if(k=='x')h.j=j;else if(k=='d'){h.n=j+1;document.getElementById('until').textContent=until(h.n);marks('quick',QUICK.indexOf(h.n))}
+ else{h.m=k=='h'?j*60+h.m%60:Math.floor(h.m/60)*60+j;h.p=null;marks('part',-1)}}
+function mount(el){const it=[...el.querySelectorAll('div')],k=el.dataset.w;let cur=+el.dataset.s,drag=null,moved=0;
+ const show=j=>{it[cur].classList.remove('on');it[cur].removeAttribute('aria-selected');cur=j;it[j].classList.add('on');it[j].setAttribute('aria-selected','true')};
+ const to=j=>el.scrollTo({top:Math.max(0,Math.min(it.length-1,j))*48,behavior:'smooth'});
+ el.scrollTop=cur*48;show(cur);el.spin=to;
+ const mine=()=>{if(aim){aim=null;spun(k,cur)}};
+ el.addEventListener('scroll',()=>{if(!el.isConnected)return;const j=Math.max(0,Math.min(it.length-1,Math.round(el.scrollTop/48)));if(j!=cur){show(j);if(!aim)spun(k,j)}
+  if(aim&&[...app.querySelectorAll('.whl')].every(w=>Math.abs(w.scrollTop-aim[w.dataset.w]*48)<2))aim=null});
+ el.addEventListener('wheel',mine,{passive:true});
+ el.addEventListener('keydown',e=>{const s={ArrowDown:1,ArrowUp:-1}[e.key];if(s){e.preventDefault();mine();to(cur+s)}});
+ el.addEventListener('click',e=>{const d=e.target.closest('[data-j]');if(d&&moved<5)to(+d.dataset.j)});
+ // С мишка: влачене. С пръст върти самият браузър.
+ el.addEventListener('pointerdown',e=>{mine();moved=0;if(e.pointerType=='mouse')drag={y:e.clientY,t:el.scrollTop}});
+ el.addEventListener('pointermove',e=>{if(!drag)return;moved=Math.abs(e.clientY-drag.y);if(moved>4){el.setPointerCapture(e.pointerId);el.style.scrollSnapType='none';el.scrollTop=drag.t-(e.clientY-drag.y)}});
+ const up=()=>{if(!drag)return;drag=null;if(moved>4){to(cur);setTimeout(()=>el.style.scrollSnapType='',350)}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+const spinTo=o=>{aim=o;app.querySelectorAll('.whl').forEach(w=>w.spin(o[w.dataset.w]))};
+function toast(t){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;app.append(e);setTimeout(()=>e.remove(),3000)}
+const fill=()=>{S.edited=false;S.rows=S.n==1?[{p:null,m:null,d:S.dose}]:BY[S.n].map(p=>({p,m:PARTS[p][1],d:S.dose}))};
+const setN=n=>{S.n=n;fill()};
+const setDose=v=>{S.dose=v;S.rows.forEach(r=>r.d=v)};
+const refresh=()=>{if(Object.keys(S.errs).length)S.errs=problems()};
+const AFTER={med:()=>'kind',often:()=>'last',hours:()=>'last',last:()=>'saved'},BEFORE={forms:'med',kind:'med',other:'kind',often:'kind',hours:'kind'};
+const A={
+ task:v=>S=fresh(+v),start:()=>S.view='home',add:()=>{S.view='med';S.t0=S.t0||Date.now()},forms:()=>S.view='forms',
+ more:()=>S.more=true,extra:()=>S.extra=!S.extra,
+ form:v=>{v=+v;if(FORMS[v][1]!=F()[1])setDose('');S.form=v;S.view='med'},
+ kind:v=>{S.how=+v;S.view=v==1?'often':'hours'},
+ other:()=>S.view='other',out:()=>{toast('Това не е част от пробата.');return 'stay'},
+ back:()=>{S.backs++;S.errs={};
+  if(S.view=='med'){const quit=()=>{const o=S;S=fresh(o.task);Object.assign(S,{view:'home',t0:o.t0,fails:o.fails,backs:o.backs,log:o.log,seen:o.seen,at:o.at})};
+   if(S.name||S.form||S.amount||S.how)S.sheet={k:'ask',t:'Да изляза ли без запис?',p:'Въведеното няма да се запази.',yes:'Излез',no:'Остани',go:quit};else quit()}
+  else S.view=S.view=='last'?(S.how==1?'often':'hours'):BEFORE[S.view]},
+ n:v=>{v=+v+1;if(v==S.n)return;if(S.edited)S.sheet={k:'ask',t:'Да сменя ли часовете?',p:'Часовете, които въведе, ще се попълнят наново.',yes:'Смени',no:'Назад',go:()=>setN(v)};else setN(v)},
+ ev:v=>{if(+v==3)S.sheet={k:'ev',j:EVERY.includes(S.ev)?0:S.ev};else S.ev=EVERY[v]},
+ dose:v=>{if(+v==3)A.dsheet('all');else setDose(DOSES[v])},
+ sdose:v=>{if(+v==3)A.dsheet('one');else S.sheet.d=DOSES[v]},
+ dsheet:w=>{const cur=w=='one'?S.sheet.d:S.dose;let j=0;for(let k=1;k<=doseN();k++)if(amt(k*F()[4])==cur)j=k;S.sheet={k:'dose',w,j,up:w=='one'?S.sheet:null}},
+ meal:v=>S.meal=+v,till:v=>{S.till=+v;if(S.till==1&&!S.days)A.days()},
+ row:v=>{S.sheet={k:'row',i:+v,...S.rows[v]};S.sheet.m??=540},
+ first:()=>S.sheet={k:'time',m:S.first},days:()=>S.sheet={k:'days',n:+S.days||7},
+ quick:v=>{S.sheet.n=QUICK[v];marks('quick',v);document.getElementById('until').textContent=until(S.sheet.n);spinTo({d:S.sheet.n-1});return 'stay'},
+ part:v=>{S.sheet.p=+v;S.sheet.m=PARTS[v][1];marks('part',v);spinTo({h:PARTS[v][1]/60,m:0});return 'stay'},
+ drop:()=>{S.rows.splice(S.sheet.i,1);S.n=S.rows.length;S.edited=true;S.sheet=null},
+ apply:()=>{const h=S.sheet;aim=null;S.sheet=null;
+  if(h.k=='time')S.first=h.m;else if(h.k=='ev')S.ev=h.j||S.ev;else if(h.k=='days')S.days=String(h.n);
+  else if(h.k=='dose'){const v=h.j?amt(h.j*F()[4]):'';if(h.up)S.sheet={...h.up,d:v};else setDose(v)}
+  else{S.rows[h.i]={p:h.p,m:h.m,d:h.d};S.rows.sort((a,b)=>(a.m??9999)-(b.m??9999));if(S.rows.every(r=>r.d==S.rows[0].d))S.dose=S.rows[0].d;S.edited=true}},
+ cal:()=>{const d=S.date?new Date(S.date+'T00:00'):today();S.sheet={k:'cal',y:d.getFullYear(),m:d.getMonth()}},
+ mon:v=>{const d=new Date(S.sheet.y,S.sheet.m+ +v,1);S.sheet.y=d.getFullYear();S.sheet.m=d.getMonth()},
+ pick:v=>{S.date=v;S.sheet=null},
+ close:()=>S.sheet=S.sheet.up||null,yes:()=>{const g=S.sheet.go;S.sheet=null;g()},
+ next:()=>{S.errs=problems();if(Object.keys(S.errs).length){S.fails++;return}S.view=AFTER[S.view]();if(S.view=='saved')S.secs=Math.round((Date.now()-S.t0)/1000)},
+ result:()=>S.view='result'
+};
+let downAt=null;app.addEventListener('pointerdown',e=>downAt=e.target,true);
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+ if(b.classList.contains('veil')&&(e.target!==b||downAt&&downAt!==b))return;
+ const a=b.dataset.a,view=S.view;if(A[a](b.dataset.v)==='stay')return;
+ if(a!='next')refresh();draw(view==S.view);
+ if(a=='next'){const x=app.querySelector('.err');if(x)x.scrollIntoView({block:'center'})}});
+app.addEventListener('input',e=>{const k=e.target.dataset.i;if(!k)return;S[k]=e.target.value;
+ // Без прерисуване: иначе натиснатият след полето бутон изчезва преди да се отчете.
+ const n=app.querySelector('.err');if(n&&!problems()[n.dataset.k]){S.errs={};n.classList.remove('err');n.nextElementSibling?.matches('.msg')&&n.nextElementSibling.remove()}});
+app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.i)e.target.blur()});
+// Клавиатурата не закрива бутона: екранът се свива до видимата част и бутонът застава точно над нея.
+const vv=window.visualViewport;
+if(vv){const fit=()=>{if(vv.scale>1.01)return;const r=document.documentElement;r.style.setProperty('--vh',vv.height+'px');r.style.setProperty('--vt',vv.offsetTop+'px')};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+const typing=()=>app.classList.toggle('typing',!!document.activeElement?.dataset?.i);
+app.addEventListener('focusin',typing);app.addEventListener('focusout',()=>setTimeout(typing,150));
+draw();
+</script>
+</body>
+</html>
