@@ -1,0 +1,39 @@
+{
+  "@@locale": "bg",
+  "missedTitle": "Няма отговор за {count, plural, one{1 прием} other{{count} приема}}",
+  "@missedTitle": {
+    "description": "Заглавие на тихото известие 8а.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "missedOneToday": "Приемът беше в {time}.",
+  "@missedOneToday": { "placeholders": { "time": { "type": "String" } } },
+  "missedManyToday": "Приемите бяха в {times}.",
+  "@missedManyToday": { "placeholders": { "times": { "type": "String" } } },
+  "missedLastToday": "Последният беше в {time}.",
+  "@missedLastToday": { "placeholders": { "time": { "type": "String" } } },
+  "missedLastYesterday": "Последният беше вчера в {time}.",
+  "@missedLastYesterday": { "placeholders": { "time": { "type": "String" } } },
+  "missedLastOnDay": "Последният беше на {day} в {time}.",
+  "@missedLastOnDay": {
+    "placeholders": {
+      "day": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
+  "listAnd": "{first} и {last}",
+  "@listAnd": {
+    "description": "Последните две от изброяване: „9:00, 10:00 и 11:00“.",
+    "placeholders": {
+      "first": { "type": "String" },
+      "last": { "type": "String" }
+    }
+  },
+  "dayAndMonth": "{day} {month, select, m1{януари} m2{февруари} m3{март} m4{април} m5{май} m6{юни} m7{юли} m8{август} m9{септември} m10{октомври} m11{ноември} other{декември}}",
+  "@dayAndMonth": {
+    "description": "Дата без година, например „24 декември“. Месецът е m1 до m12.",
+    "placeholders": {
+      "day": { "type": "int" },
+      "month": { "type": "String" }
+    }
+  }
+}

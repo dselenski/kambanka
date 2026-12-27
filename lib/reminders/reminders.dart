@@ -1,4 +1,6 @@
 import '../app_ports.dart';
+import '../first_ring/first_ring.dart';
+import 'reminders_engine.dart';
 
 /// Какво е станало с промяна, поискана от екран.
 enum ChangeResult {
@@ -12,8 +14,36 @@ enum ChangeResult {
   failed,
 }
 
+/// Какво знае логиката в момента; от него се рисуват екраните.
+final class RemindersState {
+  const RemindersState({
+    this.isLoaded = false,
+    this.isUnreadable = false,
+    this.record,
+    this.mapProblem,
+  });
+
+  /// false, докато временният запис още не е четен.
+  final bool isLoaded;
+
+  /// Временният запис не може да се прочете; звъни по старата карта (BR5.8).
+  final bool isUnreadable;
+
+  /// Последният запис, който е на диска; null, докато няма нито едно име.
+  final FirstRing? record;
+
+  /// Защо напомнянията не са обновени; null, когато последната карта е приета
+  /// (BR3.4).
+  final WriteProblem? mapProblem;
+}
+
 /// Логиката на напомнянето в Dart: един екземпляр за приложението (BR10.1).
 abstract interface class Reminders {
+  RemindersState get state;
+
+  /// Всяка промяна на [state], без сегашната стойност.
+  Stream<RemindersState> get changes;
+
   /// Отваряне на приложението: чете записа, обработва новите натискания и дава
   /// нова карта. Приключва, когато всичко това е свършило.
   Future<void> open();
@@ -34,5 +64,4 @@ abstract interface class Reminders {
 }
 
 /// Прави логиката.
-Reminders createReminders(AppPorts ports) =>
-    throw UnimplementedError('Reminders още не е написан.');
+Reminders createReminders(AppPorts ports) => RemindersEngine(ports);

@@ -33,3 +33,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Текстовете от lib/l10n/ стават код при сглобяване (l10n.yaml).
+  generate: true
