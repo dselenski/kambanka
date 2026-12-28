@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Превърта се само средата; часът и бутоните остават видими. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ring_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ring_background"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_margin="24dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextClock style="@style/RingText.Clock"/>
+
+        <TextView
+            android:id="@+id/ring_title"
+            style="@style/RingText"
+            android:accessibilityHeading="true"
+            android:accessibilityLiveRegion="polite"/>
+
+        <Button
+            android:id="@+id/ring_silence"
+            style="@style/RingButton.Silence"
+            android:accessibilityTraversalAfter="@+id/ring_taken"/>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/ring_medicine"
+                    style="@style/RingText.Medicine"/>
+
+                <TextView
+                    android:id="@+id/ring_dose"
+                    style="@style/RingText.Dose"/>
+
+                <TextView
+                    android:id="@+id/ring_message"
+                    style="@style/RingText.Message"/>
+            </LinearLayout>
+        </ScrollView>
+
+        <Button
+            android:id="@id/ring_taken"
+            style="@style/RingButton"/>
+    </LinearLayout>
+</LinearLayout>

@@ -48,11 +48,11 @@ object RingerParts {
     @Volatile
     var dartHostForTests: DartHost? = null
 
-    fun whatRings(): WhatRings = throw NotImplementedError("„Какво звъни“ още не е написано.")
+    fun whatRings(): WhatRings = WhatRingsRule
 
-    fun mapGate(): MapGate = throw NotImplementedError("Проверката на картата още не е написана.")
+    fun mapGate(): MapGate = WhatRingsMapGate
 
-    fun json(): RingerJson = throw NotImplementedError("Четецът на JSON още не е написан.")
+    fun json(): RingerJson = JsonCodec
 
-    fun ringer(context: Context): Ringer = throw NotImplementedError("Ringer още не е написан: ${context.packageName}.")
+    fun ringer(context: Context): Ringer = RingerRuntime.get(context).ringer
 }
