@@ -44,6 +44,17 @@ class AutoStartTest {
     }
 
     @Test
+    fun `съобщение към вече отворено приложение не доказва нищо`() {
+        val proven = installed.started(boot = 8)
+        val opened = proven.appOpened(boot = 9, sinceBootMs = 42_000).started(boot = 9)
+        assertEquals(PermissionState.UNKNOWN, opened.state(hasSetting = true))
+        assertNull(opened.state(hasSetting = false))
+        assertEquals(PermissionState.UNKNOWN, opened.appOpened(boot = 9, sinceBootMs = HOUR).state(hasSetting = true))
+        assertEquals(PermissionState.OK, opened.confirmed().state(hasSetting = true))
+        assertEquals(PermissionState.OK, opened.started(boot = 10).state(hasSetting = true))
+    }
+
+    @Test
     fun `потвърдената настройка стига до следващия рестарт`() {
         assertEquals(PermissionState.OK, installed.confirmed().state(hasSetting = true))
     }

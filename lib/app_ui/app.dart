@@ -55,6 +55,11 @@ class _KambankaAppState extends ConsumerState<_KambankaApp>
     ref.listenManual(isReadyProvider, (_, isReady) {
       if (isReady) _allowFrames();
     }, fireImmediately: true);
+    // Дали телефонът е пуснал приложението след рестарт, се разбира чак след
+    // две минути, а дотогава то може вече да е отворено.
+    ref.listenManual(nowProvider, (_, _) {
+      ref.read(permissionsProvider.notifier).refresh();
+    });
   }
 
   void _allowFrames() {

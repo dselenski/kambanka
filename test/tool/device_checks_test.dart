@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/emulator/builds.dart';
+import '../../tool/emulator/phone.dart';
 import '../../tool/emulator/sdk.dart';
 import '../../tool/emulator_checks.dart';
 import '../../tool/phone_app.dart';
@@ -160,6 +161,17 @@ void main() {
     expect(problems(['Взето в 9:03'], none), hasLength(1));
     expect(problems(['Взето в 9:01'], ['Взето в 9:01']), hasLength(1));
     expect(problems(['Взето в 9:01'], null), hasLength(1));
+  });
+
+  test('Спрял емулатор: кодът и причината от ядрото', () {
+    final killed = describeDeath(-9, '''
+[1.0] eth0: link up
+[2.0] Out of memory: Killed process 4823 (qemu-system-x86)
+''');
+    expect(killed, contains('с код -9'));
+    expect(killed, contains('Out of memory: Killed process 4823'));
+    expect(killed, isNot(contains('eth0')));
+    expect(describeDeath(-11, ''), contains('Ядрото не казва нищо'));
   });
 
   test('Непознато действие и непозната настройка се отказват', () {

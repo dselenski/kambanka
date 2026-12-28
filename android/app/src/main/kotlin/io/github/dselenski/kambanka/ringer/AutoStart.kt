@@ -17,6 +17,8 @@ private const val BOOT_NEWS_MS = 2 * MINUTE_MS
 internal data class AutoStart(
     /** Последното пускане на телефона, за което приложението знае. */
     val seenBoot: Int? = null,
+    /** Пускането, при което човек е отворил приложението преди съобщението. */
+    val openedBoot: Int? = null,
     val isProven: Boolean = false,
     val isMissed: Boolean = false,
     /** Човекът е казал, че я е включил; друг начин да се разбере няма. */
@@ -28,9 +30,15 @@ internal data class AutoStart(
      * Доказва нещо само за пускане, което приложението още не е виждало: след
      * „Force stop“ Android праща същото съобщение, когато човек отвори
      * приложението, а преди първото отваряне няма с какво да се сравни.
+     * Вече отворено приложение получава съобщението и когато телефонът не би го
+     * пуснал. Тогава не се знае нищо и човек пак се пита за настройката.
      */
     fun started(boot: Int): AutoStart =
-        if (seenBoot == null || boot <= seenBoot) this else copy(seenBoot = boot, isProven = true, isMissed = false)
+        when {
+            seenBoot == null || boot <= seenBoot -> this
+            boot == openedBoot -> AutoStart(seenBoot = boot)
+            else -> copy(seenBoot = boot, isProven = true, isMissed = false)
+        }
 
     /** Човек отваря приложението, [sinceBootMs] след пускане номер [boot]. */
     fun appOpened(
@@ -39,7 +47,8 @@ internal data class AutoStart(
     ): AutoStart =
         when {
             seenBoot == null -> copy(seenBoot = boot)
-            boot == seenBoot || sinceBootMs < BOOT_NEWS_MS -> this
+            boot == seenBoot -> this
+            sinceBootMs < BOOT_NEWS_MS -> copy(openedBoot = boot)
             else -> AutoStart(seenBoot = boot, isMissed = true)
         }
 
@@ -65,6 +74,7 @@ internal class AutoStartMemory(
     fun read(): AutoStart =
         AutoStart(
             seenBoot = saved.getInt("seenBoot", -1).takeIf { it >= 0 },
+            openedBoot = saved.getInt("openedBoot", -1).takeIf { it >= 0 },
             isProven = saved.getBoolean("isProven", false),
             isMissed = saved.getBoolean("isMissed", false),
             isConfirmed = saved.getBoolean("isConfirmed", false),
@@ -78,6 +88,7 @@ internal class AutoStartMemory(
         saved
             .edit()
             .putInt("seenBoot", after.seenBoot ?: -1)
+            .putInt("openedBoot", after.openedBoot ?: -1)
             .putBoolean("isProven", after.isProven)
             .putBoolean("isMissed", after.isMissed)
             .putBoolean("isConfirmed", after.isConfirmed)

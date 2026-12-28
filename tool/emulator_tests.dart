@@ -75,6 +75,13 @@ Future<void> _runAll(_Options options, List<(String, String?)> results) async {
         await check(emulator.phone);
       } on Failure catch (failure) {
         problem = failure.message;
+        if (await emulator.death() case final death?) {
+          results.add((name, problem));
+          stdout.writeln(
+            '  провал след ${watch.elapsed.inSeconds} секунди: $problem',
+          );
+          throw Failure(death);
+        }
         final folder = Directory(
           'build/emulator/failures/api${options.api}-${name.split(':').first}',
         );

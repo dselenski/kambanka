@@ -488,12 +488,32 @@ class Phone {
   }
 }
 
+/// Кодът, с който е спрял емулаторът, и какво казва за това ядрото на Linux.
+/// Отрицателният код е номерът на сигнала, който го е спрял.
+String describeDeath(int code, String kernel) {
+  final lines = kernel
+      .split('\n')
+      .where(
+        (line) => line.contains(
+          RegExp('out of memory|oom-kill|segfault|qemu', caseSensitive: false),
+        ),
+      )
+      .toList();
+  final last = lines.skip(lines.length > 10 ? lines.length - 10 : 0);
+  return [
+    'Емулаторът спря сам с код $code; останалите проби не са пускани.',
+    if (last.isEmpty) 'Ядрото не казва нищо за него.' else ...last,
+  ].join('\n    ');
+}
+
 /// Емулаторът, пуснат от скрипта.
 class Emulator {
   Emulator._(this.phone, this._process);
 
   final Phone phone;
   final Process _process;
+
+  static final _isGitHub = Platform.environment['GITHUB_ACTIONS'] == 'true';
 
   static const _images = {
     31: 'system-images;android-31;default;x86_64',
@@ -515,13 +535,18 @@ class Emulator {
     if ((await run(sdk, sdk.adb, ['devices'])).contains('$serial\t')) {
       throw Failure('Порт $port е зает от друг емулатор.');
     }
+    await _freeMemory(sdk);
     final process = await Process.start(sdk.emulator, [
       '-avd', name, '-port', '$port', //
       '-no-snapshot', '-wipe-data', '-no-boot-anim', '-no-metrics',
       '-memory', '3072',
       if (!window) '-no-window',
+      // Сам избира SwANGLE в GitHub, а там емулаторът изчезва, щом се рисува.
+      if (_isGitHub) ...['-gpu', 'swiftshader'],
     ], environment: sdk.environment);
-    final log = File('${sdk.work.path}/$name.log').openWrite();
+    // Групата може да пусне втори емулатор, а дневникът на първия трябва.
+    final log = File('${sdk.work.path}/$name.log')
+        .openWrite(mode: FileMode.append);
     process.stdout.listen(log.add);
     process.stderr.listen(log.add);
     final emulator = Emulator._(Phone(sdk, serial, api), process);
@@ -565,6 +590,27 @@ class Emulator {
         'hw.battery': 'yes',
       }.entries.map((e) => '${e.key}=${e.value}\n').join(),
     );
+  }
+
+  /// Gradle държи паметта си и след сглобяването, а в GitHub може да не стигне за
+  /// емулатора. На лаптопа остава: там може да работи и за друг.
+  static Future<void> _freeMemory(Sdk sdk) async {
+    if (!_isGitHub) return;
+    await run(sdk, 'sh', ['android/gradlew', '-p', 'android', '--stop']);
+  }
+
+  /// Защо емулаторът е спрял сам; null, докато работи.
+  Future<String?> death() async {
+    final code = await _process.exitCode
+        .then<int?>((code) => code)
+        .timeout(const Duration(seconds: 3), onTimeout: () => null);
+    if (code == null) return null;
+    var kernel = '';
+    if (Platform.isLinux) {
+      final result = await Process.run('sudo', ['-n', 'dmesg']);
+      kernel = '${result.stdout}${result.stderr}';
+    }
+    return describeDeath(code, kernel);
   }
 
   Future<void> _prepare() async {

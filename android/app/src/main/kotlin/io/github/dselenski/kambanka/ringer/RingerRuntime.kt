@@ -430,7 +430,11 @@ internal class RingerRuntime private constructor(
 
     override fun currentZone(): String = facts.zone()
 
-    override fun permissions(): Map<PermissionKind, PermissionState> = facts.permissions()
+    /** Питат само екраните, докато се виждат: при отваряне може още да е било рано да се съди. */
+    override fun permissions(): Map<PermissionKind, PermissionState> {
+        appOpened()
+        return facts.permissions()
+    }
 
     override fun openSetting(kind: PermissionKind): Boolean = settingScreens(context, kind).any(::open)
 

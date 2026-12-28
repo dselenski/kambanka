@@ -148,6 +148,10 @@ Future<bool> _own(
         stdout.writeln('  мина за ${watch.elapsed.inSeconds} секунди');
       } on Failure catch (failure) {
         failed++;
+        if (await emulator.death() case final death?) {
+          stdout.writeln('  провал: ${failure.message}\n  $death');
+          break;
+        }
         final folder = Directory(
           'build/emulator/failures/api$api-own-${index + 1}',
         );

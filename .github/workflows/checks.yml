@@ -181,6 +181,13 @@ jobs:
         with:
           android: "true"
           emulator-api: ${{ matrix.api }}
+      # Машината е с 16 GB, а емулаторът взема над 4.
+      - name: По-малко памет за Gradle
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G' \
+            'kotlin.daemon.jvmargs=-Xmx2G' >> ~/.gradle/gradle.properties
       - name: Проби
         run: dart tool/emulator_checks.dart --api ${{ matrix.api }} --group ${{ matrix.group }}
       - name: Покритие от емулатора

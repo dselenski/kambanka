@@ -131,6 +131,22 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('пропуснат рестарт се казва и докато приложението е отворено', (
+    tester,
+  ) async {
+    final missed = find.textContaining('След последния рестарт телефонът');
+    final world = TestWorld(now: nine, firstRing: savedRecord());
+    await openApp(tester, world);
+    expect(missed, findsNothing);
+
+    world.phone.permissions['autoStart'] = 'blocked';
+    world.clock.moment = nine + minute;
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(missed, findsOneWidget);
+    await closeApp(tester);
+  });
+
   testWidgets('след връщане се казва дали е станало', (tester) async {
     final world = TestWorld(now: nine);
     world.phone.permissions['exactAlarm'] = 'blocked';
