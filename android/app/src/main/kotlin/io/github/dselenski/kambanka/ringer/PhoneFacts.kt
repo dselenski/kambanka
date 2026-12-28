@@ -16,6 +16,7 @@ import java.time.ZoneId
 internal class PhoneFacts(
     private val context: Context,
     private val alarms: RingAlarms,
+    private val autoStart: AutoStartMemory,
 ) : PhoneTime {
     private val users = context.getSystemService(UserManager::class.java)
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
@@ -35,11 +36,12 @@ internal class PhoneFacts(
     fun zone(): String = ZoneId.systemDefault().id
 
     fun permissions(): Map<PermissionKind, PermissionState> =
-        mapOf(
-            PermissionKind.NOTIFICATIONS to state(notifications.areNotificationsEnabled()),
-            PermissionKind.EXACT_ALARM to state(alarms.canBeExact()),
-            PermissionKind.FULL_SCREEN to state(canUseFullScreen()),
-        )
+        buildMap {
+            put(PermissionKind.NOTIFICATIONS, state(notifications.areNotificationsEnabled()))
+            put(PermissionKind.EXACT_ALARM, state(alarms.canBeExact()))
+            put(PermissionKind.FULL_SCREEN, state(canUseFullScreen()))
+            autoStart.read().state(hasAutoStartSetting())?.let { put(PermissionKind.AUTO_START, it) }
+        }
 
     private fun canUseFullScreen() =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()

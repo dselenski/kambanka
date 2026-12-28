@@ -86,6 +86,7 @@ class RingService : Service() {
             return START_NOT_STICKY
         }
         startsInWork++
+        runtime.variant.onStep(RingPath.WAKE, 2)
         runtime.wakeInService(isBackup) {
             startsInWork--
             finishIfDone()
@@ -147,6 +148,7 @@ class RingService : Service() {
         val isCall = isInCall(this)
         waitsForCall = isCall
         val isHeard = if (isCall) sound.vibrateOnly().let { true } else sound.play()
+        runtime.variant.onStep(RingPath.WAKE, 4)
         val code =
             when {
                 !isHeard -> TraceCode.SOUND_FAILED
@@ -157,6 +159,8 @@ class RingService : Service() {
         trace(next, attempts, code, isCall)
         val notification = runtime.notices.ringing(next, isUpdate = wasRinging)
         if (!show(RingNotices.RINGING_ID, notification)) SystemLog.add(LogCode.SERVICE_REFUSED)
+        // Стъпката е след записа на следата, а той чака реда си.
+        runtime.onWork { runtime.variant.onStep(RingPath.WAKE, 6) }
         main.removeCallbacks(attemptEnd)
         main.postDelayed(attemptEnd, left)
     }

@@ -100,8 +100,8 @@ internal class KnownIntake(
     map: RingMap,
 ) {
     private val timing = map.timing
-    private val retryMs = timing.retryMinutes * MINUTE_MS
-    private val silenceMs = timing.afterSilenceMinutes * MINUTE_MS
+    private val retryMs = timing.retrySeconds * 1000L
+    private val silenceMs = timing.afterSilenceSeconds * 1000L
 
     /** Номерът на натискането „Взех“ или null. */
     var takenBy: Int? = null
@@ -199,6 +199,12 @@ internal class KnownIntake(
         val from = attemptsFrom(now)
         return from + (now - from) / retryMs * retryMs
     }
+
+    /** Дали опит е трябвало да започне от [since] до [now]. */
+    fun hasStartSince(
+        since: Long,
+        now: Long,
+    ): Boolean = now >= attemptsFrom(now) && lastStart(now) >= since
 
     /** Броенето продължава и след „Спри звука“. */
     private fun attemptNumber(start: Long): Int = ((start - ring.at + retryMs - 1) / retryMs).toInt() + 1

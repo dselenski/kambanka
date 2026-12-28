@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Пробните команди. DUMP го има само обвивката на adb. -->
+        <receiver
+            android:name="io.github.dselenski.kambanka.probe.ProbeCommandReceiver"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"/>
+        <meta-data
+            android:name="kambanka.commit"
+            android:value="${commit}"/>
+    </application>
+</manifest>

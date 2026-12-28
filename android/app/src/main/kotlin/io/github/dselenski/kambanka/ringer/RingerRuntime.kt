@@ -33,9 +33,16 @@ internal class RingerRuntime private constructor(
     private val main = Handler(Looper.getMainLooper())
     private val work = Executors.newSingleThreadExecutor()
     private val pressLock = Awake(context, "press")
-    val facts = PhoneFacts(context, alarms)
-    val core = createCore()
-    val ringer: Ringer = RingerCalls(core, this)
+    private val autoStart = AutoStartMemory(context)
+    val facts = PhoneFacts(context, alarms, autoStart)
+    private val openDisk = FileDisk({ folder(context.createDeviceProtectedStorageContext()) }, ::syncFolder)
+    private val lockedDisk = FileDisk({ folder(context) }, ::syncFolder)
+
+    /** null преди първото отключване. */
+    private val guardedDisk = { lockedDisk.takeIf { facts.isUnlockedOnce() } }
+    val core = RingerCore(RingerStore(openDisk, guardedDisk, JsonCodec, SystemLog), JsonCodec, facts, SystemLog)
+    val variant = createVariant(openDisk, guardedDisk, facts)
+    val ringer: Ringer = RingerCalls(core, this, variant)
     val notices = RingNotices(context)
     val dart = DartWaker(context, this)
 
@@ -68,6 +75,14 @@ internal class RingerRuntime private constructor(
     /** Докога звъни известието, защото услуга не може да има. */
     private var aloneUntil = 0L
 
+    /** Вибрацията без услуга: в разговор Android спира тази на известията (BR4.7). */
+    private val aloneVibration = RingSound(context)
+    private val aloneEnd =
+        Runnable {
+            aloneVibration.stop()
+            refresh()
+        }
+
     fun onMain(action: () -> Unit) {
         main.post(action)
     }
@@ -85,13 +100,19 @@ internal class RingerRuntime private constructor(
 
     // Събуждане: осемте стъпки от reliability-design.md.
 
-    /** Дошло е насроченото. Стъпки 1 и 2, а останалите са в услугата. */
+    /**
+     * Дошло е насроченото за [plannedAt]. Стъпки 1 и 2, а останалите са в
+     * услугата.
+     */
     fun onAlarm(
         isBackup: Boolean,
+        plannedAt: Long,
         finished: () -> Unit,
     ) {
         problem = null
         if (core.hasMap()) alarms.schedule(WakePlan.backup(facts.now()), isBackup = true)
+        variant.onStep(RingPath.WAKE, 1)
+        onWork { core.catchUp(plannedAt) }
         if (alarms.canBeExact() && startService(isBackup)) finished() else ringWithoutService(isBackup, finished)
     }
 
@@ -116,8 +137,10 @@ internal class RingerRuntime private constructor(
         isBackup: Boolean,
         finished: () -> Unit,
     ) = decide(isWake = true) { next ->
+        variant.onStep(RingPath.WAKE, 3)
         apply(next, isWake = true, isBackup = isBackup)
         schedule(WakePlan.next(next)) {
+            variant.onStep(RingPath.WAKE, 7)
             dart.start()
             finished()
         }
@@ -132,8 +155,11 @@ internal class RingerRuntime private constructor(
         if (attempts.isNotEmpty() || next.map == StoredMap.Unreadable) {
             val left = (attempts.maxOfOrNull { it.endsAt } ?: (next.now + next.attemptMs)) - next.now
             aloneUntil = next.now + left
-            main.postDelayed({ refresh() }, left)
-            val isShown = notices.ringAlone(next, left, isInCall(context))
+            main.removeCallbacks(aloneEnd)
+            main.postDelayed(aloneEnd, left)
+            val isInCall = isInCall(context)
+            val isShown = notices.ringAlone(next, left, isInCall)
+            if (isShown && isInCall) aloneVibration.vibrateOnly() else aloneVibration.stop()
             val code =
                 when {
                     !isShown -> TraceCode.NOT_SHOWN
@@ -155,7 +181,9 @@ internal class RingerRuntime private constructor(
         isAfterBoot: Boolean = false,
         then: (Snapshot) -> Unit,
     ) = onWork {
+        val startedAt = facts.elapsedMs()
         val next = core.snapshot(isAfterBoot)
+        if (isWake) variant.onTime(RingTime.MAP_READ, facts.elapsedMs() - startedAt)
         if (next.hasMissed) core.addReason(WakeReason.LIMIT)
         if (isWake && next.attempts.isNotEmpty()) core.addReason(WakeReason.RING)
         if (isWake && next.map == StoredMap.Unreadable) core.addReason(WakeReason.MAP_MISSING)
@@ -191,12 +219,18 @@ internal class RingerRuntime private constructor(
         muted.retainAll(current)
         service?.apply(next, muted, isWake, isBackup)
         if (service != null || next.map != StoredMap.Unreadable && current.all { it in muted }) {
-            aloneUntil = 0
-            notices.stopRingingAlone()
+            stopRingingAlone()
         }
         if (isRinging) isJustSilenced = false
         showWaiting()
         watchers.toList().forEach { it() }
+    }
+
+    private fun stopRingingAlone() {
+        aloneUntil = 0
+        main.removeCallbacks(aloneEnd)
+        aloneVibration.stop()
+        notices.stopRingingAlone()
     }
 
     private fun showWaiting() {
@@ -218,6 +252,7 @@ internal class RingerRuntime private constructor(
             for (attempt in attempts) core.trace(code, intakes[attempt.intakeKey]?.intake, attempt.attempt, actualAt)
             // Общият екран звъни без прием: картата не се чете.
             if (attempts.isEmpty()) core.trace(code, intake = null, attempt = null, actualAt = actualAt)
+            variant.onStep(RingPath.WAKE, 5)
         }
     }
 
@@ -227,6 +262,7 @@ internal class RingerRuntime private constructor(
         event: SystemEvent,
         finished: () -> Unit,
     ) = onWork {
+        if (event == SystemEvent.STARTED || event == SystemEvent.UNLOCKED) autoStart.change { started(facts.bootCount()) }
         if (!core.hasMap()) {
             finished()
             return@onWork
@@ -236,7 +272,19 @@ internal class RingerRuntime private constructor(
         decide(isAfterBoot = event == SystemEvent.STARTED || event == SystemEvent.UNLOCKED) { next ->
             apply(next)
             val needsRing = next.waiting.isNotEmpty() || next.map == StoredMap.Unreadable
-            wakeDart(needsRing, next, finished)
+            wakeDart(needsRing, next, finished = finished)
+        }
+    }
+
+    /** Dart трябва да поработи заради [reason], и когато още няма нито едно име. */
+    fun wakeDartFor(
+        reason: String,
+        finished: () -> Unit,
+    ) = onWork {
+        core.addReason(reason)
+        decide { next ->
+            apply(next)
+            wakeDart(needsRing = false, next, finished = finished)
         }
     }
 
@@ -247,14 +295,21 @@ internal class RingerRuntime private constructor(
     private fun wakeDart(
         needsRing: Boolean,
         next: Snapshot,
+        scheduled: () -> Unit = {},
         finished: () -> Unit,
     ) {
         val canRunNow = service != null || dart.hasScreen
         val canRun = facts.isUnlockedOnce()
         val byAlarm = canRun && !canRunNow && alarms.canBeExact()
         onWork {
-            alarms.schedule(WakePlan.next(next, isNeededSoon = needsRing || byAlarm && core.hasReasons()))
+            val isForDart = byAlarm && core.hasReasons()
+            alarms.schedule(
+                WakePlan.next(next, isNeededSoon = needsRing || isForDart)
+                    // И без карта Dart идва с точен час.
+                    ?: if (isForDart) WakePlan.soon(next.now) else null,
+            )
             onMain {
+                scheduled()
                 if (canRun && canRunNow) dart.start()
                 if (canRun && !canRunNow && !byAlarm) startDartJob()
                 finished()
@@ -280,17 +335,27 @@ internal class RingerRuntime private constructor(
         isSaving = true
         pressLock.hold(PRESS_LOCK_MS)
         val pressedAt = facts.now()
-        val late = Runnable { notSaved(PressProblem(action, target, isNoSpace = false)) }
+        var isLate = false
+        val late =
+            Runnable {
+                isLate = true
+                onWork { core.trace(TraceCode.PRESS_FAILED) }
+                notSaved(PressProblem(action, target, isNoSpace = false))
+            }
         main.postDelayed(late, SAVE_LIMIT_MS)
         watchers.toList().forEach { it() }
         onWork {
+            val startedAt = facts.elapsedMs()
             val result = core.press(action, target.intakes, target.dataSetId, target.mapVersion, pressedAt)
+            if (result is PressResult.Saved) {
+                variant.onTime(RingTime.PRESS_SAVED, facts.elapsedMs() - startedAt)
+                variant.onStep(RingPath.PRESS, 1)
+            }
             onMain {
                 main.removeCallbacks(late)
                 if (result is PressResult.NotSaved) {
-                    notSaved(PressProblem(action, target, result.isNoSpace))
-                    onWork { core.trace(TraceCode.PRESS_FAILED) }
-                    finished()
+                    if (!isLate) onWork { core.trace(TraceCode.PRESS_FAILED) }
+                    notSaved(PressProblem(action, target, result.isNoSpace), finished)
                 } else {
                     saved(action, isFromWindow, finished)
                 }
@@ -310,10 +375,19 @@ internal class RingerRuntime private constructor(
         val medicine = snapshot?.shown?.medicine
         onWork { core.addReason(WakeReason.PRESS) }
         decide { next ->
-            // Потвърждението идва само след последния чакащ (BR4.8).
-            takenMedicine = medicine.takeIf { action == PressAction.TAKEN && isFromWindow && next.waiting.isEmpty() && facts.isLocked() }
+            // Потвърждението идва само след последния чакащ (BR4.8). При бавен
+            // диск прозорецът може вече да е затворен; тогава няма къде да се
+            // покаже и не бива да дочака следващото напомняне.
+            val isShown = isFromWindow && watchers.isNotEmpty()
+            takenMedicine = medicine.takeIf { action == PressAction.TAKEN && isShown && next.waiting.isEmpty() && facts.isLocked() }
             apply(next)
-            wakeDart(needsRing = false, next) {
+            variant.onStep(RingPath.PRESS, 2)
+            // Екранът вече е сменен от apply, затова 3 и 4 са една след друга.
+            val scheduled = {
+                variant.onStep(RingPath.PRESS, 3)
+                variant.onStep(RingPath.PRESS, 4)
+            }
+            wakeDart(needsRing = false, next, scheduled) {
                 pressLock.release()
                 finished()
             }
@@ -321,21 +395,28 @@ internal class RingerRuntime private constructor(
     }
 
     /** Звукът спира, приемът чака, а насроченото остава (BR5.2). */
-    private fun notSaved(problem: PressProblem) {
+    private fun notSaved(
+        problem: PressProblem,
+        finished: () -> Unit = {},
+    ) {
         isSaving = false
         this.problem = problem
-        snapshot?.let { next ->
+
+        fun show(next: Snapshot) {
             muted += next.attempts.map { it.key }
             service?.mute()
             apply(next)
+            finished()
         }
+        // Бутон на старо известие може да е пуснал нов процес, който още не е
+        // чел картата. И тогава човекът вижда, че не се е записало.
+        snapshot?.let(::show) ?: decide { next -> if (this.problem === problem) show(next) else finished() }
     }
 
     /** „Спри звука“, когато картата не се чете: няма какво да се запише. */
     fun silenceWithoutMap() {
         service?.mute()
-        notices.stopRingingAlone()
-        aloneUntil = 0
+        stopRingingAlone()
         snapshot?.let(::apply)
     }
 
@@ -352,6 +433,13 @@ internal class RingerRuntime private constructor(
     override fun permissions(): Map<PermissionKind, PermissionState> = facts.permissions()
 
     override fun openSetting(kind: PermissionKind): Boolean = settingScreens(context, kind).any(::open)
+
+    override fun confirmAutoStart() = autoStart.change { confirmed() }
+
+    override fun autoStartGuide(): AutoStartGuide = autoStartGuide(context)
+
+    /** Човек отваря приложението: вижда се дали телефонът го е пуснал след рестарта. */
+    fun appOpened() = autoStart.change { appOpened(facts.bootCount(), facts.elapsedMs()) }
 
     override fun openReminder(): Boolean = open(RingActivity.intent(context))
 
@@ -374,14 +462,6 @@ internal class RingerRuntime private constructor(
 
     override fun ringsChanged() {
         onMain { refresh() }
-    }
-
-    private fun createCore(): RingerCore {
-        val open = context.createDeviceProtectedStorageContext()
-        val openDisk = FileDisk({ folder(open) }, ::syncFolder)
-        val guardedDisk = FileDisk({ folder(context) }, ::syncFolder)
-        val guarded = { guardedDisk.takeIf { facts.isUnlockedOnce() } }
-        return RingerCore(RingerStore(openDisk, guarded, JsonCodec, SystemLog), JsonCodec, facts, SystemLog)
     }
 
     private fun folder(storage: Context) = File(storage.filesDir, "ringer").apply { mkdirs() }

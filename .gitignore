@@ -49,3 +49,6 @@ ios/Runner/GeneratedPluginRegistrant.*
 coverage/
 *.iml
 .idea/
+
+# Профил на браузър, който не е от проекта
+tool/.probe/

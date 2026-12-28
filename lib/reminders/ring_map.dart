@@ -44,10 +44,10 @@ JsonMap _ringMap(
           'durationMinutes': ringingWindowMs ~/ (60 * 1000),
         },
     ],
-    'timing': const {
-      'attemptSeconds': 120,
-      'retryMinutes': 10,
-      'afterSilenceMinutes': silenceMs ~/ (60 * 1000),
+    'timing': {
+      'attemptSeconds': record.times.attemptSeconds,
+      'retrySeconds': record.times.retrySeconds,
+      'afterSilenceSeconds': record.times.silenceSeconds,
       'snoozeMarginMinutes': 10,
     },
     'rings': [

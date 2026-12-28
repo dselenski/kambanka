@@ -9,7 +9,10 @@
     <string name="ring_unlock">Отключи</string>
     <!-- Казва го екранният четец: час и име. -->
     <string name="ring_spoken">%1$s, %2$s</string>
-    <string name="silence_note">Не е отговор. Ще звънне пак след %1$d минути.</string>
+    <plurals name="silence_note">
+        <item quantity="one">Не е отговор. Ще звънне пак след %1$d минута.</item>
+        <item quantity="other">Не е отговор. Ще звънне пак след %1$d минути.</item>
+    </plurals>
     <string name="silence_note_last">Не е отговор. Няма да звънне пак, чака до %1$s.</string>
     <string name="silent_title">Звукът е спрян.</string>
     <string name="next_ring">Ще звънне пак в %1$s.</string>

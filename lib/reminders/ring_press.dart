@@ -158,7 +158,7 @@ bool _isSameMiss(IntakeEntry? active, RingPress press, PressedIntake pressed) =>
     active!.plannedAt == pressed.plannedAt &&
     active.recordedAt <= press.pressedAt + clockToleranceMs;
 
-/// Приемът чака и пак звъни 5 минути след натискането.
+/// Приемът чака и пак звъни след тишината, по подразбиране 5 минути.
 FirstRing _silenced(FirstRing record, RingPress press, PressedIntake pressed) =>
     record.copyWith(
       waits: [
@@ -169,7 +169,7 @@ FirstRing _silenced(FirstRing record, RingPress press, PressedIntake pressed) =>
           planVersionId: pressed.planVersionId,
           plannedAt: pressed.plannedAt,
           windowStart: pressed.plannedAt,
-          attemptsFrom: press.pressedAt + silenceMs,
+          attemptsFrom: press.pressedAt + record.times.silenceMs,
         ),
       ],
     );

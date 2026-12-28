@@ -32,6 +32,8 @@ android {
         create("probe") {
             dimension = "channel"
             applicationIdSuffix = ".probe"
+            // От кой запис е файлът; попълва го tool/install_probe.dart.
+            manifestPlaceholders["commit"] = providers.gradleProperty("kambanka.commit").getOrElse("")
         }
     }
 
@@ -63,6 +65,14 @@ android {
             kotlin.directories += "src/sharedTest/kotlin"
             assets.directories += "../../contracts"
         }
+        // Само за обратната проба на копирането: компилация за разработка, в
+        // която то е позволено. tool/check_apk.dart я отказва навсякъде другаде.
+        if (providers.gradleProperty("kambanka.openBackup").orNull == "true") {
+            maybeCreate("probeDebug").apply {
+                manifest.srcFile("src/openBackup/AndroidManifest.xml")
+                res.directories += "src/openBackup/res"
+            }
+        }
     }
 
     testOptions {
@@ -93,6 +103,10 @@ dependencies {
     constraints {
         debugImplementation("junit:junit:4.13.2")
         debugImplementation("androidx.test:runner:1.7.0")
+        // integration_test носи guava 28.1 с известни уязвимости. Поправената е
+        // одобрена от архитекта на 28.12.2026, само извън release.
+        debugImplementation("com.google.guava:guava:33.7.2-android")
+        "profileImplementation"("com.google.guava:guava:33.7.2-android")
     }
 }
 

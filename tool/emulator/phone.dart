@@ -316,13 +316,19 @@ class Phone {
       (await shell('getprop sys.boot_completed', allowFailure: true)).trim() ==
       '1';
 
+  /// Колко преди насрочен час Android вече не заспива дълбоко.
+  static const _sleepLimit = 'device_idle min_time_to_alarm';
+
+  /// Стойността му преди пробата; „null“, когато не е била сменяна.
+  String? _sleepLimitBefore;
+
   Future<void> deepSleep(String package) async {
-    await shell('dumpsys battery unplug');
-    await shell('am set-inactive $package true');
-    await shell('am set-standby-bucket $package rare');
-    await shell('input keyevent KEYCODE_SLEEP');
-    // Образът на Android 12 идва с изключен дълбок сън.
-    await shell('dumpsys deviceidle enable all');
+    // Иначе в половината час преди напомняне дълбок сън няма, и насила.
+    _sleepLimitBefore ??= (await shell('device_config get $_sleepLimit'))
+        .trim();
+    // Android 17 отказва смяната; там до час преди напомняне няма дълбок сън.
+    await shell('device_config put $_sleepLimit 1000', allowFailure: true);
+    await _prepareSleep(package);
     final answer = await shell('dumpsys deviceidle force-idle');
     expectThat(
       answer.contains('Now forced in to deep idle mode'),
@@ -333,9 +339,42 @@ class Phone {
   Future<bool> isInDeepSleep() async =>
       (await shell('dumpsys deviceidle get deep')).trim() == 'IDLE';
 
+  /// Лекият сън остава и когато скоро има точно насрочено събуждане.
+  Future<void> lightSleep(String package) async {
+    await _prepareSleep(package);
+    final answer = await shell('dumpsys deviceidle force-idle light');
+    expectThat(
+      answer.contains('Now forced in to light idle mode'),
+      'Телефонът не влезе в лек сън: ${answer.trim()}',
+    );
+  }
+
+  Future<bool> isInLightSleep() async =>
+      (await shell('dumpsys deviceidle get light')).trim() == 'IDLE';
+
+  /// Без зарядно, с угасен екран и отдавна неползвано приложение.
+  Future<void> _prepareSleep(String package) async {
+    await shell('dumpsys battery unplug');
+    await shell('am set-inactive $package true');
+    await shell('am set-standby-bucket $package rare');
+    await shell('input keyevent KEYCODE_SLEEP');
+    // Образът на Android 12 идва с изключен дълбок сън.
+    await shell('dumpsys deviceidle enable all');
+  }
+
+  /// Край и на дълбокия, и на лекия сън.
   Future<void> endDeepSleep() async {
     await shell('dumpsys deviceidle unforce', allowFailure: true);
     await shell('dumpsys battery reset', allowFailure: true);
+    final before = _sleepLimitBefore;
+    if (before == null) return;
+    await shell(
+      before == 'null'
+          ? 'device_config delete $_sleepLimit'
+          : 'device_config put $_sleepLimit $before',
+      allowFailure: true,
+    );
+    _sleepLimitBefore = null;
   }
 
   // Звук, вибрация, разговор
@@ -369,12 +408,18 @@ class Phone {
 
   Future<void> startCall() async {
     await adb(['emu', 'gsm', 'call', '5550100']);
+    // Вдигнато, преди телефонът да е започнал да звъни, остава завинаги „звъни“
+    // и звукът не минава в режим „разговор“.
     await waitFor('позвъняване', const Duration(seconds: 20), () async {
-      return await _callState() == 1 ? true : null;
+      return await _callState() == 1 && await _audioMode() == 'RINGTONE'
+          ? true
+          : null;
     });
     await adb(['emu', 'gsm', 'accept', '5550100']);
     await waitFor('начало на разговора', const Duration(seconds: 20), () async {
-      return await _callState() == 2 ? true : null;
+      return await _callState() == 2 && await _audioMode() == 'IN_CALL'
+          ? true
+          : null;
     });
   }
 
@@ -384,6 +429,10 @@ class Phone {
       return await _callState() == 0 ? true : null;
     });
   }
+
+  Future<String?> _audioMode() async =>
+      RegExp(r'Actual mode = MODE_(\w+)')
+          .firstMatch(await shell('dumpsys audio'))?[1];
 
   Future<int?> _callState() async {
     final state = await shell('dumpsys telephony.registry');
@@ -416,6 +465,27 @@ class Phone {
   Future<void> clearLog() => adb(['logcat', '-b', 'all', '-c']);
 
   Future<String> log() => adb(['logcat', '-b', 'all', '-d']);
+
+  /// Всичко, по което се търси причината за провал, без ново пускане.
+  Future<void> saveState(Directory folder) async {
+    folder.createSync(recursive: true);
+    Future<void> save(String name, Future<String> Function() read) async {
+      try {
+        File('${folder.path}/$name.txt').writeAsStringSync(await read());
+      } on Failure catch (failure) {
+        File('${folder.path}/$name.txt').writeAsStringSync(failure.message);
+      }
+    }
+
+    await save('log', log);
+    await save('screen', () async => describe(await screen()));
+    for (final service in [
+      'audio', 'alarm', 'notification', 'activity', 'power', //
+      'vibrator_manager', 'telephony.registry', 'deviceidle',
+    ]) {
+      await save(service, () => shell('dumpsys $service'));
+    }
+  }
 }
 
 /// Емулаторът, пуснат от скрипта.
@@ -504,6 +574,12 @@ class Emulator {
       inRow = await phone._booted() ? inRow + 1 : 0;
       return inRow >= 6 ? true : null;
     });
+    // Първите минути Android довършва пускането и новите приложения чакат.
+    await phone.shell(
+      'am wait-for-broadcast-idle',
+      allowFailure: true,
+      timeout: const Duration(minutes: 5),
+    );
     await phone.shell('settings put system time_12_24 24');
     await phone.shell('settings put global window_animation_scale 0');
     await phone.shell('settings put global transition_animation_scale 0');
@@ -514,6 +590,10 @@ class Emulator {
       allowFailure: true,
     );
     await phone.setZone('Europe/Sofia');
+    // Чисто нов Android мълчи за всички известия до края на първоначалната
+    // настройка, а емулаторът няма такава. Само смяна на забраната го включва.
+    await phone.shell('cmd statusbar send-disable-flag notification-alerts');
+    await phone.shell('cmd statusbar send-disable-flag');
     await phone.unlock();
   }
 

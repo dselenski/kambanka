@@ -38,12 +38,17 @@ internal class RingNotices(
         importance: Int,
     ) = NotificationChannel(id, context.getString(name), importance)
 
+    /**
+     * По име, а не по номер: каналът пази адреса завинаги, а номерът може да
+     * сочи друго след обновяване.
+     */
     private fun melody(): Uri =
         Uri
             .Builder()
             .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
             .authority(context.packageName)
-            .path(R.raw.melody.toString())
+            .appendPath(context.resources.getResourceTypeName(R.raw.melody))
+            .appendPath(context.resources.getResourceEntryName(R.raw.melody))
             .build()
 
     /** Тихото известие на услугата, докато работи само Dart. */
@@ -64,8 +69,8 @@ internal class RingNotices(
 
     /**
      * Звъни само с известие, когато услуга не може да има. Android повтаря
-     * мелодията и го маха след [forMs]. Връща false, когато известията са
-     * забранени.
+     * мелодията и го маха след [forMs]. По време на разговор известието мълчи.
+     * Връща false, когато известията са забранени.
      */
     fun ringAlone(
         next: Snapshot,

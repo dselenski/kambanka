@@ -79,7 +79,10 @@ class RingActivity : Activity() {
         setText(R.id.ring_medicine, shown?.medicine ?: (next as? RingScreen.Taken)?.medicine)
         view<TextView>(R.id.ring_medicine).contentDescription =
             shown?.let { getString(R.string.ring_spoken, clockText(it.intake.plannedAt), it.medicine) }
-        setText(R.id.ring_dose, shown?.dose)
+        setText(
+            R.id.ring_dose,
+            if (isGeneral) getString(R.string.general_note) else shown?.dose,
+        )
         setText(R.id.ring_message, message(next))
         setText(R.id.ring_silence, getString(R.string.ring_silence).takeIf { hasSilence(next) })
         setText(R.id.ring_taken, mainAction(next))
@@ -101,13 +104,14 @@ class RingActivity : Activity() {
         when (next) {
             is RingScreen.Ringing ->
                 if (next.ringsAfterSilence) {
-                    val minutes = (runtime.snapshot?.silenceMs ?: 0) / MINUTE_MS
-                    getString(R.string.silence_note, minutes)
+                    // Под минута е само в пробите; пише се нагоре.
+                    val minutes = ((runtime.snapshot?.silenceMs ?: 0) + MINUTE_MS - 1).div(MINUTE_MS).toInt()
+                    resources.getQuantityString(R.plurals.silence_note, minutes, minutes)
                 } else {
                     getString(R.string.silence_note_last, clockText(next.shown.limitAt))
                 }
             is RingScreen.Silent -> nextRingText(this, next.shown)
-            is RingScreen.General -> getString(R.string.general_note)
+            is RingScreen.General -> null
             is RingScreen.Taken -> getString(R.string.taken_note)
             is RingScreen.NotSaved -> if (next.problem.isNoSpace) getString(R.string.not_saved_no_space) else null
         }
@@ -196,6 +200,8 @@ class RingActivity : Activity() {
     override fun onDestroy() {
         main.removeCallbacks(closing)
         runtime.stopWatching(watcher)
+        // „Назад“ не минава през close(). Завъртането не е затваряне.
+        if (isFinishing) runtime.closeWindow()
         super.onDestroy()
     }
 

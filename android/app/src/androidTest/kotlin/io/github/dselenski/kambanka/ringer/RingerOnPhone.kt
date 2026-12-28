@@ -73,6 +73,8 @@ internal class RingerOnPhone : ExternalResource() {
     fun applyMap(
         vararg rings: Ring,
         medicines: Map<String, String> = mapOf("medicine-1" to "Примерол", "medicine-2" to "Образцин"),
+        attemptSeconds: Int = 120,
+        retrySeconds: Int = 600,
     ) {
         val state = call("ringerState")
         val dataSetId = state.optString("acceptedDataSetId").takeIf { it.startsWith("data") } ?: "data-set-1"
@@ -84,7 +86,10 @@ internal class RingerOnPhone : ExternalResource() {
                 .put("createdAt", now())
                 .put("coversUntil", now() + 30 * DAY_MS)
                 .put("ringModes", JSONArray(MEDICINES.map { JSONObject().put("medicineId", it).put("durationMinutes", 60) }))
-                .put("timing", JSONObject().put("attemptSeconds", 120).put("retryMinutes", 10).put("afterSilenceMinutes", 5))
+                .put(
+                    "timing",
+                    JSONObject().put("attemptSeconds", attemptSeconds).put("retrySeconds", retrySeconds).put("afterSilenceSeconds", 300),
+                )
                 .put("rings", JSONArray(rings.map(::json)))
         val names = medicines.map { (id, name) -> JSONObject().put("medicineId", id).put("name", name) }
         val texts = head().put("medicines", JSONArray(names)).put("doses", JSONArray())
@@ -104,6 +109,7 @@ internal class RingerOnPhone : ExternalResource() {
             .put("windowStart", ring.windowStart)
             .put("attemptsFrom", ring.attemptsFrom)
             .put("countFrom", ring.countFrom)
+            .put("nextIntakeAt", ring.nextIntakeAt)
 
     /** Изчаква работата, която вече е на опашка при Ringer. */
     fun settle() =
@@ -128,6 +134,14 @@ internal class RingerOnPhone : ExternalResource() {
             .getSystemService(AudioManager::class.java)
             .activePlaybackConfigurations
             .any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
+
+    fun vibrates(): Boolean =
+        shell("dumpsys vibrator_manager")
+            .lines()
+            .dropWhile { !Regex("\\s*m?CurrentVibration:.*").matches(it) }
+            .drop(1)
+            .take(12)
+            .let { lines -> lines.firstOrNull()?.trim() != "null" && lines.any { "ALARM" in it } }
 
     fun traces(): List<RingTrace> = runtime.core.traces(after = 0)
 
@@ -179,6 +193,7 @@ internal class RingerOnPhone : ExternalResource() {
             at: Long,
             number: Int = 1,
             attemptsFrom: Long = at,
+            nextIntakeAt: Long? = null,
         ) = Ring(
             intakeKey = "plan-$number|$day|slot-$number",
             slotId = null,
@@ -190,7 +205,7 @@ internal class RingerOnPhone : ExternalResource() {
             windowStart = at,
             attemptsFrom = attemptsFrom,
             countFrom = at,
-            nextIntakeAt = null,
+            nextIntakeAt = nextIntakeAt,
         )
     }
 }

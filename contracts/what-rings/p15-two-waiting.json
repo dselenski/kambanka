@@ -16,7 +16,7 @@
         { "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 },
         { "medicineId": "medicine-2", "mode": "intermittent", "durationMinutes": 60 }
       ],
-      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
       "rings": [
         {
           "intakeKey": "plan-1|2027-01-12|slot-1",
@@ -86,7 +86,7 @@
         { "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 },
         { "medicineId": "medicine-2", "mode": "intermittent", "durationMinutes": 60 }
       ],
-      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
       "rings": [
         {
           "intakeKey": "plan-1|2027-01-12|slot-1",

@@ -13,6 +13,8 @@ internal object WakePlan {
 
     fun backup(now: Long): Long = now + BACKUP_MS
 
+    fun soon(now: Long): Long = now + SOON_MS
+
     /**
      * Следващото събуждане или null, когато няма за какво.
      * [isNeededSoon]: прием чака или Dart трябва да поработи.
@@ -23,7 +25,7 @@ internal object WakePlan {
     ): Long? =
         when {
             snapshot.map == StoredMap.None -> null
-            isNeededSoon -> snapshot.now + SOON_MS
+            isNeededSoon -> soon(snapshot.now)
             // Без четима карта звъни с общ екран, докато Dart направи нова.
             snapshot.map == StoredMap.Unreadable -> backup(snapshot.now)
             else -> snapshot.nextWakeAt

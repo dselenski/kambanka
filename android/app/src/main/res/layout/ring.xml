@@ -37,20 +37,28 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/ring_medicine"
-                    style="@style/RingText.Medicine"/>
-
-                <TextView
-                    android:id="@+id/ring_dose"
-                    style="@style/RingText.Dose"/>
-
-                <TextView
                     android:id="@+id/ring_message"
-                    style="@style/RingText.Message"/>
+                    style="@style/RingText.Message"
+                    android:accessibilityTraversalAfter="@id/ring_silence"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/ring_medicine"
+                        style="@style/RingText.Medicine"/>
+
+                    <TextView
+                        android:id="@+id/ring_dose"
+                        style="@style/RingText.Dose"/>
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 

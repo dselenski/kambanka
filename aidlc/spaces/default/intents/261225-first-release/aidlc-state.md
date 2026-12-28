@@ -60,11 +60,11 @@
 
 
 
-- **Active Unit**: u1-first-ring
 
-- **Unit Stage**: code-generation
 
-- **Unit State**: in-progress
+
+
+
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -126,7 +126,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-27T16:58:30Z
+- **Last Updated**: 2026-12-28T19:56:36Z
 
 - **Construction Autonomy Mode**: gated
 

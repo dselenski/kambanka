@@ -75,6 +75,11 @@ Future<void> _runAll(_Options options, List<(String, String?)> results) async {
         await check(emulator.phone);
       } on Failure catch (failure) {
         problem = failure.message;
+        final folder = Directory(
+          'build/emulator/failures/api${options.api}-${name.split(':').first}',
+        );
+        await emulator.phone.saveState(folder);
+        problem += ' Състоянието е в ${folder.path}.';
       }
       stdout.writeln(
         problem == null

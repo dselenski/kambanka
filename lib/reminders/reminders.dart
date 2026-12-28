@@ -61,6 +61,9 @@ abstract interface class Reminders {
 
   /// „Не е взето“ върху взет прием. Приключва след подадената карта.
   Future<ChangeResult> notTaken(String intakeKey);
+
+  /// Грешка извън логиката: в дневника остават само видът ѝ и мястото.
+  Future<void> reportError(Object error, {required String place});
 }
 
 /// Прави логиката.

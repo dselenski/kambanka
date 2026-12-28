@@ -39,7 +39,7 @@ JsonMap undoPress(
         intake,
         attemptsFrom: intake.plannedAt > now
             ? intake.plannedAt
-            : now + silenceMs,
+            : now + record.times.silenceMs,
       ),
     ],
   };

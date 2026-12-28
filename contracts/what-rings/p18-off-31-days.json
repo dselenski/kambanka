@@ -13,7 +13,7 @@
       "coversUntil": 1802325600000,
       "hideNames": false,
       "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
-      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
       "rings": [
         {
           "intakeKey": "plan-1|2027-01-12|slot-1",
@@ -418,7 +418,7 @@
       "coversUntil": 1805018700000,
       "hideNames": false,
       "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
-      "timing": { "attemptSeconds": 120, "retryMinutes": 10, "afterSilenceMinutes": 5, "snoozeMarginMinutes": 10 },
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
       "rings": [
         {
           "intakeKey": "plan-1|2027-02-13|slot-1",

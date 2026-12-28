@@ -1,0 +1,9 @@
+<!-- Копирането е нарочно позволено: само за обратната проба в емулатора. -->
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/open_extraction_rules"
+        tools:replace="android:allowBackup,android:dataExtractionRules"/>
+</manifest>

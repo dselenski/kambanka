@@ -1,23 +1,35 @@
 import 'dart:io';
 
-/// Покритието на двете части с граница 95%: `packages/schedule/` и „Какво
-/// звъни“. Пуска се след `flutter test --coverage`:
-///
-///     dart tool/check_coverage.dart --unit u1
-///
-/// Отчета за Kotlin го прави самият скрипт през Gradle. Границата от 80% за
-/// целия код се проверява в Build and Test, върху пълните тестове.
-const _minimum = 95.0;
+import 'checks/coverage.dart';
+import 'checks/files.dart';
+
+const _usage = '''
+Употреба:
+  dart tool/check_coverage.dart --unit u1
+      след flutter test --coverage: границата от 95% за графика и „Какво звъни“;
+      отчета за Kotlin го прави самият скрипт през Gradle
+  dart tool/check_coverage.dart --total <lcov.info> <отчет.xml>...
+      същото и 80% за целия код, Dart и Kotlin заедно, от готови отчети:
+      от тестовете на компютъра и от двата емулатора
+''';
 const _lcov = 'coverage/lcov.info';
 const _jacoco = 'build/app/reports/coverage/test/probe/debug/report.xml';
 
+/// Покритието на тестовете (NFR14.1). Под границата е провал.
 Future<void> main(List<String> arguments) async {
-  if (arguments.length != 2 ||
-      arguments[0] != '--unit' ||
-      arguments[1] != 'u1') {
-    stderr.writeln('Употреба: dart tool/check_coverage.dart --unit u1');
-    exit(2);
+  switch (arguments) {
+    case ['--unit', 'u1']:
+      await _reportKotlin();
+      exitCode = _check(_lcov, [_jacoco], isTotal: false);
+    case ['--total', final lcov, final first, ...final others]:
+      exitCode = _check(lcov, [first, ...others], isTotal: true);
+    default:
+      stderr.write(_usage);
+      exitCode = 2;
   }
+}
+
+Future<void> _reportKotlin() async {
   final gradle = await Process.start('sh', [
     'android/gradlew',
     '-p',
@@ -29,63 +41,41 @@ Future<void> main(List<String> arguments) async {
     stderr.writeln('Отчетът за Kotlin не стана.');
     exit(1);
   }
-  var failed = false;
-  for (final (name, lines) in [
-    ('График (Dart)', _dart(File(_lcov))),
-    ('Какво звъни (Kotlin)', _kotlin(File(_jacoco))),
-  ]) {
-    if (lines.total == 0) {
-      stderr.writeln('$name: няма нито един ред в отчета.');
-      failed = true;
-      continue;
-    }
-    final percent = 100 * lines.hit / lines.total;
-    final row =
-        '$name: ${lines.hit} от ${lines.total} реда, '
-        '${percent.toStringAsFixed(1)}%';
-    if (percent < _minimum) {
-      stderr.writeln('$row, а трябва поне $_minimum%.');
-      failed = true;
-    } else {
-      stdout.writeln(row);
-    }
-  }
-  if (failed) exit(1);
 }
 
-typedef _Lines = ({int hit, int total});
-
-/// Редовете на `packages/schedule/lib/` от отчета на Flutter.
-_Lines _dart(File report) {
-  if (!report.existsSync()) return (hit: 0, total: 0);
-  var hit = 0, total = 0;
-  var ours = false;
-  for (final line in report.readAsLinesSync()) {
-    if (line.startsWith('SF:')) {
-      ours = line.replaceAll(r'\', '/').contains('packages/schedule/lib/');
-    } else if (ours && line.startsWith('DA:')) {
-      total++;
-      if (int.parse(line.split(',')[1]) > 0) hit++;
-    }
+int _check(String lcov, List<String> jacoco, {required bool isTotal}) {
+  final missing = [lcov, ...jacoco].where((path) => !File(path).existsSync());
+  if (missing.isNotEmpty) {
+    stderr.writeln('Липсва отчет: ${missing.join(', ')}.');
+    return 1;
   }
-  return (hit: hit, total: total);
+  final dart = readLcov(File(lcov).readAsStringSync());
+  final coverage = merge([
+    dart,
+    for (final path in jacoco) readJacoco(File(path).readAsStringSync()),
+    if (isTotal) _notLoaded(dart),
+  ]);
+  final results = [
+    for (final limit in [...strictLimits, if (isTotal) totalLimit])
+      limit.check(coverage),
+  ];
+  for (final (:row, :isMet) in results) {
+    if (isMet) stdout.writeln(row);
+  }
+  return report('Покритие: наред.', [
+    for (final (:row, :isMet) in results)
+      if (!isMet) row,
+  ]);
 }
 
-/// Редовете на `WhatRings*.kt` от отчета на JaCoCo.
-_Lines _kotlin(File report) {
-  if (!report.existsSync()) return (hit: 0, total: 0);
-  var hit = 0, total = 0;
-  final files = RegExp(
-    r'<sourcefile name="WhatRings\w*\.kt">(.*?)</sourcefile>',
-    dotAll: true,
-  );
-  for (final file in files.allMatches(report.readAsStringSync())) {
-    for (final line in RegExp(
-      r'<line nr="\d+" mi="\d+" ci="(\d+)"',
-    ).allMatches(file[1]!)) {
-      total++;
-      if (int.parse(line[1]!) > 0) hit++;
-    }
-  }
-  return (hit: hit, total: total);
-}
+/// Нашите файлове на Dart, които не са в отчета.
+Coverage _notLoaded(Coverage dart) => {
+  for (final (:path, :text) in readTexts(
+    repoPaths().where(
+      (path) =>
+          RegExp(r'^(lib|packages/\w+/lib)/.*\.dart$').hasMatch(path) &&
+          !path.startsWith('lib/l10n/app_localizations'),
+    ),
+  ))
+    if (!dart.containsKey(path)) path: notLoaded(text),
+};

@@ -95,13 +95,17 @@ class Stage {
   Future<void> tap(String text) => phone.tap(text, package: probePackage);
 
   /// Чака звук за приема: не по-рано от часа и до 60 секунди след него.
-  Future<void> rings(int plannedAt, {int within = _minute}) async {
+  Future<void> rings(
+    int plannedAt, {
+    int within = _minute,
+    Duration alarmWithin = const Duration(seconds: 5),
+  }) async {
     final left = plannedAt - await phone.now();
     expectThat(left > 0, 'Часът мина, преди да започне чакането.');
     // Без насрочено събуждане няма смисъл да се чака часът.
     await waitFor(
       'насрочено събуждане в Android',
-      const Duration(seconds: 5),
+      alarmWithin,
       () async => await phone.hasAlarm(probePackage) ? true : null,
     );
     await waitFor(
@@ -274,7 +278,11 @@ Future<void> _p27(Stage stage) async {
     'Телефонът е отключен след рестарта.',
   );
 
-  await stage.rings(planned.plannedAt);
+  // Android съобщава за рестарта на приложенията едно по едно и понякога бавно.
+  await stage.rings(
+    planned.plannedAt,
+    alarmWithin: const Duration(seconds: 60),
+  );
   expectThat(
     !await stage.phone.unlockedSinceBoot(),
     'Телефонът е отключен по време на пробата.',
@@ -383,7 +391,19 @@ Future<void> Function(Stage) _p30(int minutes) => (stage) async {
         return await stage.phone.vibrates() ? true : null;
       },
     );
-    await stage.see(_time);
+    // На отключен телефон напомнянето може да е прозорец или известие.
+    await waitFor(
+      'напомнянето в разговора',
+      const Duration(seconds: 20),
+      () async {
+        final notice = await stage.phone.notifications(probePackage);
+        final screen = await stage.phone.screen();
+        return notice.contains(_time) ||
+                Phone.find(screen, _time, package: probePackage) != null
+            ? true
+            : null;
+      },
+    );
     await stage.staysQuietUntil(planned.plannedAt + minutes * _minute);
   } finally {
     await stage.phone.endCall();
@@ -395,13 +415,35 @@ Future<void> Function(Stage) _p30(int minutes) => (stage) async {
   );
 };
 
+/// Спира процеса като Android при липса на памет: насроченото остава.
+Future<void> _killProcess(Phone phone) =>
+    waitFor('спиране на процеса', const Duration(seconds: 30), () async {
+      await phone.shell('am kill $probePackage');
+      return await phone.pidOf(probePackage) == null ? true : null;
+    });
+
 Future<void> _p31(Stage stage) async {
   await stage.fresh();
   final planned = (await stage.commands.testRings()).single;
   await stage.phone.lock();
   try {
-    await stage.phone.deepSleep(probePackage);
-    expectThat(await stage.phone.isInDeepSleep(), 'Телефонът не спи дълбоко.');
+    if (stage.phone.api < 37) {
+      await stage.phone.deepSleep(probePackage);
+      expectThat(
+        await stage.phone.isInDeepSleep(),
+        'Телефонът не спи дълбоко.',
+      );
+    } else {
+      // Android 17 сам излиза от дълбокия сън, щом до час напред има точно
+      // насрочено събуждане. Затова тук сънят е лек, а процесът е спрян.
+      await _killProcess(stage.phone);
+      await stage.phone.lightSleep(probePackage);
+      expectThat(await stage.phone.isInLightSleep(), 'Телефонът не спи леко.');
+      expectThat(
+        await stage.phone.pidOf(probePackage) == null,
+        'Процесът се върна преди часа.',
+      );
+    }
     await stage.rings(planned.plannedAt);
   } finally {
     await stage.phone.endDeepSleep();

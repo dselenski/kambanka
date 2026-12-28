@@ -15,8 +15,8 @@
   ],
   "timing": {
     "attemptSeconds": 120,
-    "retryMinutes": 10,
-    "afterSilenceMinutes": 5,
+    "retrySeconds": 600,
+    "afterSilenceSeconds": 300,
     "snoozeMarginMinutes": 10
   },
   "rings": [

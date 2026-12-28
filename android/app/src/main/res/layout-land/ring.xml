@@ -29,6 +29,17 @@
             android:id="@+id/ring_silence"
             style="@style/RingButton.Silence"
             android:accessibilityTraversalAfter="@+id/ring_taken"/>
+
+        <!-- Последен е и взима останалото място: при едър текст се превърта. -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/ring_message"
+                style="@style/RingText.Message"
+                android:accessibilityTraversalAfter="@id/ring_silence"/>
+        </ScrollView>
     </LinearLayout>
 
     <LinearLayout
@@ -57,10 +68,6 @@
                 <TextView
                     android:id="@+id/ring_dose"
                     style="@style/RingText.Dose"/>
-
-                <TextView
-                    android:id="@+id/ring_message"
-                    style="@style/RingText.Message"/>
             </LinearLayout>
         </ScrollView>
 

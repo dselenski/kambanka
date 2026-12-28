@@ -1,11 +1,16 @@
 package io.github.dselenski.kambanka.ringer
 
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Услугата за звука: какво се чува, какво остава и кога спира. */
 internal class SoundServiceTest {
@@ -56,6 +61,50 @@ internal class SoundServiceTest {
     }
 
     @Test
+    fun `музиката спира докато звъни и после продължава`() {
+        val audio = phone.context.getSystemService(AudioManager::class.java)
+        val changes = CopyOnWriteArrayList<Int>()
+        val music =
+            AudioFocusRequest
+                .Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
+                .setOnAudioFocusChangeListener(changes::add, Handler(Looper.getMainLooper()))
+                .build()
+        assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, audio.requestAudioFocus(music))
+        try {
+            phone.applyMap(RingerOnPhone.ring(phone.now() + 1_000))
+            phone.waitFor("звук") { phone.sounds() }
+            phone.waitFor("пауза за музиката") { changes.toList() == listOf(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) }
+
+            phone.tap("Спри звука")
+            phone.waitFor("музиката продължава") { changes.lastOrNull() == AudioManager.AUDIOFOCUS_GAIN }
+            assertTrue(!phone.sounds())
+        } finally {
+            audio.abandonAudioFocusRequest(music)
+        }
+    }
+
+    @Test
+    fun `отнетото право на звук не спира напомнянето`() {
+        val audio = phone.context.getSystemService(AudioManager::class.java)
+        phone.applyMap(RingerOnPhone.ring(phone.now() + 1_000))
+        phone.waitFor("звук") { phone.sounds() }
+        val music =
+            AudioFocusRequest
+                .Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
+                .setOnAudioFocusChangeListener({}, Handler(Looper.getMainLooper()))
+                .build()
+        audio.requestAudioFocus(music)
+        try {
+            Thread.sleep(1_000)
+            assertTrue(phone.sounds())
+        } finally {
+            audio.abandonAudioFocusRequest(music)
+        }
+    }
+
+    @Test
     fun `резервното събуждане звъни и се вижда в следата`() {
         phone.applyMap(RingerOnPhone.ring(phone.now() - 1_000))
         phone.onMain { RingAlarms(phone.context).schedule(phone.now() + 500, isBackup = true) }
@@ -77,6 +126,24 @@ internal class SoundServiceTest {
         phone.onMain { phone.runtime.press(PressAction.TAKEN, PressTarget.of(phone.runtime.snapshot!!.shown!!)) }
         phone.waitFor("тишина") { !phone.sounds() && phone.notification(RingNotices.ALONE_ID) == null }
         assertEquals(PressAction.TAKEN, phone.presses().single().action)
+    }
+
+    @Test
+    fun `след отговор краят на опита без услуга не пипа следващото събуждане`() {
+        phone.applyMap(RingerOnPhone.ring(phone.now() - 1_000), attemptSeconds = 12)
+        phone.onMain { phone.runtime.ringWithoutService(isBackup = false) {} }
+        phone.waitFor("известие") { phone.notification(RingNotices.ALONE_ID) != null }
+        phone.waitFor("Dart", withinMs = 60_000) { phone.dart.wakes.isNotEmpty() }
+        phone.onMain { phone.runtime.press(PressAction.TAKEN, PressTarget.of(phone.runtime.snapshot!!.shown!!)) }
+        phone.waitFor("запис") { phone.presses().isNotEmpty() }
+        phone.waitFor("край на Dart") { phone.onMain { !phone.runtime.dart.isBusy } }
+        phone.settle()
+
+        val later = phone.now() + 60 * MINUTE_MS
+        phone.onMain { RingAlarms(phone.context).schedule(later, isBackup = true) }
+        Thread.sleep(13_000)
+        phone.settle()
+        assertEquals(later, phone.nextAlarm())
     }
 
     @Test

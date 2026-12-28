@@ -1,0 +1,23 @@
+name: Библиотеките всяка седмица
+
+# Уязвимост може да бъде открита и след сливането. GitHub спира тази работа след
+# 60 дни без промени в репото; преди издание се пуска на ръка.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  libraries:
+    name: библиотеки
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: dart tool/check_libraries.dart

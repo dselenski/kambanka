@@ -29,8 +29,9 @@ class RingerCallsTest {
     private fun start() {
         disk = ShakyDisk(folder.newFolder())
         val log = RingerLog {}
-        core = RingerCore(RingerStore(disk, { disk }, JsonCodec, log), JsonCodec, StillTime(1799737200000), log)
-        ringer = RingerCalls(core, phone)
+        val time = StillTime(1799737200000)
+        core = RingerCore(RingerStore(disk, { disk }, JsonCodec, log), JsonCodec, time, log)
+        ringer = RingerCalls(core, phone, createVariant(disk, { disk }, time))
     }
 
     @Test
@@ -120,7 +121,8 @@ class RingerCallsTest {
     fun `К4 телефонът отговаря с познатите видове`() {
         assertEquals("Europe/Sofia", call("currentZone").getString("zone"))
         val permissions = call("phoneState").objects("permissions")
-        assertEquals(listOf("notifications", "exactAlarm", "fullScreen"), permissions.map { it.getString("kind") })
+        assertEquals(listOf("notifications", "exactAlarm", "fullScreen", "autoStart"), permissions.map { it.getString("kind") })
+        assertEquals("honor", permissions.last().getString("guide"))
         assertEquals("blocked", permissions[1].getString("state"))
         assertEquals("opened", call("openSetting", JSONObject().put("kind", "exactAlarm")).getString("result"))
 
@@ -130,6 +132,9 @@ class RingerCallsTest {
         start()
         accept(contract("k1-map/ring-map.json"), lastPressNumber = 0)
         assertEquals("opened", call("openReminder", target).getString("result"))
+
+        call("confirmSetting", JSONObject().put("kind", "autoStart"))
+        assertEquals(true, phone.isConfirmed)
     }
 
     @Test
@@ -187,12 +192,20 @@ class RingerCallsTest {
         }
 
     private class FakePhone : PhoneActions {
+        var isConfirmed = false
+
         override fun currentZone() = "Europe/Sofia"
 
         override fun permissions() =
             PermissionKind.entries.associateWith { if (it == PermissionKind.EXACT_ALARM) PermissionState.BLOCKED else PermissionState.OK }
 
         override fun openSetting(kind: PermissionKind) = true
+
+        override fun confirmAutoStart() {
+            isConfirmed = true
+        }
+
+        override fun autoStartGuide() = AutoStartGuide.HONOR
 
         override fun openReminder() = true
 

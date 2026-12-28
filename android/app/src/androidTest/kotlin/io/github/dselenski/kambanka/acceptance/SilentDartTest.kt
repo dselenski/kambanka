@@ -121,8 +121,8 @@ class SilentDartTest {
                             "timing" to
                                 mapOf(
                                     "attemptSeconds" to 120,
-                                    "retryMinutes" to 10,
-                                    "afterSilenceMinutes" to 5,
+                                    "retrySeconds" to 600,
+                                    "afterSilenceSeconds" to 300,
                                     "snoozeMarginMinutes" to 10,
                                 ),
                             "rings" to

@@ -28,8 +28,8 @@ class WhatRingsExamplesTest : WhatRingsExamples() {
             timing =
                 RingTiming(
                     attemptSeconds = timing.int("attemptSeconds"),
-                    retryMinutes = timing.int("retryMinutes"),
-                    afterSilenceMinutes = timing.int("afterSilenceMinutes"),
+                    retrySeconds = timing.int("retrySeconds"),
+                    afterSilenceSeconds = timing.int("afterSilenceSeconds"),
                 ),
             rings = nodes(node["rings"]).map(::readRing),
         )

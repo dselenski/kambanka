@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Високоговорител с кръстче за „Спри звука“. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,9 L8,9 L13,5 L13,19 L8,15 L4,15 Z M17,10 L21,14 M21,10 L17,14"
+        android:strokeWidth="2"
+        android:strokeColor="@color/ring_text"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+</vector>

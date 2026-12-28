@@ -14,12 +14,14 @@ class ProbeCommands {
   final Phone phone;
 
   /// Създава пробни приеми. [stopAfter] спира процеса след точна стъпка:
-  /// `path` е `wake` или `press`, а `step` е номерът ѝ.
+  /// `path` е `wake` или `press`, а `step` е номерът ѝ. [seconds] скъсява
+  /// звъненето, повторението и тишината; без него са обичайните.
   Future<List<Planned>> testRings({
     int count = 1,
     int everyMinutes = 1,
     int firstAfterMinutes = 1,
     ({String path, int step})? stopAfter,
+    ({int attempt, int retry, int silence})? seconds,
   }) async {
     final rows = await _run('testRings', {
       'count': count,
@@ -29,6 +31,12 @@ class ProbeCommands {
       'kind': 'daily',
       if (stopAfter != null)
         'stopAfter': {'path': stopAfter.path, 'step': stopAfter.step},
+      if (seconds != null)
+        'times': {
+          'attemptSeconds': seconds.attempt,
+          'retrySeconds': seconds.retry,
+          'silenceSeconds': seconds.silence,
+        },
     });
     final planned = [
       for (final row in rows)

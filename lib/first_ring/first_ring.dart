@@ -10,6 +10,50 @@ class NewerFormatException implements Exception {
   const NewerFormatException();
 }
 
+/// Колко трае едно звънене и след колко се повтаря, за цялата карта.
+///
+/// Пробите ги скъсяват до секунди, за да не чакат истинските времена.
+final class RingTimes {
+  const RingTimes({
+    this.attemptSeconds = 120,
+    this.retrySeconds = 600,
+    this.silenceSeconds = 300,
+  });
+
+  factory RingTimes.fromJson(Object? json) {
+    final node = _Node(json);
+    int positive(String name) {
+      final value = node.integer(name);
+      return value > 0 ? value : throw FormatException('Невъзможно $name.');
+    }
+
+    return RingTimes(
+      attemptSeconds: positive('attemptSeconds'),
+      retrySeconds: positive('retrySeconds'),
+      silenceSeconds: positive('silenceSeconds'),
+    );
+  }
+
+  static const usual = RingTimes();
+
+  final int attemptSeconds;
+
+  /// През толкова се повтарят опитите (BR4.2).
+  final int retrySeconds;
+
+  /// Тишината след „Спри звука“ и „Не е взето“ (BR4.5, BR5.4).
+  final int silenceSeconds;
+
+  int get retryMs => retrySeconds * 1000;
+  int get silenceMs => silenceSeconds * 1000;
+
+  JsonMap _toJson() => {
+    'attemptSeconds': attemptSeconds,
+    'retrySeconds': retrySeconds,
+    'silenceSeconds': silenceSeconds,
+  };
+}
+
 /// Временният запис на U1: имената, чакането и историята (К8).
 ///
 /// Не се променя на място: всяка промяна дава нов запис, който отива на диска
@@ -24,6 +68,7 @@ final class FirstRing {
     this.names = const [],
     this.waits = const [],
     this.entries = const [],
+    this.times = RingTimes.usual,
   });
 
   /// Хвърля [NewerFormatException] за по-нов формат и [FormatException], когато
@@ -42,6 +87,9 @@ final class FirstRing {
       names: node.list('names', MedicineName._fromJson),
       waits: node.list('waits', IntakeWait._fromJson),
       entries: node.list('entries', IntakeEntry._fromJson),
+      times: node.has('times')
+          ? RingTimes.fromJson(node.object('times'))
+          : RingTimes.usual,
     );
   }
 
@@ -59,6 +107,9 @@ final class FirstRing {
 
   /// Само се добавя; за всеки прием действа последният ред (BR5.5).
   final List<IntakeEntry> entries;
+
+  /// В записа ги има само когато не са обичайните.
+  final RingTimes times;
 
   /// Името, въведено от човека. Пробните не се броят (BR1.3).
   MedicineName? get ownName => names.where((name) => !name.isTest).firstOrNull;
@@ -80,6 +131,7 @@ final class FirstRing {
     List<MedicineName>? names,
     List<IntakeWait>? waits,
     List<IntakeEntry>? entries,
+    RingTimes? times,
   }) => FirstRing(
     dataSetId: dataSetId,
     personId: personId,
@@ -89,6 +141,7 @@ final class FirstRing {
     names: names ?? this.names,
     waits: waits ?? this.waits,
     entries: entries ?? this.entries,
+    times: times ?? this.times,
   );
 
   JsonMap toJson() => {
@@ -101,6 +154,7 @@ final class FirstRing {
     'names': [for (final name in names) name._toJson()],
     'waits': [for (final wait in waits) wait._toJson()],
     'entries': [for (final entry in entries) entry._toJson()],
+    if (times != RingTimes.usual) 'times': times._toJson(),
   };
 }
 
@@ -315,6 +369,8 @@ extension type _Node._(JsonMap _map) {
     _ => throw FormatException('Липсва или е сгрешено поле $name.'),
   };
 
+  bool has(String name) => _map.containsKey(name);
+  Object? object(String name) => _map[name];
   int integer(String name) => _field(name);
   bool flag(String name) => _field(name);
 

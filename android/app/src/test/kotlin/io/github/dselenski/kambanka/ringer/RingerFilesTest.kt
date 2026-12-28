@@ -67,6 +67,41 @@ class RingerFilesTest {
     }
 
     @Test
+    fun `събуждане дошло след края на опита пак звъни и редът на опитите остава`() {
+        apply(map(ring()))
+        time.now = at(9, 3)
+        assertTrue(core.snapshot().attempts.isEmpty())
+        core.catchUp(plannedAt = at(9))
+        assertEquals(listOf(at(9, 5)), core.snapshot().attempts.map { it.endsAt })
+        assertEquals(at(9, 10), core.snapshot().nextWakeAt)
+
+        // И следващият опит закъснява.
+        time.now = at(9, 12) + 30_000
+        assertTrue(core.snapshot().attempts.isEmpty())
+        core.catchUp(plannedAt = at(9, 10))
+        assertEquals(listOf(at(9, 14) + 30_000), core.snapshot().attempts.map { it.endsAt })
+    }
+
+    @Test
+    fun `събуждане без пропуснат опит не звъни`() {
+        apply(map(ring()))
+        // Опитът в 9:00 е звънял, а събуждането е за друго.
+        time.now = at(9, 5)
+        core.catchUp(plannedAt = at(9, 4))
+        assertTrue(core.snapshot().attempts.isEmpty())
+
+        core.press(PressAction.SILENCE, listOf(intake), "data-set-1", 1, time.now)
+        time.now = at(9, 7)
+        core.catchUp(plannedAt = at(9))
+        assertTrue("Звъни в тишината", core.snapshot().attempts.isEmpty())
+
+        time.now = at(9, 13)
+        assertTrue(taken is PressResult.Saved)
+        core.catchUp(plannedAt = at(9, 10))
+        assertTrue("Звъни след „Взех“", core.snapshot().attempts.isEmpty())
+    }
+
+    @Test
     fun `прекъснат запис на „Взех“ не е отговор а повторението е един ред`() {
         apply(map(ring()))
         open.cutsAppend = true

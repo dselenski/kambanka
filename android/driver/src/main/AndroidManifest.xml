@@ -8,5 +8,15 @@
 
     <application
         android:allowBackup="false"
-        android:label="@string/app_name" />
+        android:label="@string/app_name">
+        <!--
+          Помощникът гледа екрана и преди първото отключване след рестарт.
+          Android пуска тогава само пакет с поне една такава част; тази не се
+          отваря никога.
+        -->
+        <activity
+            android:name="android.app.Activity"
+            android:directBootAware="true"
+            android:exported="false" />
+    </application>
 </manifest>

@@ -224,7 +224,7 @@ internal fun map(vararg rings: Ring) =
         createdAt = at(8),
         coversUntil = at(8) + 30 * DAY,
         durationMinutes = mapOf("medicine-1" to 60),
-        timing = RingTiming(attemptSeconds = 120, retryMinutes = 10, afterSilenceMinutes = 5),
+        timing = RingTiming(attemptSeconds = 120, retrySeconds = 600, afterSilenceSeconds = 300),
         rings = rings.toList(),
     )
 

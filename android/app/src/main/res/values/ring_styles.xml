@@ -21,6 +21,7 @@
         <item name="android:format12Hour">H:mm</item>
         <item name="android:format24Hour">H:mm</item>
         <item name="android:textSize">62dp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="RingText.Medicine">
@@ -35,7 +36,8 @@
     </style>
 
     <style name="RingText.Message">
-        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textSize">16sp</item>
     </style>
 
     <style name="RingButton">
@@ -55,6 +57,8 @@
         <item name="android:layout_gravity">center_horizontal</item>
         <item name="android:layout_marginTop">12dp</item>
         <item name="android:background">@drawable/ring_silence</item>
+        <item name="android:drawableStart">@drawable/ic_silence</item>
+        <item name="android:drawablePadding">8dp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">24dp</item>
         <item name="android:paddingEnd">24dp</item>

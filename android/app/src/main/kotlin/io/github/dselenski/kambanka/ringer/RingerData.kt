@@ -22,8 +22,8 @@ data class RingMap(
 
 data class RingTiming(
     val attemptSeconds: Int,
-    val retryMinutes: Int,
-    val afterSilenceMinutes: Int,
+    val retrySeconds: Int,
+    val afterSilenceSeconds: Int,
 )
 
 /** Един прием в картата. */

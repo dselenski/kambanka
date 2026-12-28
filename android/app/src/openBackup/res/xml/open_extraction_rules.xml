@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Копира се всичко без app_flutter: там е кодът на компилацията за
+     разработка, над 80 MB, а Android копира най-много 25 MB. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_flutter"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_flutter"/>
+    </device-transfer>
+</data-extraction-rules>

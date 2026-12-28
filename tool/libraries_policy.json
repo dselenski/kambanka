@@ -1,0 +1,9 @@
+{
+  "comment": "Позволените лицензи и изключенията. Промяна тук е решение на архитекта.",
+  "licenses": ["MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0"],
+  "testOnly": [
+    { "library": "junit:junit", "license": "EPL-1.0", "approvedOn": "2026-12-27" },
+    { "library": "org.jacoco:*", "license": "EPL-2.0", "approvedOn": "2026-12-27" }
+  ],
+  "vulnerabilities": []
+}

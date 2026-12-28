@@ -64,8 +64,8 @@ internal object JsonCodec : RingerCodec {
                 timing =
                     RingTiming(
                         attemptSeconds = timing.getInt("attemptSeconds"),
-                        retryMinutes = timing.getInt("retryMinutes"),
-                        afterSilenceMinutes = timing.getInt("afterSilenceMinutes"),
+                        retrySeconds = timing.getInt("retrySeconds"),
+                        afterSilenceSeconds = timing.getInt("afterSilenceSeconds"),
                     ),
                 rings = objects("rings").map { it.ring() },
             ).also(::check)
@@ -153,7 +153,7 @@ internal object JsonCodec : RingerCodec {
     /** Правилото смята само с карта, в която всичко необходимо го има. */
     private fun check(map: RingMap) {
         val timing = map.timing
-        requireReadable(timing.attemptSeconds > 0 && timing.retryMinutes > 0 && timing.afterSilenceMinutes > 0)
+        requireReadable(timing.attemptSeconds > 0 && timing.retrySeconds > 0 && timing.afterSilenceSeconds > 0)
         requireReadable(map.rings.all { it.medicineId in map.durationMinutes })
         requireReadable(map.rings.zipWithNext().all { (first, second) -> first.at <= second.at })
     }

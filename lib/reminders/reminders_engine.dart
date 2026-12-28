@@ -89,16 +89,26 @@ class RemindersEngine implements Reminders {
     required String name,
     required int hour,
     required int minute,
-  }) => _change((digest) async {
-    final now = digest?.now ?? _ports.clock.now();
-    final record = NameChange(
+  }) => edit(
+    (record, now, zone) => NameChange(
       name: name,
       time: LocalTime(hour, minute),
-      zone: await _ringer.zone(),
+      zone: zone,
       now: now,
       offsetAt: _offsetAt,
       ids: _ports.ids,
-    ).applyTo(digest?.record);
+    ).applyTo(record),
+  );
+
+  /// Сменя записа по реда на опашката, след новите натискания, и дава нова
+  /// карта. [apply] получава записа, момента и зоната на телефона; null значи,
+  /// че няма какво да се записва.
+  Future<ChangeResult> edit(
+    FirstRing? Function(FirstRing? record, int now, String zone) apply,
+  ) => _change((digest) async {
+    final now = digest?.now ?? _ports.clock.now();
+    final record = apply(digest?.record, now, await _ringer.zone());
+    if (record == null) return (result: ChangeResult.saved, digest: null);
     await _write(record);
     return (result: ChangeResult.saved, digest: (record: record, now: now));
   });
@@ -127,6 +137,10 @@ class RemindersEngine implements Reminders {
       _ => failed,
     };
   });
+
+  @override
+  Future<void> reportError(Object error, {required String place}) =>
+      _logError(error, place);
 
   /// Нареждане в опашката: нищо не работи едновременно с друго.
   Future<T> _enqueue<T>(Future<T> Function() work) {

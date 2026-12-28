@@ -21,6 +21,7 @@ internal class DartWaker(
     private val whenDone = mutableListOf<() -> Unit>()
     private val timeout = Runnable { onTimeout() }
     private var currentWakeId: Long? = null
+    private var sentAt = 0L
 
     /** Dart още не е приключил или тепърва получава причините. */
     var isBusy = false
@@ -62,7 +63,10 @@ internal class DartWaker(
                 .put("wakeId", wakeId)
                 .put("reasons", JSONArray(message.reasons))
         val host = RingerParts.dartHostForTests ?: engine
+        sentAt = runtime.facts.elapsedMs()
         host.wake(json.toString()) { answer -> main.post { onAnswer(wakeId, answer) } }
+        if (WakeReason.PRESS.text in message.reasons) runtime.variant.onStep(RingPath.PRESS, 5)
+        runtime.variant.onStep(RingPath.WAKE, 8)
     }
 
     private fun onAnswer(
@@ -72,6 +76,7 @@ internal class DartWaker(
         // Закъснял отговор от прекратено събуждане не маха нищо.
         if (currentWakeId != wakeId) return
         endWake()
+        runtime.variant.onTime(RingTime.DART_WORK, runtime.facts.elapsedMs() - sentAt)
         val isDone = isDone(wakeId, answer)
         if (!isDone) SystemLog.add(LogCode.DART_FAILED)
         runtime.onWork {

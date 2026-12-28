@@ -2,6 +2,7 @@ package io.github.dselenski.kambanka.ringer
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
@@ -28,25 +29,38 @@ internal fun isInCall(context: Context): Boolean =
 internal class RingSound(
     private val context: Context,
 ) {
+    private val audio = context.getSystemService(AudioManager::class.java)
     private val vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
     private var player: MediaPlayer? = null
     private var isVibrating = false
+
+    /**
+     * Моли другите приложения да спрат музиката си, докато звъни. Напомнянето
+     * не зависи от отговора: и отказано, и отнето, то продължава.
+     */
+    private val quietOthers =
+        AudioFocusRequest
+            .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(ALARM_AUDIO)
+            .setOnAudioFocusChangeListener {}
+            .build()
 
     /** Пуска звука и вибрацията; false, когато звукът не тръгва и втория път. */
     fun play(): Boolean {
         vibrate()
         if (player?.isPlaying == true) return true
-        return startPlayer() || startPlayer()
+        audio.requestAudioFocus(quietOthers)
+        return (startPlayer() || startPlayer()).also { isPlaying -> if (!isPlaying) stopPlaying() }
     }
 
     /** По време на разговор: без звук. */
     fun vibrateOnly() {
-        releasePlayer()
+        stopPlaying()
         vibrate()
     }
 
     fun stop() {
-        releasePlayer()
+        stopPlaying()
         if (isVibrating) vibrator.cancel()
         isVibrating = false
     }
@@ -70,6 +84,12 @@ internal class RingSound(
         SystemLog.add(LogCode.SOUND_FAILED)
         releasePlayer()
         return false
+    }
+
+    /** Звукът спира и другите приложения могат да продължат. */
+    private fun stopPlaying() {
+        releasePlayer()
+        audio.abandonAudioFocusRequest(quietOthers)
     }
 
     private fun releasePlayer() {

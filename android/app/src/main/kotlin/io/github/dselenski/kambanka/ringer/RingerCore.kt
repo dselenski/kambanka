@@ -126,7 +126,7 @@ internal class RingerCore(
                 shown = waiting.firstOrNull { it.ring.intakeKey == decision.shownKey }?.let { shown(map, it, now) },
                 nextWakeAt = decision.nextWakeAt,
                 attemptMs = map.timing.attemptSeconds * 1000L,
-                silenceMs = map.timing.afterSilenceMinutes * MINUTE_MS,
+                silenceMs = map.timing.afterSilenceSeconds * 1000L,
             )
         }
 
@@ -373,11 +373,28 @@ internal class RingerCore(
             store.saveWake(store.wake().copy(ringNowSince = time.now(), ringNowStartedAt = null))
         }
 
+    /**
+     * Събуждането е било за [plannedAt], а Android го дава чак сега. Когато
+     * опитът вече е изтекъл, без да е звънял, приемът звъни веднага: иначе
+     * закъсняло събуждане би било пропуснато напомняне (BR4.12).
+     */
+    fun catchUp(plannedAt: Long) =
+        synchronized(queue) {
+            val now = time.now()
+            val map = (store.map() as? StoredMap.Ready)?.map ?: return@synchronized
+            val decision = rule.decide(map, pendingPresses(map), store.wake(), now)
+            if (decision.attempts.isNotEmpty()) return@synchronized
+            val intakes = KnownIntakes(map, pendingPresses(map))
+            if (decision.waiting.any { intakes[it.intakeKey]?.hasStartSince(plannedAt, now) == true }) markRingNow()
+        }
+
     /** Причина за Dart, която чака да бъде изпълнена (К3). */
-    fun addReason(reason: WakeReason) =
+    fun addReason(reason: WakeReason) = addReason(reason.text)
+
+    fun addReason(reason: String) =
         synchronized(queue) {
             val wake = store.wake()
-            val new = PendingReason(reason.text, wakeId = null)
+            val new = PendingReason(reason, wakeId = null)
             if (new !in wake.pendingReasons) store.saveWake(wake.copy(pendingReasons = wake.pendingReasons + new))
         }
 
@@ -446,7 +463,7 @@ internal data class WakeMessage(
     val reasons: List<String>,
 )
 
-/** Причините от К3. `testCommand` идва с пробните команди. */
+/** Причините от К3. `testCommand` е само в пробния вариант. */
 internal enum class WakeReason(
     val text: String,
 ) {

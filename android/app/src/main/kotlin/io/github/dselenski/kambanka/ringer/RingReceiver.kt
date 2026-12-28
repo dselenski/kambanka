@@ -14,7 +14,8 @@ class RingReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_WAKE -> {
                 val pending = goAsync()
-                runtime.onAlarm(intent.getBooleanExtra(EXTRA_BACKUP, false)) { pending.finish() }
+                val plannedAt = intent.getLongExtra(EXTRA_PLANNED_AT, Long.MAX_VALUE)
+                runtime.onAlarm(intent.getBooleanExtra(EXTRA_BACKUP, false), plannedAt) { pending.finish() }
             }
             ACTION_TAKEN -> {
                 val target = PressTarget.from(intent) ?: return
@@ -28,6 +29,7 @@ class RingReceiver : BroadcastReceiver() {
         const val ACTION_TAKEN = "io.github.dselenski.kambanka.action.TAKEN"
         const val ACTION_WAKE = "io.github.dselenski.kambanka.action.WAKE"
         const val EXTRA_BACKUP = "backup"
+        const val EXTRA_PLANNED_AT = "plannedAt"
     }
 }
 

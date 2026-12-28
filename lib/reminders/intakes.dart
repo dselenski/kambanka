@@ -4,9 +4,6 @@ import '../first_ring/first_ring.dart';
 
 const _minute = 60 * 1000;
 
-/// Тишината след „Спри звука“ и „Не е взето“ (BR4.5, BR5.4).
-const silenceMs = 5 * _minute;
-
 /// Отклонението, до което часовникът не се смята за преместен (BR4.10).
 const clockToleranceMs = _minute;
 
@@ -86,8 +83,9 @@ final class Intakes {
 
   IntakeWait _waitAt(PlannedIntake intake, int now) {
     final from = waitFor(intake)?.attemptsFrom ?? intake.plannedAt;
-    // Тишина, която свършва след повече от 6 минути, е от избързал часовник.
-    final isFromFuture = from > now + silenceMs + clockToleranceMs;
+    // Тишина, която свършва с минута по-късно от нормалното, е от избързал
+    // часовник.
+    final isFromFuture = from > now + record.times.silenceMs + clockToleranceMs;
     return IntakeWait(
       intakeKey: intake.intakeKey,
       planVersionId: intake.planVersionId,

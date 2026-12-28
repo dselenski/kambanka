@@ -26,8 +26,8 @@ internal class RingAlarms(
         at: Long?,
         isBackup: Boolean = false,
     ) {
-        val wake = wake(WAKE_PLACE, isBackup)
-        val guard = wake(GUARD_PLACE, isBackup)
+        val wake = wake(WAKE_PLACE, at, isBackup)
+        val guard = wake(GUARD_PLACE, at, isBackup)
         if (at == null) {
             manager.cancel(wake)
             manager.cancel(guard)
@@ -52,6 +52,7 @@ internal class RingAlarms(
 
     private fun wake(
         place: Int,
+        at: Long?,
         isBackup: Boolean,
     ): PendingIntent =
         PendingIntent.getBroadcast(
@@ -60,6 +61,7 @@ internal class RingAlarms(
             Intent(context, RingReceiver::class.java)
                 .setAction(RingReceiver.ACTION_WAKE)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+                .putExtra(RingReceiver.EXTRA_PLANNED_AT, at ?: Long.MAX_VALUE)
                 .putExtra(RingReceiver.EXTRA_BACKUP, isBackup),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

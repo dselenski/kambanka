@@ -14,6 +14,11 @@ internal interface PhoneActions {
     /** Отваря настройката; false, когато няма как. */
     fun openSetting(kind: PermissionKind): Boolean
 
+    /** Човекът казва, че е включил пускането след рестарт. */
+    fun confirmAutoStart()
+
+    fun autoStartGuide(): AutoStartGuide
+
     /** Отваря прозореца без звук и без натискане; false, когато не може. */
     fun openReminder(): Boolean
 
@@ -34,6 +39,9 @@ internal enum class PermissionKind(
     NOTIFICATIONS("notifications"),
     EXACT_ALARM("exactAlarm"),
     FULL_SCREEN("fullScreen"),
+
+    /** Пускане след рестарт; само когато има какво да се иска. */
+    AUTO_START("autoStart"),
 }
 
 internal enum class PermissionState(
@@ -41,6 +49,7 @@ internal enum class PermissionState(
 ) {
     OK("ok"),
     BLOCKED("blocked"),
+    UNKNOWN("unknown"),
 }
 
 /** Извикване, което договорите не познават, или с грешни аргументи. */
@@ -50,6 +59,7 @@ internal class BadCallException : Exception("Непознато или сгре�
 internal class RingerCalls(
     private val core: RingerCore,
     private val phone: PhoneActions,
+    private val variant: RingerVariant,
 ) : Ringer {
     override fun call(
         method: String,
@@ -76,6 +86,7 @@ internal class RingerCalls(
             "currentZone" -> JSONObject().put("zone", phone.currentZone())
             "phoneState" -> phoneState()
             "openSetting" -> openSetting(arguments.requiredText("kind"))
+            "confirmSetting" -> confirmSetting(arguments.requiredText("kind"))
             "openReminder" -> openReminder(arguments.requiredText("intakeKey"))
             "showQuiet" ->
                 done {
@@ -87,7 +98,7 @@ internal class RingerCalls(
                     checkTarget(arguments)
                     phone.hideMissed()
                 }
-            else -> throw BadCallException()
+            else -> variant.call(method, arguments) ?: throw BadCallException()
         }
 
     private fun ringerState() =
@@ -139,12 +150,24 @@ internal class RingerCalls(
     private fun phoneState() =
         JSONObject().put(
             "permissions",
-            JSONArray(phone.permissions().map { (kind, state) -> JSONObject().put("kind", kind.text).put("state", state.text) }),
+            JSONArray(
+                phone.permissions().map { (kind, state) ->
+                    JSONObject().put("kind", kind.text).put("state", state.text).apply {
+                        if (kind == PermissionKind.AUTO_START) put("guide", phone.autoStartGuide().text)
+                    }
+                },
+            ),
         )
 
     private fun openSetting(kind: String): JSONObject {
         val known = PermissionKind.entries.firstOrNull { it.text == kind } ?: throw BadCallException()
         return JSONObject().put("result", if (phone.openSetting(known)) "opened" else "notAvailable")
+    }
+
+    /** Другите разрешения телефонът казва сам. */
+    private fun confirmSetting(kind: String): JSONObject {
+        if (kind != PermissionKind.AUTO_START.text) throw BadCallException()
+        return done { phone.confirmAutoStart() }
     }
 
     private fun openReminder(intakeKey: String): JSONObject {

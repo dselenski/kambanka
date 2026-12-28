@@ -26,6 +26,7 @@ internal fun settingScreens(
                 } else {
                     null
                 }
+            PermissionKind.AUTO_START -> honorStartList().takeIf { autoStartGuide(context) == AutoStartGuide.HONOR }
         }
     return listOfNotNull(own, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
 }
