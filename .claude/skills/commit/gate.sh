@@ -1,14 +1,17 @@
 #!/bin/sh
 # Ключалката на скила commit. Спира всеки commit (освен във временните клонове
-# bolt-* на AI-DLC) и всеки push, който потребителят не е разрешил с „комитни“
-# или „пушни“. Пази от грешка, не от някой, който нарочно я изключва.
+# bolt-* на AI-DLC), който не е прегледан, и всеки push, който потребителят не е
+# разрешил с „пушни“. Пази от грешка, не от някой, който нарочно я изключва.
 #
 #   install                  слага ключалката в този клонинг
 #   status                   показва дали е сложена и какво чака
 #   prepare [--amend]        запомня подготвеното (index) и съобщението от stdin
 #   prepare --from <oid>     същото, по commit, който ключалката е спряла
-#   commit                   прави разрешения commit
+#   commit                   прави commit, разрешен с „комитни“
+#   commit-reviewed          прави прегледания commit без „комитни“; не в main и
+#                            не за правилата и самата ключалка
 #   prepare-push [remote] [ref]   запомня какво ще се качи
+#   scan [commit...]         търси лични данни в commit-ите, които чакат качване
 #   push                     прави разрешения push
 #
 # Викат се само от git и Claude Code: reftx, pre-push, on-prompt, guard-tool.
@@ -52,9 +55,14 @@ common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
 S=$common/commit-gate
 mkdir -p "$S" || exit 1
 [ -f "$S/approved" ] || : > "$S/approved"
+# Направените без „комитни“: могат да стоят на диска, но не и да се качат.
+[ -f "$S/reviewed" ] || : > "$S/reviewed"
 
 # Commit-ите, които не са нито качени, нито прегледани.
 unapproved() { git rev-list "$@" --not --remotes | grep -vxFf "$S/approved"; }
+
+# От тях и непрегледаните: само те спират нов commit.
+unseen() { unapproved "$@" | grep -vxFf "$S/reviewed"; }
 
 msg_hash() { git stripspace | git hash-object --stdin; }
 
@@ -70,6 +78,16 @@ ident() { git var "$1" | sed 's/ [0-9]* [-+][0-9]*$//'; }
 
 list_commits() {
   while read -r c; do git log -1 --no-show-signature --format='  %h %s' "$c"; done
+}
+
+# Правилата и ключалката се сменят само с „комитни“.
+rule_files() {
+  grep -E '^(CLAUDE\.md|AGENTS\.md|\.gitignore|\.claude/|aidlc/spaces/[^/]*/memory/|contracts/approved\.txt)'
+}
+
+# Какво се качва: съобщенията, авторите, имената и добавените редове на всеки commit.
+outgoing() {
+  if [ $# -gt 0 ]; then printf '%s\n' "$@"; else git rev-list HEAD --not --remotes; fi
 }
 
 case $cmd in
@@ -113,7 +131,7 @@ status)
   ;;
 
 prepare)
-  rm -f "$S/commit.wait" "$S/commit.ok" "$S/amend"
+  rm -f "$S/commit.wait" "$S/commit.ok" "$S/amend" "$S/without-word"
   case ${1:-} in
   --from)
     c=$(git rev-parse --verify "${2:?липсва commit}^{commit}") || exit 1
@@ -142,7 +160,7 @@ prepare)
   *) die "непознато: $1" ;;
   esac
   # shellcheck disable=SC2086
-  extra=$(unapproved $parents)
+  extra=$(unseen $parents)
   [ -n "$extra" ] && printf '%s\n' "$extra" | sed 's/^/oid /' >> "$S/new"
   mv "$S/new" "$S/commit.wait"
   sed -n '1p;3,4p' "$S/commit.wait"
@@ -150,7 +168,7 @@ prepare)
     say "с него се разрешават и тези непрегледани commit-и; прегледай всеки (git show):"
     printf '%s\n' "$extra" | list_commits
   fi
-  say "чака „комитни“."
+  say "чака „комитни“ или commit-reviewed."
   ;;
 
 prepare-push)
@@ -166,8 +184,40 @@ prepare-push)
   say "за качване в $remote, $ref:"
   git rev-list "$oid" --not --remotes="$remote" | list_commits
   extra=$(tail -n +3 "$S/push.wait")
-  [ -n "$extra" ] && { say "от тях непрегледани:"; printf '%s\n' "$extra" | list_commits; }
+  [ -n "$extra" ] && { say "от тях потребителят не е разрешавал:"; printf '%s\n' "$extra" | list_commits; }
   say "чака „пушни“."
+  ;;
+
+commit-reviewed)
+  [ -f "$S/commit.wait" ] || die "няма прегледано съдържание; първо prepare."
+  case $(git symbolic-ref -q HEAD) in
+    refs/heads/main|refs/heads/master) die "в main се записва само с „комитни“." ;;
+    refs/heads/*) ;;
+    *) die "няма клон." ;;
+  esac
+  grep -q '^oid ' "$S/commit.wait" && die "има непрегледани по-ранни commit-и; чака се „комитни“."
+  [ "$(sed -n 's/^tree //p' "$S/commit.wait")" = "$(git write-tree)" ] || die "подготвеното е сменено след прегледа."
+  base=HEAD
+  [ -f "$S/amend" ] && base=HEAD^
+  rules=$(git -c core.quotePath=false diff --cached --no-renames --name-only "$base" | rule_files)
+  [ -z "$rules" ] || die "сменя правила; чака се „комитни“: $(printf '%s' "$rules" | tr '\n' ' ')"
+  : > "$S/without-word"
+  mv "$S/commit.wait" "$S/commit.ok"
+  if [ -f "$S/amend" ]; then git commit --amend -F "$S/message"; else git commit -F "$S/message"; fi
+  code=$?
+  rm -f "$S/commit.ok" "$S/without-word"
+  exit $code
+  ;;
+
+scan)
+  found=0
+  for c in $(outgoing "$@"); do
+    git -c core.quotePath=false show --no-show-signature --no-ext-diff --no-textconv --no-renames --diff-merges=first-parent -U0 \
+      --format='@@msg%n%an <%ae>%n%cn <%ce>%n%B%n@@end' "$c" |
+      WORDS=$S/words COMMIT=$(git rev-parse --short "$c") perl "$(dirname "$0")/scan.pl" || found=1
+  done
+  [ $found = 0 ] && say "няма познати лични данни; прегледът с четене остава."
+  exit $found
   ;;
 
 commit)
@@ -178,7 +228,7 @@ commit)
 push)
   [ -f "$S/push.ok" ] || die "няма разрешение; чака се „пушни“."
   read -r remote ref < "$S/push.ok"
-  git push "$remote" "$ref:$ref"
+  git push "$remote" "$ref:$ref" && rm -f "$S/push.ok"
   ;;
 
 on-prompt)
@@ -195,11 +245,13 @@ reftx)
   while read -r _old new ref; do
     case $ref in refs/heads/bolt-*) continue ;; refs/heads/*) ;; *) continue ;; esac
     case $new in ref:*) continue ;; *[!0]*) ;; *) continue ;; esac
-    for c in $(unapproved "$new"); do
+    for c in $(unseen "$new"); do
       if matches_token "$c"; then
-        [ "$state" = committed ] && { echo "$c" >> "$S/approved"; rm -f "$S/commit.ok" "$S/amend"; }
+        list=approved
+        [ -f "$S/without-word" ] && list=reviewed
+        [ "$state" = committed ] && { echo "$c" >> "$S/$list"; rm -f "$S/commit.ok" "$S/amend"; }
       elif [ "$state" = prepared ]; then
-        die "спрян commit $c към ${ref#refs/heads/}: няма „комитни“ за точно това съдържание. Прегледай го със скила commit (prepare --from $c)."
+        die "спрян commit $c към ${ref#refs/heads/}: точно това съдържание не е разрешено. Прегледай го със скила commit (prepare --from $c)."
       fi
     done
   done
