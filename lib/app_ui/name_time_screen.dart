@@ -224,6 +224,8 @@ class _NameInput extends StatelessWidget {
     enableIMEPersonalizedLearning: false,
     enableSuggestions: false,
     autocorrect: false,
+    // Само null изключва автоматичното попълване на Android.
+    autofillHints: null,
     keyboardType: TextInputType.text,
     textInputAction: TextInputAction.done,
     textCapitalization: TextCapitalization.sentences,

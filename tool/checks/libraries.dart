@@ -95,6 +95,13 @@ List<Library> readGradleLock(String text) {
   return libraries;
 }
 
+/// Дали Gradle е изброил и общите си приставки, а не само тези на някоя част.
+/// Без тях списъкът не е пълен и не доказва нищо.
+bool hasAllGradleTools(String output) => RegExp(
+  r'^KAMBANKA_TOOL com\.android\.tools\.build:gradle:\S+ settings\s*$',
+  multiLine: true,
+).hasMatch(output);
+
 /// Библиотеките, с които работи самият Gradle, от `tool/gradle_tools.gradle`.
 List<Library> readGradleTools(String output) => {
   for (final match in RegExp(
@@ -209,6 +216,7 @@ class Policy {
       if (row case {
         'id': final String id,
         'library': String _,
+        'version': String _,
         'reason': final String reason,
         'approvedOn': final String from,
         'until': final String until,
@@ -230,6 +238,7 @@ class Policy {
         (row) =>
             row['id'] == id &&
             row['library'] == library.name &&
+            row['version'] == library.version &&
             !today.isAfter(
               DateTime.parse('${row['until']}').add(const Duration(days: 1)),
             ),

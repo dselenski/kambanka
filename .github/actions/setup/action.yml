@@ -5,6 +5,9 @@ inputs:
   android:
     description: Дали трябват Java и инструментите за Android
     default: "false"
+  gradle-cache:
+    description: Кой набор библиотеки се пази; работа, която сваля малко, има свой
+    default: all
   emulator-api:
     description: За коя версия на Android трябва емулатор; празно, когато не трябва
     default: ""
@@ -68,7 +71,7 @@ runs:
         path: |
           ~/.gradle/caches
           ~/.gradle/wrapper
-        key: gradle-${{ runner.os }}-${{ hashFiles('android/**/gradle.lockfile', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+        key: gradle-${{ inputs.gradle-cache }}-${{ runner.os }}-${{ hashFiles('android/fixed-tools.txt', 'android/**/gradle.lockfile', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
 
     # Версиите са тези от лаптопа. emulator и platform-tools се дават от Google
     # само в последната си версия.

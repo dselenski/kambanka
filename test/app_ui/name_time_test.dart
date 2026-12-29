@@ -31,6 +31,7 @@ void main() {
     expect(field.enableIMEPersonalizedLearning, isFalse);
     expect(field.enableSuggestions, isFalse);
     expect(field.autocorrect, isFalse);
+    expect(field.autofillHints, isNull);
     await closeApp(tester);
   });
 

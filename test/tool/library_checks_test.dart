@@ -22,6 +22,7 @@ Policy _policy([Map<String, Object?> exception = const {}]) => Policy(
         {
           'id': 'GHSA-1',
           'library': 'a:b',
+          'version': '1.0.0',
           'reason': 'само в тестовете',
           'approvedOn': '2027-01-01',
           'until': '2027-01-31',
@@ -141,6 +142,13 @@ empty=
     ]);
   });
 
+  test('Списък без общите приставки на Gradle не се приема', () {
+    const plugin = 'KAMBANKA_TOOL com.android.tools.build:gradle:9.3.1';
+    expect(hasAllGradleTools('$plugin settings\r\n'), isTrue);
+    expect(hasAllGradleTools('$plugin :integration_test\n'), isFalse);
+    expect(hasAllGradleTools(''), isFalse);
+  });
+
   test('Заключващият файл на Dart дава само библиотеките от pub.dev', () {
     final libraries = readPubspecLock('''
 packages:
@@ -207,6 +215,14 @@ dependencies:
       );
       expect(
         policy.isExcepted(library, 'GHSA-2', DateTime(2027, 1, 2)),
+        isFalse,
+      );
+      expect(
+        policy.isExcepted(
+          (ecosystem: 'Maven', name: 'a:b', version: '1.0.1', use: Use.test),
+          'GHSA-1',
+          DateTime(2027, 1, 2),
+        ),
         isFalse,
       );
       expect(

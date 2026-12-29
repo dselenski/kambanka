@@ -58,9 +58,6 @@ Future<int> _check(HttpClient client) async {
     ...checkSources(File('pubspec.lock').readAsStringSync()),
     if (!android.any((library) => library.use == Use.app))
       'В заключващия файл на Gradle няма библиотеки на приложението.',
-    // Без приставката на Android списъкът не е пълен и не доказва нищо.
-    if (!gradle.any((l) => l.name == 'com.android.tools.build:gradle'))
-      'Gradle не каза с кои библиотеки работи.',
     for (final path in ['pubspec.yaml', 'packages/schedule/pubspec.yaml'])
       ...checkExactVersions(File(path).readAsStringSync()),
     ...policy.exceptionProblems(),
@@ -116,7 +113,11 @@ Future<List<Library>> _gradleTools() async {
   if (result.exitCode != 0) {
     throw ProcessException('gradlew', const [], '${result.stderr}');
   }
-  return readGradleTools(result.stdout as String);
+  final output = result.stdout as String;
+  if (!hasAllGradleTools(output)) {
+    throw const FormatException('Gradle не каза с кои библиотеки работи.');
+  }
+  return readGradleTools(output);
 }
 
 /// Къде е всяка библиотека на Dart, според `flutter pub get`.

@@ -51,6 +51,7 @@ final Map<String, Group> groups = {
     acceptance: ['П33'],
     checks: [
       ('100 имена и 3000 приема: времена', _load),
+      ('чужда заявка, докато звъни', _strangeIntent),
       ('изданието се отваря', _store),
       ('обратна проба на копирането', _openBackup),
     ],
@@ -398,6 +399,29 @@ Future<void> _realWait(Stage stage) async {
   );
   final late = (await phone.now() - planned.plannedAt) ~/ 1000;
   _show('Звънна $late секунди след часа.');
+}
+
+/// Главният екран е отворен за всички приложения. Непозната стойност за Flutter
+/// не бива да спре процеса и звука, нито при ново, нито при отворен екран.
+Future<void> _strangeIntent(Stage stage) async {
+  final phone = stage.phone;
+  await stage.fresh();
+  final plannedAt = await stage.enter('Измислин');
+  await phone.lock();
+  await stage.rings(plannedAt);
+  Future<String> process() async =>
+      (await phone.shell('pidof $probePackage; true')).trim();
+  final before = await process();
+  for (final flags in ['0x10008000', '0x10000000']) {
+    await phone.shell(
+      'am start -f $flags -n $probePackage/$storePackage.MainActivity '
+      '--es background_mode x --es route /x --es cached_engine_id x '
+      '--ez destroy_engine_with_activity true',
+    );
+    await Future<void>.delayed(const Duration(seconds: 4));
+    expectThat(await process() == before, 'Процесът спря от чужда заявка.');
+    expectThat(await phone.alarmSounds(), 'Звукът спря от чужда заявка.');
+  }
 }
 
 void _show(String text) => stdout.writeln('  $text');

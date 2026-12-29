@@ -22,4 +22,5 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           android: "true"
+          gradle-cache: tools
       - run: dart tool/check_libraries.dart

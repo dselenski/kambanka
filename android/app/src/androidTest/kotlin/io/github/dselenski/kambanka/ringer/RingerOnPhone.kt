@@ -40,8 +40,11 @@ internal class RingerOnPhone : ExternalResource() {
         }
         // Без мрежа: съобщение до услугите на Google светва екрана, а при
         // светнал отключен телефон Android дава известие вместо прозорец.
-        shell("svc wifi disable")
-        shell("svc data disable")
+        // Истинският телефон остава с мрежата си.
+        if (Build.HARDWARE == "ranchu") {
+            shell("svc wifi disable")
+            shell("svc data disable")
+        }
         shell("input keyevent KEYCODE_SLEEP")
         // Чисто нов телефон мълчи за всички известия до края на първоначалната
         // настройка, а емулаторът няма такава. Само смяна на забраната го включва.
