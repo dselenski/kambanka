@@ -17,6 +17,15 @@ pluginManagement {
     }
 }
 
+// Инструментите за сглобяване носят по-стари версии с известни уязвимости.
+// Тези са поправените. Нищо от тях не влиза в приложението.
+buildscript {
+    val fixedTools = file("fixed-tools.txt").readLines().filter { it.isNotBlank() }
+    configurations.classpath {
+        resolutionStrategy.force(*fixedTools.toTypedArray())
+    }
+}
+
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "9.3.1" apply false

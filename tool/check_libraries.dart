@@ -29,14 +29,15 @@ const List<Library> _known = [
 ///
 ///     dart tool/check_libraries.dart
 ///
-/// Иска `flutter pub get` преди това и връзка с интернет. Към OSV.dev отиват
-/// само имената и версиите на публичните библиотеки. Инструментите, които идват
-/// с Gradle за Android, се показват, но не спират.
+/// Иска `flutter pub get` преди това, `JAVA_HOME` и връзка с интернет. Към
+/// OSV.dev отиват само имената и версиите на публичните библиотеки. Уязвимост в
+/// инструментите за сглобяване също спира; лицензът им не се гледа, защото не
+/// влизат в приложението.
 Future<void> main() async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
   try {
     exitCode = await _check(client);
-  } on IOException catch (error) {
+  } on Exception catch (error) {
     stderr.writeln('Проверката не можа да приключи: $error');
     exitCode = 1;
   } finally {
@@ -50,12 +51,16 @@ Future<int> _check(HttpClient client) async {
   final android = {
     for (final path in _locks) ...readGradleLock(File(path).readAsStringSync()),
   };
-  final all = [...dart, ...android];
+  final gradle = await _gradleTools();
+  final all = {...dart, ...android, ...gradle}.toList();
   final problems = [
     if (dart.isEmpty) 'pubspec.lock е празен.',
     ...checkSources(File('pubspec.lock').readAsStringSync()),
     if (!android.any((library) => library.use == Use.app))
       'В заключващия файл на Gradle няма библиотеки на приложението.',
+    // Без приставката на Android списъкът не е пълен и не доказва нищо.
+    if (!gradle.any((l) => l.name == 'com.android.tools.build:gradle'))
+      'Gradle не каза с кои библиотеки работи.',
     for (final path in ['pubspec.yaml', 'packages/schedule/pubspec.yaml'])
       ...checkExactVersions(File(path).readAsStringSync()),
     ...policy.exceptionProblems(),
@@ -80,32 +85,38 @@ Future<int> _check(HttpClient client) async {
     }
   }
   final today = DateTime.now().toUtc();
-  final inTools = <String, int>{};
   for (final library in all) {
     for (final id in found[library] ?? const <String>[]) {
       final row = '${library.name} ${library.version}: уязвимост $id.';
-      if (library.use == Use.tool) {
-        final name = '${library.name} ${library.version}';
-        inTools[name] = (inTools[name] ?? 0) + 1;
-      } else if (!policy.isExcepted(library, id, today)) {
-        problems.add(row);
-      }
+      if (!policy.isExcepted(library, id, today)) problems.add(row);
     }
   }
-  if (inTools.isNotEmpty) {
-    stdout.writeln(
-      'Уязвимости в инструментите на Gradle за Android; не влизат в '
-      'приложението и не спират:',
-    );
-    inTools.forEach((name, count) => stdout.writeln('  $name: $count'));
-  }
-  int count(Use use) => android.where((library) => library.use == use).length;
+  int count(Use use) =>
+      all.where((l) => l.ecosystem == 'Maven' && l.use == use).length;
   return report(
     'Библиотеки: ${dart.length} на Dart, ${count(Use.app)} на Android в '
     'приложението, ${count(Use.test)} само за тестове, ${count(Use.tool)} на '
     'инструментите. Лицензи и уязвимости: наред.',
     problems,
   );
+}
+
+Future<List<Library>> _gradleTools() async {
+  // Gradle търси пътя от android/, затова е пълен.
+  final script = File('tool/gradle_tools.gradle').absolute.path;
+  final result = await Process.run(
+    'sh',
+    [
+      'android/gradlew', '-p', 'android', '-q', //
+      '-I', script, 'help',
+    ],
+    stdoutEncoding: utf8,
+    stderrEncoding: utf8,
+  );
+  if (result.exitCode != 0) {
+    throw ProcessException('gradlew', const [], '${result.stderr}');
+  }
+  return readGradleTools(result.stdout as String);
 }
 
 /// Къде е всяка библиотека на Dart, според `flutter pub get`.

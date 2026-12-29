@@ -128,6 +128,19 @@ empty=
     },
   );
 
+  test('Библиотеките на самия Gradle се четат веднъж и са инструменти', () {
+    final tools = readGradleTools(
+      'WARNING: нещо друго\n'
+      'KAMBANKA_TOOL a:b:1.2 settings\n'
+      'KAMBANKA_TOOL a:b:1.2 :app\r\n'
+      'KAMBANKA_TOOL a:b:1.1 :integration_test\n',
+    );
+    expect(tools.map((l) => (l.name, l.version, l.use)), [
+      ('a:b', '1.2', Use.tool),
+      ('a:b', '1.1', Use.tool),
+    ]);
+  });
+
   test('Заключващият файл на Dart дава само библиотеките от pub.dev', () {
     final libraries = readPubspecLock('''
 packages:

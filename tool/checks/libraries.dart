@@ -10,8 +10,8 @@ enum Use {
   /// Само в тестовете и в компилацията за разработка.
   test,
 
-  /// Вътрешен инструмент на Gradle за Android: идва с версията му и не се
-  /// избира поотделно.
+  /// Инструмент за сглобяването: не влиза в приложението, но работи на лаптопа
+  /// и в GitHub. Поправените версии са в `android/fixed-tools.txt`.
   tool,
 }
 
@@ -94,6 +94,15 @@ List<Library> readGradleLock(String text) {
   }
   return libraries;
 }
+
+/// Библиотеките, с които работи самият Gradle, от `tool/gradle_tools.gradle`.
+List<Library> readGradleTools(String output) => {
+  for (final match in RegExp(
+    r'^KAMBANKA_TOOL ([^:\s]+:[^:\s]+):(\S+)',
+    multiLine: true,
+  ).allMatches(output))
+    (ecosystem: 'Maven', name: match[1]!, version: match[2]!, use: Use.tool),
+}.toList();
 
 final _isApp = RegExp(r'(^|[a-z])[Rr]elease(Compile|Runtime)Classpath$');
 final _isTool = RegExp(

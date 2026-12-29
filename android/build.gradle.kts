@@ -13,6 +13,21 @@ allprojects {
     }
 }
 
+// Същите поправени версии и за инструментите, които Android сваля отделно.
+val fixedTools = file("fixed-tools.txt").readLines().filter { it.isNotBlank() }
+allprojects {
+    configurations
+        .matching { it.name == "androidLintTool" || it.name.startsWith("unified-test-platform") }
+        .configureEach { resolutionStrategy.force(*fixedTools.toTypedArray()) }
+}
+
+// integration_test на Flutter сваля свои копия на същите инструменти.
+subprojects {
+    buildscript.configurations.matching { it.name == "classpath" }.configureEach {
+        resolutionStrategy.force(*fixedTools.toTypedArray())
+    }
+}
+
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
         .dir("../../build")
