@@ -179,8 +179,20 @@ class Phone {
     } on Failure catch (failure) {
       throw Failure('${failure.message}\nВижда се: ${describe(last)}');
     }
+    await _untilTouchable(timeout);
     await tapAt(button.x, button.y);
   }
+
+  /// Текстът се чете още преди прозорецът да приема докосвания. По-ранно
+  /// докосване Android изхвърля, без командата да върне грешка.
+  Future<void> _untilTouchable(Duration timeout) =>
+      waitFor('прозорец, който приема докосвания', timeout, () async {
+        return hasFocus(await shell('dumpsys input')) ? true : null;
+      });
+
+  /// Дали в отговора на `dumpsys input` има прозорец на преден план.
+  static bool hasFocus(String input) =>
+      RegExp(r"FocusedWindows:\s*displayId=0, name='").hasMatch(input);
 
   Future<void> tapAt(int x, int y) => shell('input tap $x $y');
 
@@ -297,12 +309,18 @@ class Phone {
 
   Future<void> reboot() async {
     final before = await _bootId();
+    final zone = await _zone();
     await adb(['reboot']);
     await waitFor('рестарт', const Duration(minutes: 6), () async {
       final now = await _bootId();
       return now.isNotEmpty && now != before && await _booted() ? true : null;
     });
+    // Емулаторът тръгва всеки път със зоната на компютъра, а телефонът пази своята.
+    if (await _zone() != zone) await setZone(zone);
   }
+
+  Future<String> _zone() async =>
+      (await shell('getprop persist.sys.timezone')).trim();
 
   Future<String> _bootId() async {
     final id = await shell(

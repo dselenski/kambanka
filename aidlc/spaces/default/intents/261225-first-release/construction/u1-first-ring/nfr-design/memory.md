@@ -20,3 +20,4 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-12-28T22:10:01Z — решено без въпрос: преди третата рецензия дизайнът е изравнен с договорите и кода (белегът „звъни веднага“, причините за Dart във файл, проверката на бутона, пътят на пробната заявка, OSV.dev вместо Dependabot); поведение не е сменяно

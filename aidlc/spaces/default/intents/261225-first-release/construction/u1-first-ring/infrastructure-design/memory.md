@@ -17,3 +17,4 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-12-28T22:10:01Z — решено без въпрос: описанието на проверките е изравнено с това, което GitHub вече пуска (групите в емулатора, сроковете, спиране след стъпка, компилацията с позволено копиране, SwiftShader); docs/schedule-cases.md се брои за код от U2

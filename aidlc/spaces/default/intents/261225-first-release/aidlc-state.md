@@ -66,6 +66,8 @@
 
 
 
+- **Construction Verification Command**: git diff --exit-code @{u} -- lib packages android integration_test test tool contracts .github pubspec.yaml pubspec.lock && gh pr checks
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
