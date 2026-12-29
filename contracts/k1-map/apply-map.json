@@ -1,0 +1,1515 @@
+{
+  "formatVersion": 1,
+  "cases": [
+    {
+      "name": "първа карта",
+      "accepted": null,
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 1,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 1,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "accepted",
+        "acceptedMapVersion": 1,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "следваща карта",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 2,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 3,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "lastPressNumber": 3,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "accepted",
+        "acceptedMapVersion": 6,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "прескочен номер",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 9,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 9,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "accepted",
+        "acceptedMapVersion": 9,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "същият номер",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 5,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 5,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "olderVersion",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "по-малък номер",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 4,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 4,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "olderVersion",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "има по-ново натискане от познатото на картата",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 2,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 3,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "lastPressNumber": 2,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "missingPresses",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "друга база",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-2",
+          "mapVersion": 6,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-2",
+          "mapVersion": 6,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "otherDataSet",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "друга база с верен replacesDataSetId",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-2",
+          "replacesDataSetId": "data-set-1",
+          "mapVersion": 1,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-2",
+          "mapVersion": 1,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "accepted",
+        "acceptedMapVersion": 1,
+        "acceptedDataSetId": "data-set-2"
+      }
+    },
+    {
+      "name": "по-нова версия на формата",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 2,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "unreadable",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "текстове за друга карта",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "ok",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 5,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "unreadable",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "няма място",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "noSpace",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "noSpace",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    },
+    {
+      "name": "друг провал на диска",
+      "accepted": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "mapVersion": 5,
+        "lastPressNumber": 0,
+        "createdAt": 1799733600000,
+        "coversUntil": 1802325600000,
+        "hideNames": false,
+        "ringModes": [
+          {
+            "medicineId": "medicine-1",
+            "mode": "intermittent",
+            "durationMinutes": 60
+          }
+        ],
+        "timing": {
+          "attemptSeconds": 120,
+          "retrySeconds": 600,
+          "afterSilenceSeconds": 300,
+          "snoozeMarginMinutes": 10
+        },
+        "rings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799737200000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          },
+          {
+            "intakeKey": "plan-1|2027-01-13|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799823600000,
+            "at": 1799823600000,
+            "windowStart": 1799823600000,
+            "attemptsFrom": 1799823600000,
+            "countFrom": 1799823600000,
+            "nextIntakeAt": 1799910000000
+          }
+        ],
+        "followRules": [],
+        "soundChecks": []
+      },
+      "lastPressNumber": 0,
+      "disk": "failed",
+      "input": {
+        "ringMap": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "lastPressNumber": 0,
+          "createdAt": 1799733600000,
+          "coversUntil": 1802325600000,
+          "hideNames": false,
+          "ringModes": [
+            {
+              "medicineId": "medicine-1",
+              "mode": "intermittent",
+              "durationMinutes": 60
+            }
+          ],
+          "timing": {
+            "attemptSeconds": 120,
+            "retrySeconds": 600,
+            "afterSilenceSeconds": 300,
+            "snoozeMarginMinutes": 10
+          },
+          "rings": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799737200000,
+              "at": 1799737200000,
+              "windowStart": 1799737200000,
+              "attemptsFrom": 1799737200000,
+              "countFrom": 1799737200000,
+              "nextIntakeAt": 1799823600000
+            },
+            {
+              "intakeKey": "plan-1|2027-01-13|slot-1",
+              "slotId": "slot-1",
+              "planVersionId": "version-1",
+              "personId": "person-1",
+              "medicineId": "medicine-1",
+              "plannedAt": 1799823600000,
+              "at": 1799823600000,
+              "windowStart": 1799823600000,
+              "attemptsFrom": 1799823600000,
+              "countFrom": 1799823600000,
+              "nextIntakeAt": 1799910000000
+            }
+          ],
+          "followRules": [],
+          "soundChecks": []
+        },
+        "ringTexts": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "mapVersion": 6,
+          "people": [],
+          "medicines": [
+            {
+              "medicineId": "medicine-1",
+              "name": "Примерол"
+            }
+          ],
+          "doses": [],
+          "notes": []
+        }
+      },
+      "output": {
+        "result": "writeFailed",
+        "acceptedMapVersion": 5,
+        "acceptedDataSetId": "data-set-1"
+      }
+    }
+  ]
+}

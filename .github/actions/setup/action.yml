@@ -1,0 +1,121 @@
+name: Инструменти
+description: Flutter, Java и Android с точни версии
+
+inputs:
+  android:
+    description: Дали трябват Java и инструментите за Android
+    default: "false"
+  gradle-cache:
+    description: Кой набор библиотеки се пази; работа, която сваля малко, има свой
+    default: all
+  emulator-api:
+    description: За коя версия на Android трябва емулатор; празно, когато не трябва
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Версията е в .flutter-version, а записът ѝ е проверен в официалното репо.
+    # Двете се сменят заедно: разминаване спира работата.
+    - name: Версия на Flutter
+      shell: bash
+      run: |
+        echo "FLUTTER_VERSION=$(cat .flutter-version)" >> "$GITHUB_ENV"
+        echo "FLUTTER_COMMIT=fd84ba6db81a704a5cc59ea539c3ecc244c930b3" >> "$GITHUB_ENV"
+
+    - name: Запазен Flutter
+      id: flutter
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/flutter
+        key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_COMMIT }}
+
+    - name: Flutter
+      shell: bash
+      run: |
+        if [ ! -d "$HOME/flutter/.git" ]; then
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$HOME/flutter"
+        fi
+        found=$(git -C "$HOME/flutter" rev-parse HEAD)
+        if [ "$found" != "$FLUTTER_COMMIT" ]; then
+          echo "Flutter $FLUTTER_VERSION е запис $found, а не $FLUTTER_COMMIT." >&2
+          exit 1
+        fi
+        echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+        "$HOME/flutter/bin/flutter" config --no-analytics > /dev/null
+        "$HOME/flutter/bin/flutter" --version
+
+    - name: Запазени библиотеки на Dart
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.pub-cache
+        key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+
+    # Пише и android/local.properties, без който Gradle не тръгва сам.
+    - name: Библиотеки на Dart
+      shell: bash
+      run: flutter pub get --enforce-lockfile
+
+    - name: Java
+      if: inputs.android == 'true'
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: "21.0.13"
+
+    - name: Запазени библиотеки на Android
+      if: inputs.android == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: gradle-${{ inputs.gradle-cache }}-${{ runner.os }}-${{ hashFiles('android/fixed-tools.txt', 'android/**/gradle.lockfile', 'android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+
+    # Версиите са тези от лаптопа. emulator и platform-tools се дават от Google
+    # само в последната си версия.
+    - name: Инструменти за Android
+      if: inputs.android == 'true'
+      shell: bash
+      run: |
+        first="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        yes | "$first" --licenses > /dev/null || true
+        "$first" "cmdline-tools;24.0" > /dev/null
+        "$ANDROID_HOME/cmdline-tools/24.0/bin/sdkmanager" \
+          "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" \
+          "ndk;28.2.13676358" "platform-tools" > /dev/null
+
+    - name: Място на диска за емулатора
+      if: inputs.emulator-api != ''
+      shell: bash
+      run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+
+    - name: Запазен образ за емулатора
+      if: inputs.emulator-api != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: /usr/local/lib/android/sdk/system-images
+        key: image-${{ inputs.emulator-api }}-1
+
+    - name: Емулатор
+      if: inputs.emulator-api != ''
+      shell: bash
+      env:
+        API: ${{ inputs.emulator-api }}
+      run: |
+        case "$API" in
+          31) image="system-images;android-31;default;x86_64" ;;
+          37) image="system-images;android-37.0;google_apis_playstore;x86_64" ;;
+          *) echo "Няма образ за API $API." >&2; exit 1 ;;
+        esac
+        manager="$ANDROID_HOME/cmdline-tools/24.0/bin/sdkmanager"
+        yes | "$manager" --licenses > /dev/null || true
+        "$manager" emulator "$image" > /dev/null
+        # Емулаторът иска ускорението на машината и библиотека за звук.
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+          sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq libpulse0 > /dev/null

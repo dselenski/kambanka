@@ -1,0 +1,18 @@
+{
+  "comment": "Позволените лицензи и изключенията. Промяна тук е решение на архитекта.",
+  "licenses": ["MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0"],
+  "testOnly": [
+    { "library": "junit:junit", "license": "EPL-1.0", "approvedOn": "2026-12-27" },
+    { "library": "org.jacoco:*", "license": "EPL-2.0", "approvedOn": "2026-12-27" }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "GHSA-r937-wjx7-w2jp",
+      "library": "org.jetbrains.kotlin:kotlin-gradle-plugin",
+      "version": "2.3.20",
+      "reason": "CVE-2026-53914. Копието идва с приставката на Flutter и с kotlin-dsl на Gradle; поправената версия чака ново издание на единия или на двата. Не влиза в приложението, а сглобяването не ползва чужди запазени файлове.",
+      "approvedOn": "2026-12-29",
+      "until": "2027-01-28"
+    }
+  ]
+}

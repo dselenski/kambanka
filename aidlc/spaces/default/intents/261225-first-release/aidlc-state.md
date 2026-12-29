@@ -44,6 +44,30 @@
 - **Construction Iteration**: unit-major
 - **Construction Execution**: serial
 
+- **Unit Ownership**: solo
+
+- **Skeleton Stance**: on
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- **Construction Verification Command**: git diff --exit-code @{u} -- lib packages android integration_test test tool contracts .github pubspec.yaml pubspec.lock && gh pr checks
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -104,7 +128,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-27T10:47:30Z
+- **Last Updated**: 2026-12-28T19:56:36Z
 
 - **Construction Autonomy Mode**: gated
 

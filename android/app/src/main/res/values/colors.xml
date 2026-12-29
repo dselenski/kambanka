@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Знакът и думите в известията. -->
+    <color name="ring_accent">#0B6663</color>
+    <color name="ring_text">#FFFFFF</color>
+    <color name="ring_background">#0B6663</color>
+    <color name="ring_button">#FFFFFF</color>
+    <color name="ring_button_text">#0B6663</color>
+    <!-- Общият екран (8) е сив. -->
+    <color name="general_background">#3A4A58</color>
+    <color name="general_button">#FFFFFF</color>
+    <color name="general_button_text">#3A4A58</color>
+</resources>

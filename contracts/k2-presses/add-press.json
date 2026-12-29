@@ -1,0 +1,177 @@
+{
+  "formatVersion": 1,
+  "cases": [
+    {
+      "name": "„Не е взето“",
+      "input": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "source": "app",
+        "action": "undo",
+        "intakes": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "planVersionId": "version-1",
+            "plannedAt": 1799737200000
+          }
+        ],
+        "mapVersion": 1,
+        "pressedAt": 1799737800000,
+        "undoesPressNumber": 1,
+        "restoredRings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799738100000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          }
+        ]
+      },
+      "output": {
+        "result": "ok",
+        "pressNumber": 4
+      }
+    },
+    {
+      "name": "приемът вече има отговор",
+      "input": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "source": "system",
+        "action": "noAnswer",
+        "intakes": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "planVersionId": "version-1",
+            "plannedAt": 1799737200000
+          }
+        ],
+        "mapVersion": 1,
+        "pressedAt": 1799740800000
+      },
+      "output": {
+        "result": "alreadyAnswered"
+      }
+    },
+    {
+      "name": "няма място",
+      "input": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "source": "app",
+        "action": "undo",
+        "intakes": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "planVersionId": "version-1",
+            "plannedAt": 1799737200000
+          }
+        ],
+        "mapVersion": 1,
+        "pressedAt": 1799737800000,
+        "undoesPressNumber": 1,
+        "restoredRings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799738100000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          }
+        ]
+      },
+      "disk": "noSpace",
+      "output": {
+        "result": "noSpace"
+      }
+    },
+    {
+      "name": "друг провал на диска",
+      "input": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-1",
+        "source": "app",
+        "action": "undo",
+        "intakes": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "planVersionId": "version-1",
+            "plannedAt": 1799737200000
+          }
+        ],
+        "mapVersion": 1,
+        "pressedAt": 1799737800000,
+        "undoesPressNumber": 1,
+        "restoredRings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799738100000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          }
+        ]
+      },
+      "disk": "failed",
+      "output": {
+        "result": "writeFailed"
+      }
+    },
+    {
+      "name": "друга база",
+      "input": {
+        "formatVersion": 1,
+        "dataSetId": "data-set-2",
+        "source": "app",
+        "action": "undo",
+        "intakes": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "planVersionId": "version-1",
+            "plannedAt": 1799737200000
+          }
+        ],
+        "mapVersion": 1,
+        "pressedAt": 1799737800000,
+        "undoesPressNumber": 1,
+        "restoredRings": [
+          {
+            "intakeKey": "plan-1|2027-01-12|slot-1",
+            "slotId": "slot-1",
+            "planVersionId": "version-1",
+            "personId": "person-1",
+            "medicineId": "medicine-1",
+            "plannedAt": 1799737200000,
+            "at": 1799737200000,
+            "windowStart": 1799737200000,
+            "attemptsFrom": 1799738100000,
+            "countFrom": 1799737200000,
+            "nextIntakeAt": 1799823600000
+          }
+        ]
+      },
+      "output": {
+        "result": "otherDataSet"
+      }
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+{
+  "formatVersion": 1,
+  "id": "П10",
+  "about": "„Не е взето“ преди границата и след нея.",
+  "zone": { "name": "Europe/Sofia", "offsetSeconds": 7200, "changes": [] },
+  "maps": {
+    "първата": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 1,
+      "lastPressNumber": 0,
+      "createdAt": 1799733600000,
+      "coversUntil": 1802325600000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-01-12|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799737200000,
+          "at": 1799737200000,
+          "windowStart": 1799737200000,
+          "attemptsFrom": 1799737200000,
+          "countFrom": 1799737200000,
+          "nextIntakeAt": 1799823600000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799823600000,
+          "at": 1799823600000,
+          "windowStart": 1799823600000,
+          "attemptsFrom": 1799823600000,
+          "countFrom": 1799823600000,
+          "nextIntakeAt": 1799910000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799910000000,
+          "at": 1799910000000,
+          "windowStart": 1799910000000,
+          "attemptsFrom": 1799910000000,
+          "countFrom": 1799910000000,
+          "nextIntakeAt": 1799996400000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    },
+    "след „Взех“": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 2,
+      "lastPressNumber": 1,
+      "createdAt": 1799737445000,
+      "coversUntil": 1802329445000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-01-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799823600000,
+          "at": 1799823600000,
+          "windowStart": 1799823600000,
+          "attemptsFrom": 1799823600000,
+          "countFrom": 1799823600000,
+          "nextIntakeAt": 1799910000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799910000000,
+          "at": 1799910000000,
+          "windowStart": 1799910000000,
+          "attemptsFrom": 1799910000000,
+          "countFrom": 1799910000000,
+          "nextIntakeAt": 1799996400000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    },
+    "новата": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 3,
+      "lastPressNumber": 2,
+      "createdAt": 1799737805000,
+      "coversUntil": 1802329805000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-01-12|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799737200000,
+          "at": 1799737200000,
+          "windowStart": 1799737200000,
+          "attemptsFrom": 1799738100000,
+          "countFrom": 1799737200000,
+          "nextIntakeAt": 1799823600000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799823600000,
+          "at": 1799823600000,
+          "windowStart": 1799823600000,
+          "attemptsFrom": 1799823600000,
+          "countFrom": 1799823600000,
+          "nextIntakeAt": 1799910000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799910000000,
+          "at": 1799910000000,
+          "windowStart": 1799910000000,
+          "attemptsFrom": 1799910000000,
+          "countFrom": 1799910000000,
+          "nextIntakeAt": 1799996400000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    },
+    "след късното „Не е взето“": {
+      "formatVersion": 1,
+      "dataSetId": "data-set-1",
+      "mapVersion": 3,
+      "lastPressNumber": 3,
+      "createdAt": 1799742605000,
+      "coversUntil": 1802334605000,
+      "hideNames": false,
+      "ringModes": [{ "medicineId": "medicine-1", "mode": "intermittent", "durationMinutes": 60 }],
+      "timing": { "attemptSeconds": 120, "retrySeconds": 600, "afterSilenceSeconds": 300, "snoozeMarginMinutes": 10 },
+      "rings": [
+        {
+          "intakeKey": "plan-1|2027-01-13|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799823600000,
+          "at": 1799823600000,
+          "windowStart": 1799823600000,
+          "attemptsFrom": 1799823600000,
+          "countFrom": 1799823600000,
+          "nextIntakeAt": 1799910000000
+        },
+        {
+          "intakeKey": "plan-1|2027-01-14|slot-1",
+          "slotId": "slot-1",
+          "planVersionId": "version-1",
+          "personId": "person-1",
+          "medicineId": "medicine-1",
+          "plannedAt": 1799910000000,
+          "at": 1799910000000,
+          "windowStart": 1799910000000,
+          "attemptsFrom": 1799910000000,
+          "countFrom": 1799910000000,
+          "nextIntakeAt": 1799996400000
+        }
+      ],
+      "followRules": [],
+      "soundChecks": []
+    }
+  },
+  "ringer": [
+    {
+      "name": "в 9:10: пак чака и звъни от 9:15",
+      "observeFrom": 1799737800000,
+      "observeUntil": 1799741100000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": null, "ringNowStartedAt": null },
+      "runs": [
+        {
+          "name": "по картата без приема",
+          "map": "след „Взех“",
+          "presses": [
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 2,
+              "source": "app",
+              "action": "undo",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 2,
+              "pressedAt": 1799737800000,
+              "undoesPressNumber": 1,
+              "restoredRings": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "slotId": "slot-1",
+                  "planVersionId": "version-1",
+                  "personId": "person-1",
+                  "medicineId": "medicine-1",
+                  "plannedAt": 1799737200000,
+                  "at": 1799737200000,
+                  "windowStart": 1799737200000,
+                  "attemptsFrom": 1799738100000,
+                  "countFrom": 1799737200000,
+                  "nextIntakeAt": 1799823600000
+                }
+              ],
+              "bootCount": 7,
+              "elapsedMs": 1002000
+            }
+          ]
+        },
+        {
+          "name": "по първата карта с двете натискания",
+          "map": "първата",
+          "presses": [
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 1,
+              "source": "reminder",
+              "action": "taken",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1799737440000,
+              "takenAt": 1799737440000,
+              "bootCount": 7,
+              "elapsedMs": 1001000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 2,
+              "source": "app",
+              "action": "undo",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 2,
+              "pressedAt": 1799737800000,
+              "undoesPressNumber": 1,
+              "restoredRings": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "slotId": "slot-1",
+                  "planVersionId": "version-1",
+                  "personId": "person-1",
+                  "medicineId": "medicine-1",
+                  "plannedAt": 1799737200000,
+                  "at": 1799737200000,
+                  "windowStart": 1799737200000,
+                  "attemptsFrom": 1799738100000,
+                  "countFrom": 1799737200000,
+                  "nextIntakeAt": 1799823600000
+                }
+              ],
+              "bootCount": 7,
+              "elapsedMs": 1002000
+            }
+          ]
+        },
+        { "name": "по новата карта", "map": "новата", "presses": [] }
+      ],
+      "expected": {
+        "sounds": [
+          { "from": 1799738100000, "to": 1799738220000 },
+          { "from": 1799738700000, "to": 1799738820000 },
+          { "from": 1799739300000, "to": 1799739420000 },
+          { "from": 1799739900000, "to": 1799740020000 },
+          { "from": 1799740500000, "to": 1799740620000 }
+        ],
+        "noAnswers": [{ "intakeKey": "plan-1|2027-01-12|slot-1", "at": 1799740800000 }]
+      }
+    },
+    {
+      "name": "в 10:30: веднага „няма отговор“",
+      "observeFrom": 1799742600000,
+      "observeUntil": 1799742630000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": null, "ringNowStartedAt": null },
+      "runs": [
+        {
+          "name": "по картата без приема",
+          "map": "след „Взех“",
+          "presses": [
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 2,
+              "source": "app",
+              "action": "undo",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 2,
+              "pressedAt": 1799742600000,
+              "undoesPressNumber": 1,
+              "restoredRings": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "slotId": "slot-1",
+                  "planVersionId": "version-1",
+                  "personId": "person-1",
+                  "medicineId": "medicine-1",
+                  "plannedAt": 1799737200000,
+                  "at": 1799737200000,
+                  "windowStart": 1799737200000,
+                  "attemptsFrom": 1799742900000,
+                  "countFrom": 1799737200000,
+                  "nextIntakeAt": 1799823600000
+                }
+              ],
+              "bootCount": 7,
+              "elapsedMs": 1002000
+            }
+          ]
+        },
+        {
+          "name": "по първата карта с двете натискания",
+          "map": "първата",
+          "presses": [
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 1,
+              "source": "reminder",
+              "action": "taken",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 1,
+              "pressedAt": 1799737440000,
+              "takenAt": 1799737440000,
+              "bootCount": 7,
+              "elapsedMs": 1001000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 2,
+              "source": "app",
+              "action": "undo",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 2,
+              "pressedAt": 1799742600000,
+              "undoesPressNumber": 1,
+              "restoredRings": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "slotId": "slot-1",
+                  "planVersionId": "version-1",
+                  "personId": "person-1",
+                  "medicineId": "medicine-1",
+                  "plannedAt": 1799737200000,
+                  "at": 1799737200000,
+                  "windowStart": 1799737200000,
+                  "attemptsFrom": 1799742900000,
+                  "countFrom": 1799737200000,
+                  "nextIntakeAt": 1799823600000
+                }
+              ],
+              "bootCount": 7,
+              "elapsedMs": 1002000
+            }
+          ]
+        }
+      ],
+      "expected": { "sounds": [], "noAnswers": [{ "intakeKey": "plan-1|2027-01-12|slot-1", "at": 1799742600000 }] }
+    },
+    {
+      "name": "след късното „Не е взето“ не звъни",
+      "observeFrom": 1799742630000,
+      "observeUntil": 1799823540000,
+      "wake": { "formatVersion": 1, "pendingReasons": [], "ringNowSince": null, "ringNowStartedAt": null },
+      "runs": [
+        {
+          "name": "по картата без приема",
+          "map": "след „Взех“",
+          "presses": [
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 2,
+              "source": "app",
+              "action": "undo",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 2,
+              "pressedAt": 1799742600000,
+              "undoesPressNumber": 1,
+              "restoredRings": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "slotId": "slot-1",
+                  "planVersionId": "version-1",
+                  "personId": "person-1",
+                  "medicineId": "medicine-1",
+                  "plannedAt": 1799737200000,
+                  "at": 1799737200000,
+                  "windowStart": 1799737200000,
+                  "attemptsFrom": 1799742900000,
+                  "countFrom": 1799737200000,
+                  "nextIntakeAt": 1799823600000
+                }
+              ],
+              "bootCount": 7,
+              "elapsedMs": 1002000
+            },
+            {
+              "formatVersion": 1,
+              "dataSetId": "data-set-1",
+              "pressNumber": 3,
+              "source": "system",
+              "action": "noAnswer",
+              "intakes": [
+                {
+                  "intakeKey": "plan-1|2027-01-12|slot-1",
+                  "planVersionId": "version-1",
+                  "plannedAt": 1799737200000
+                }
+              ],
+              "mapVersion": 2,
+              "pressedAt": 1799742600000,
+              "bootCount": 7,
+              "elapsedMs": 1003000
+            }
+          ]
+        },
+        { "name": "по новата карта", "map": "след късното „Не е взето“", "presses": [] }
+      ],
+      "expected": { "sounds": [], "noAnswers": [] }
+    }
+  ],
+  "dart": [
+    {
+      "name": "в 9:10: два реда и приемът пак чака",
+      "before": {
+        "firstRing": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "lastMapVersion": 2,
+          "checkedUntil": 1799737445000,
+          "lastPressNumber": 1,
+          "personId": "person-1",
+          "names": [
+            {
+              "medicineId": "medicine-1",
+              "planId": "plan-1",
+              "slotId": "slot-1",
+              "name": "Примерол",
+              "isTest": false,
+              "createdAt": 1799301600000,
+              "versions": [
+                {
+                  "planVersionId": "version-1",
+                  "localTime": "09:00",
+                  "zone": "Europe/Sofia",
+                  "fromDate": "2027-01-07",
+                  "createdAt": 1799301600000
+                }
+              ]
+            }
+          ],
+          "waits": [],
+          "entries": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "planVersionId": "version-1",
+              "state": "taken",
+              "plannedAt": 1799737200000,
+              "takenAt": 1799737440000,
+              "zone": "Europe/Sofia",
+              "recordedAt": 1799737440000,
+              "pressNumber": 1
+            }
+          ]
+        },
+        "map": "след „Взех“"
+      },
+      "comparedUntil": 1799877540000,
+      "steps": [
+        {
+          "at": 1799737800000,
+          "do": "notTaken",
+          "intakeKey": "plan-1|2027-01-12|slot-1",
+          "after": {
+            "entries": [
+              {
+                "intakeKey": "plan-1|2027-01-12|slot-1",
+                "planVersionId": "version-1",
+                "state": "taken",
+                "plannedAt": 1799737200000,
+                "takenAt": 1799737440000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1799737440000,
+                "pressNumber": 1
+              },
+              {
+                "intakeKey": "plan-1|2027-01-12|slot-1",
+                "planVersionId": "version-1",
+                "state": "waiting",
+                "plannedAt": 1799737200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1799737800000,
+                "pressNumber": 2
+              }
+            ],
+            "waits": [
+              {
+                "intakeKey": "plan-1|2027-01-12|slot-1",
+                "planVersionId": "version-1",
+                "plannedAt": 1799737200000,
+                "windowStart": 1799737200000,
+                "attemptsFrom": 1799738100000
+              }
+            ],
+            "map": "новата"
+          }
+        }
+      ]
+    },
+    {
+      "name": "в 10:30: три реда, последният е „няма отговор“",
+      "before": {
+        "firstRing": {
+          "formatVersion": 1,
+          "dataSetId": "data-set-1",
+          "lastMapVersion": 2,
+          "checkedUntil": 1799737445000,
+          "lastPressNumber": 1,
+          "personId": "person-1",
+          "names": [
+            {
+              "medicineId": "medicine-1",
+              "planId": "plan-1",
+              "slotId": "slot-1",
+              "name": "Примерол",
+              "isTest": false,
+              "createdAt": 1799301600000,
+              "versions": [
+                {
+                  "planVersionId": "version-1",
+                  "localTime": "09:00",
+                  "zone": "Europe/Sofia",
+                  "fromDate": "2027-01-07",
+                  "createdAt": 1799301600000
+                }
+              ]
+            }
+          ],
+          "waits": [],
+          "entries": [
+            {
+              "intakeKey": "plan-1|2027-01-12|slot-1",
+              "planVersionId": "version-1",
+              "state": "taken",
+              "plannedAt": 1799737200000,
+              "takenAt": 1799737440000,
+              "zone": "Europe/Sofia",
+              "recordedAt": 1799737440000,
+              "pressNumber": 1
+            }
+          ]
+        },
+        "map": "след „Взех“"
+      },
+      "comparedUntil": 1799877540000,
+      "steps": [
+        {
+          "at": 1799742600000,
+          "do": "notTaken",
+          "intakeKey": "plan-1|2027-01-12|slot-1",
+          "after": {
+            "entries": [
+              {
+                "intakeKey": "plan-1|2027-01-12|slot-1",
+                "planVersionId": "version-1",
+                "state": "taken",
+                "plannedAt": 1799737200000,
+                "takenAt": 1799737440000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1799737440000,
+                "pressNumber": 1
+              },
+              {
+                "intakeKey": "plan-1|2027-01-12|slot-1",
+                "planVersionId": "version-1",
+                "state": "waiting",
+                "plannedAt": 1799737200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1799742600000,
+                "pressNumber": 2
+              },
+              {
+                "intakeKey": "plan-1|2027-01-12|slot-1",
+                "planVersionId": "version-1",
+                "state": "noAnswer",
+                "plannedAt": 1799737200000,
+                "zone": "Europe/Sofia",
+                "recordedAt": 1799742600000,
+                "pressNumber": 3
+              }
+            ],
+            "waits": [],
+            "map": "след късното „Не е взето“"
+          }
+        }
+      ]
+    }
+  ]
+}

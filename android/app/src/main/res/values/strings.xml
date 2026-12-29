@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Камбанка</string>
+
+    <!-- Напомнянето: екрани 5, 5з, 5а, 7, 8 и Т19. -->
+    <string name="ring_title">Време е за лекарство</string>
+    <string name="ring_taken">Взех</string>
+    <string name="ring_silence">Спри звука</string>
+    <string name="ring_unlock">Отключи</string>
+    <!-- Казва го екранният четец: час и име. -->
+    <string name="ring_spoken">%1$s, %2$s</string>
+    <plurals name="silence_note">
+        <item quantity="one">Не е отговор. Ще звънне пак след %1$d минута.</item>
+        <item quantity="other">Не е отговор. Ще звънне пак след %1$d минути.</item>
+    </plurals>
+    <string name="silence_note_last">Не е отговор. Няма да звънне пак, чака до %1$s.</string>
+    <string name="silent_title">Звукът е спрян.</string>
+    <string name="next_ring">Ще звънне пак в %1$s.</string>
+    <string name="no_next_ring">Няма да звънне пак, чака до %1$s.</string>
+    <string name="general_note">Отключи, за да видиш и да отговориш.</string>
+    <string name="taken_title">Взето</string>
+    <string name="taken_note">Телефонът остава заключен.\nЗатваря се само след 10 секунди.</string>
+    <string name="not_saved">Не се записа.</string>
+    <string name="not_saved_no_space">Освободи място в телефона и отговори пак.</string>
+    <string name="retry">Опитай пак</string>
+
+    <!-- Известията 7а и 8а и тихото за работа. -->
+    <string name="waiting_title">%1$s чака</string>
+    <string name="missed_open">Виж кои</string>
+    <string name="work_title">Камбанка подготвя напомнянията.</string>
+
+    <!-- Видовете известия в настройките на Android. -->
+    <string name="channel_ringing">Напомняния</string>
+    <string name="channel_ringing_alone">Напомняния без точен час</string>
+    <string name="channel_waiting">Чака отговор</string>
+    <string name="channel_missed">Без отговор</string>
+    <string name="channel_work">Подготовка на напомнянията</string>
+</resources>

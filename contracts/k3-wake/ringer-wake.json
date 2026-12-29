@@ -1,0 +1,99 @@
+{
+  "formatVersion": 1,
+  "cases": [
+    {
+      "name": "wakeDone маха само причините от своето събуждане",
+      "before": {
+        "formatVersion": 1,
+        "pendingReasons": [
+          {
+            "reason": "ring",
+            "wakeId": 41
+          },
+          {
+            "reason": "press",
+            "wakeId": null
+          }
+        ],
+        "ringNowSince": null,
+        "ringNowStartedAt": null
+      },
+      "wakeDone": {
+        "wakeId": 41,
+        "result": "done",
+        "mapVersion": 6
+      },
+      "after": {
+        "formatVersion": 1,
+        "pendingReasons": [
+          {
+            "reason": "press",
+            "wakeId": null
+          }
+        ],
+        "ringNowSince": null,
+        "ringNowStartedAt": null
+      }
+    },
+    {
+      "name": "failed не маха нищо",
+      "before": {
+        "formatVersion": 1,
+        "pendingReasons": [
+          {
+            "reason": "ring",
+            "wakeId": 41
+          }
+        ],
+        "ringNowSince": null,
+        "ringNowStartedAt": null
+      },
+      "wakeDone": {
+        "wakeId": 41,
+        "result": "failed",
+        "code": "noSpace"
+      },
+      "after": {
+        "formatVersion": 1,
+        "pendingReasons": [
+          {
+            "reason": "ring",
+            "wakeId": 41
+          }
+        ],
+        "ringNowSince": null,
+        "ringNowStartedAt": null
+      }
+    },
+    {
+      "name": "закъснял отговор от старо събуждане",
+      "before": {
+        "formatVersion": 1,
+        "pendingReasons": [
+          {
+            "reason": "ring",
+            "wakeId": 42
+          }
+        ],
+        "ringNowSince": 1799737200000,
+        "ringNowStartedAt": 1799737260000
+      },
+      "wakeDone": {
+        "wakeId": 41,
+        "result": "done",
+        "mapVersion": 6
+      },
+      "after": {
+        "formatVersion": 1,
+        "pendingReasons": [
+          {
+            "reason": "ring",
+            "wakeId": 42
+          }
+        ],
+        "ringNowSince": 1799737200000,
+        "ringNowStartedAt": 1799737260000
+      }
+    }
+  ]
+}

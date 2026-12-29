@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "dataSetId": "data-set-1",
+  "lastMapVersion": 3,
+  "checkedUntil": 1799737800000,
+  "lastPressNumber": 2,
+  "personId": "person-1",
+  "names": [
+    {
+      "medicineId": "medicine-1",
+      "planId": "plan-1",
+      "slotId": "slot-1",
+      "name": "Примерол",
+      "isTest": false,
+      "createdAt": 1799564400000,
+      "versions": [
+        {
+          "planVersionId": "version-1",
+          "localTime": "09:00",
+          "zone": "Europe/Sofia",
+          "fromDate": "2027-01-11",
+          "createdAt": 1799564400000
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "intakeKey": "plan-1|2027-01-12|slot-1",
+      "planVersionId": "version-1",
+      "planne

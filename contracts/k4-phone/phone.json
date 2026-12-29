@@ -1,0 +1,21 @@
+{
+  "currentZone": {
+    "zone": "Europe/Sofia"
+  },
+  "phoneState": {
+    "permissions": [
+      {
+        "kind": "notifications",
+        "state": "ok"
+      },
+      {
+        "kind": "exactAlarm",
+        "state": "blocked"
+      },
+      {
+        "kind": "fullScreen",
+        "state": "unknown"
+      }
+    ]
+  }
+}

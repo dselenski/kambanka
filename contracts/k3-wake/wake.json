@@ -1,0 +1,20 @@
+{
+  "wake": {
+    "formatVersion": 1,
+    "wakeId": 41,
+    "reasons": [
+      "ring",
+      "zoneChanged"
+    ]
+  },
+  "wakeDone": {
+    "wakeId": 41,
+    "result": "done",
+    "mapVersion": 6
+  },
+  "wakeFailed": {
+    "wakeId": 41,
+    "result": "failed",
+    "code": "noSpace"
+  }
+}

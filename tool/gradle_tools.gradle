@@ -1,0 +1,28 @@
+// Изброява библиотеките, с които работи самият Gradle: приставките на Android,
+// Kotlin и Flutter. Те не влизат в gradle.lockfile. Пуска се от
+// tool/check_libraries.dart.
+def tellAll = { place, configurations ->
+    def tools = configurations.findByName('classpath')
+    if (tools == null) return
+    def result = tools.incoming.resolutionResult
+    result.allDependencies.each {
+        if (it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult) {
+            throw new GradleException("Не се намира ${it.requested} за ${place}.")
+        }
+    }
+    result.allComponents.each {
+        def id = it.id
+        if (id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+            println "KAMBANKA_TOOL ${id.group}:${id.module}:${id.version} ${place}"
+        }
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    tellAll("settings", settings.buildscript.configurations)
+}
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects { project ->
+        tellAll(project.path, project.buildscript.configurations)
+    }
+}

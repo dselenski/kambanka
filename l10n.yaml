@@ -1,0 +1,7 @@
+# Текстовете на приложението са извън кода. От тях `flutter gen-l10n` прави
+# app_localizations*.dart; те не се пишат на ръка.
+arb-dir: lib/l10n
+template-arb-file: app_bg.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false
+format: true

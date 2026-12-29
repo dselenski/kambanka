@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Вижда нашето приложение, за да е отказът заради правата, а не защото не го намира. -->
+    <queries>
+        <package android:name="io.github.dselenski.kambanka" />
+        <package android:name="io.github.dselenski.kambanka.probe" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name">
+        <activity
+            android:name=".StrangerActivity"
+            android:exported="true" />
+    </application>
+</manifest>

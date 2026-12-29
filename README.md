@@ -14,4 +14,4 @@
 
 ## Лиценз
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE). Copyright (C) 2026 dselenski

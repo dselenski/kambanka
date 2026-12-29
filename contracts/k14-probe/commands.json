@@ -1,0 +1,141 @@
+{
+  "testRings": {
+    "input": {
+      "count": 2,
+      "everyMinutes": 5,
+      "firstAfterMinutes": 1,
+      "people": 1,
+      "kind": "daily"
+    },
+    "accepted": {
+      "requestNumber": 1
+    },
+    "pending": {
+      "state": "pending"
+    },
+    "done": {
+      "state": "done",
+      "part": 1,
+      "parts": 1,
+      "rows": [
+        {
+          "intakeKey": "plan-7|2027-01-12|slot-7",
+          "plannedAt": 1799737200000
+        },
+        {
+          "intakeKey": "plan-8|2027-01-12|slot-8",
+          "plannedAt": 1799737500000
+        }
+      ]
+    }
+  },
+  "testRingsWithStop": {
+    "input": {
+      "count": 1,
+      "everyMinutes": 1,
+      "firstAfterMinutes": 2,
+      "people": 1,
+      "kind": "daily",
+      "stopAfter": {
+        "path": "press",
+        "step": 1
+      }
+    },
+    "accepted": {
+      "requestNumber": 2
+    }
+  },
+  "removeTestRings": {
+    "input": {},
+    "accepted": {
+      "requestNumber": 3
+    },
+    "done": {
+      "state": "done",
+      "part": 1,
+      "parts": 1,
+      "rows": [
+        {
+          "removed": 2
+        }
+      ]
+    }
+  },
+  "readTestTraces": {
+    "input": {},
+    "accepted": {
+      "requestNumber": 4
+    },
+    "done": {
+      "state": "done",
+      "part": 1,
+      "parts": 1,
+      "rows": [
+        {
+          "formatVersion": 1,
+          "ringTraceId": 1,
+          "occurredAt": 1799737200900,
+          "intakeKey": "plan-1|2027-01-12|slot-1",
+          "attempt": 1,
+          "plannedAt": 1799737200000,
+          "actualAt": 1799737200800,
+          "code": "rang"
+        }
+      ]
+    }
+  },
+  "refused": [
+    {
+      "command": "testRings",
+      "why": "невъзможна стойност",
+      "input": {
+        "count": 0,
+        "everyMinutes": 1,
+        "firstAfterMinutes": 1,
+        "people": 1,
+        "kind": "daily"
+      },
+      "output": {
+        "error": "badInput"
+      }
+    },
+    {
+      "command": "testRings",
+      "why": "непознато поле",
+      "input": {
+        "count": 1,
+        "everyMinutes": 1,
+        "firstAfterMinutes": 1,
+        "people": 1,
+        "kind": "daily",
+        "extra": 1
+      },
+      "output": {
+        "error": "badInput"
+      }
+    },
+    {
+      "command": "testRings",
+      "why": "предишно пробно име още чака",
+      "input": {
+        "count": 1,
+        "everyMinutes": 1,
+        "firstAfterMinutes": 1,
+        "people": 1,
+        "kind": "daily"
+      },
+      "output": {
+        "state": "done",
+        "error": "testRingsWaiting"
+      }
+    },
+    {
+      "command": "readTestTraces",
+      "why": "телефонът още не е отключван",
+      "input": {},
+      "output": {
+        "error": "locked"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "безКарта": {
+    "acceptedDataSetId": null,
+    "acceptedMapVersion": 0,
+    "lastPressNumber": 0,
+    "bootCount": 7
+  },
+  "сКарта": {
+    "acceptedDataSetId": "data-set-1",
+    "acceptedMapVersion": 5,
+    "lastPressNumber": 3,
+    "bootCount": 7
+  }
+}

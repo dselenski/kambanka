@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ring_accent">#7FD3CD</color>
+    <color name="ring_text">#E9EFF3</color>
+    <color name="ring_background">#17403E</color>
+    <color name="ring_button">#7FD3CD</color>
+    <color name="ring_button_text">#04302D</color>
+    <color name="general_background">#33414D</color>
+    <color name="general_button">#B5C3CF</color>
+    <color name="general_button_text">#17222B</color>
+</resources>
