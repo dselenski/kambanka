@@ -100,7 +100,31 @@ TraceReport reportTraces(
       events.add(_event(DiagnosticKind.ringMissing, own.last));
     }
   }
+  events.addAll(_silent(before, after, traced: byIntake.keys.toSet()));
   return (events: events, dropUpTo: dropUpTo);
+}
+
+/// Приемите, които са стигнали границата без нито една следа: телефонът
+/// изобщо не е пуснал приложението.
+Iterable<DiagnosticEvent> _silent(
+  FirstRing before,
+  FirstRing after, {
+  required Set<String> traced,
+}) sync* {
+  for (final entry in after.entries) {
+    final key = entry.intakeKey;
+    if (traced.contains(key) ||
+        before.waitFor(key) != null ||
+        before.entriesFor(key).isNotEmpty ||
+        after.entriesFor(key).any((e) => e.state != IntakeState.noAnswer)) {
+      continue;
+    }
+    yield DiagnosticEvent(
+      occurredAt: entry.recordedAt,
+      kind: DiagnosticKind.ringMissing,
+      plannedAt: entry.plannedAt,
+    );
+  }
 }
 
 /// Дали приемът е звънял при по-ранно четене, чиито следи вече ги няма.

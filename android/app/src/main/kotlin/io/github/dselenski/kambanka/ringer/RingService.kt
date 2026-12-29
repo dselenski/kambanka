@@ -78,6 +78,7 @@ class RingService : Service() {
         runtime.service = this
         val isBackup = intent?.getBooleanExtra(RingReceiver.EXTRA_BACKUP, false) == true
         wakeLock.hold(WAKE_LOCK_MS)
+        runtime.serviceStarted()
         // Докато звъни, известието вече е на мястото си.
         if (!isRinging && !show(RingNotices.WORK_ID, runtime.notices.work())) {
             runtime.service = null

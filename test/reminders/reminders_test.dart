@@ -425,6 +425,34 @@ void main() {
       expect(app.phone.traces, isEmpty);
     });
 
+    test(
+      'без нито една следа недошлото звънене пак влиза в дневника',
+      () async {
+        await app.wakeAt(_at(12));
+        expect(app.states, ['noAnswer']);
+        expect(app.events, [('ringMissing', null)]);
+        await app.wakeAt(_at(12, 5));
+        expect(app.events, hasLength(1));
+      },
+    );
+
+    test('недошлото звънене се вижда и когато го намери промяна', () async {
+      app.world.clock.moment = _at(12);
+      expect(await app.save(hour: 14), ChangeResult.saved);
+      expect(app.states, ['noAnswer']);
+      expect(app.events, [('ringMissing', null)]);
+      await app.wakeAt(_at(12, 5));
+      expect(app.events, hasLength(1));
+    });
+
+    test('звъннал прием без отговор не е недошло звънене', () async {
+      app.trace('rang', _at(9), hasRung: true);
+      await app.press('noAnswer', _at(10));
+      await app.wakeAt(_at(12));
+      expect(app.states, ['noAnswer']);
+      expect(app.events, isEmpty);
+    });
+
     test('неуспешен опит след звъннал прием не е недошло звънене', () async {
       app.trace('rang', _at(9), hasRung: true);
       await app.wakeAt(_at(9, 1));

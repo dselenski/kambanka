@@ -193,6 +193,15 @@ void main() {
       );
     });
 
+    test('същият час поправя начало от избързала дата', () {
+      final ahead = [_version('v1', '09:00', _today.addDays(2))];
+      expect(change(ahead, '09:00', now: _nine - _hour), _today);
+      expect(change(ahead, '09:00', now: _nine + _hour), _tomorrow);
+      // Утре е правилното начало: няма какво да се поправя.
+      final tomorrow = [_version('v1', '09:00', _tomorrow)];
+      expect(change(tomorrow, '09:00', now: _nine + _hour), isNull);
+    });
+
     test('„Запази“ без промяна мести върнатия прием на часа от екрана', () {
       final versions = [...since, _version('v2', '09:40', _tomorrow)];
       // Днешният прием е взет: екранът показва 9:40 и нищо не се мести.

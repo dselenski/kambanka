@@ -37,6 +37,20 @@ internal class SoundServiceTest {
     }
 
     @Test
+    fun `телефонът се държи буден от точния час до услугата`() {
+        phone.applyMap(RingerOnPhone.ring(phone.now() + 30 * MINUTE_MS))
+        val isHeld =
+            phone.onMain {
+                var isHeld = false
+                phone.runtime.onAlarm(isBackup = false, plannedAt = phone.now()) { isHeld = phone.runtime.isHeldForService }
+                isHeld
+            }
+        assertTrue("Телефонът може да заспи преди услугата", isHeld)
+        phone.waitFor("услугата го поема") { phone.onMain { !phone.runtime.isHeldForService } }
+        phone.waitFor("край на услугата") { phone.onMain { phone.runtime.service == null } }
+    }
+
+    @Test
     fun `в разговор само вибрира а звукът идва след него`() {
         val audio = phone.context.getSystemService(AudioManager::class.java)
         phone.automation.adoptShellPermissionIdentity()

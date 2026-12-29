@@ -66,6 +66,8 @@ internal class Awake(
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kambanka:$purpose")
             .apply { setReferenceCounted(false) }
 
+    val isHeld: Boolean get() = lock.isHeld
+
     fun hold(ms: Long) = lock.acquire(ms)
 
     fun release() {

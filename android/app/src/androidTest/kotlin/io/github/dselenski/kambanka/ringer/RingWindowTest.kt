@@ -111,6 +111,20 @@ internal class RingWindowTest {
         phone.waitFor("тишина") { !phone.sounds() }
     }
 
+    @Test
+    fun `новото звънене сменя потвърждението „Взето“`() {
+        phone.applyMap(RingerOnPhone.ring(phone.now() + 3_000, number = 2))
+        // Потвърждението стои само при заключен екран, а заключването отвътре
+        // не е надеждно. Затова се слага направо. П26 минава през истинското
+        // „Взех“ на заключен телефон, но без ново звънене след него.
+        val taken = RingerRuntime::class.java.getDeclaredField("takenMedicine").apply { isAccessible = true }
+        phone.onMain { taken.set(phone.runtime, "Примерол") }
+        phone.waitFor("звук") { phone.sounds() }
+        phone.see("Образцин")
+        assertTrue(phone.find("Взех") != null)
+        assertNull(phone.find("Взето"))
+    }
+
     private fun ring(): Long {
         val at = phone.now() + 1_000
         phone.applyMap(RingerOnPhone.ring(at))

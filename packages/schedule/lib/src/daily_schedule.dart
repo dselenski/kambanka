@@ -118,12 +118,15 @@ final class DailySchedule {
     final last = versions.last;
     final today = LocalDate.at(now, offsetAt);
     final openTime = todayAnswered ? null : versionOn(today)?.localTime;
-    if (time == last.localTime && (openTime == null || openTime == time)) {
-      return null;
-    }
     final from = todayAnswered
         ? today.addDays(1)
         : firstDate(time, now: now, offsetAt: offsetAt);
+    // По-късно начало остава, когато датата на телефона е била избързала.
+    if (time == last.localTime &&
+        (openTime == null || openTime == time) &&
+        !last.fromDate.isAfter(from)) {
+      return null;
+    }
     return time == last.localTime && from == last.fromDate ? null : from;
   }
 }

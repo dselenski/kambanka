@@ -193,6 +193,11 @@ class RemindersEngine implements Reminders {
       }
       result = changed.result;
       if (before != null && digest != null) {
+        // Без записана промяна следите чакат следващото обновяване.
+        final after = _state.record!;
+        if (!identical(after, before)) {
+          await _tryOnPhone(() => _moveTraces(before, after));
+        }
         await _showMissed(before, digest);
       }
       final next = changed.digest;
@@ -344,10 +349,10 @@ class RemindersEngine implements Reminders {
 
   Future<void> _moveTraces(FirstRing before, FirstRing after) async {
     final traces = await _ringer.traces();
-    if (traces.isEmpty) return;
     final report = reportTraces(traces, before: before, after: after);
     // Незаписано събитие не се губи: следите остават за следващия път.
     if (await _diagnostics.record(report.events) &&
+        traces.isNotEmpty &&
         report.dropUpTo >= traces.first.id) {
       await _ringer.dropTraces(report.dropUpTo);
     }
@@ -390,7 +395,10 @@ class RemindersEngine implements Reminders {
       code = await _applyMap(digest);
     } else if (code == 'missingPresses' ||
         code == 'accepted' && (await _newPresses(digest.record)).isNotEmpty) {
-      code = await _applyMap(await _digestAndWrite());
+      final before = _state.record!;
+      final next = await _digestAndWrite();
+      await _tryOnPhone(() => _moveTraces(before, next.record));
+      code = await _applyMap(next);
     }
     if (code == 'accepted') {
       _publishProblem(null);

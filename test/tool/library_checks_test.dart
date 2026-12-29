@@ -144,6 +144,40 @@ packages:
     expect(libraries.single.version, '2.1.0');
   });
 
+  test('Библиотека извън pub.dev не минава мълчаливо', () {
+    expect(
+      checkSources('''
+packages:
+  flutter:
+    dependency: "direct main"
+    source: sdk
+    version: "0.0.0"
+  foo:
+    dependency: "direct main"
+    source: git
+    version: "1.0.0"
+  bar:
+    dependency: "direct main"
+    version: "1.0.0"
+'''),
+      [contains('foo: източникът „git“'), contains('bar: източникът „няма“')],
+    );
+  });
+
+  test('Вложена версия също трябва да е точна', () {
+    expect(
+      checkExactVersions('''
+dependencies:
+  foo:
+    hosted: https://pub.dev
+    version: ^1.0.0
+  bar:
+    version: 1.2.3
+'''),
+      [contains('foo: версията „^1.0.0“')],
+    );
+  });
+
   group('Изключение за уязвимост', () {
     final library = _library('a:b', Use.test);
 
@@ -194,5 +228,28 @@ packages:
       (name: 'a:p', version: '3'),
     );
     expect(parentOf('<project/>'), isNull);
+  });
+
+  group('Временен отказ на сървъра', () {
+    Future<((int, String), int)> run(List<int> statuses) async {
+      var asked = 0;
+      final answer = await askPatiently(
+        () async => (statuses[asked++], '$asked'),
+        waits: const [Duration.zero, Duration.zero],
+      );
+      return (answer, asked);
+    }
+
+    test('след 429 и 503 се пита пак', () async {
+      expect(await run([429, 503, 200]), ((200, '3'), 3));
+    });
+
+    test('траен отказ се връща, а не се крие', () async {
+      expect(await run([429, 429, 429]), ((429, '3'), 3));
+    });
+
+    test('липсващ файл не се пита втори път', () async {
+      expect(await run([404]), ((404, '1'), 1));
+    });
   });
 }

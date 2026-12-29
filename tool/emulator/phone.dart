@@ -307,7 +307,9 @@ class Phone {
 
   // Рестарт и сън
 
-  Future<void> reboot() async {
+  /// [beforeZone] е за каквото трябва да е вярно само от рестарта: връщането
+  /// на зоната след него също буди приложенията.
+  Future<void> reboot({Future<void> Function()? beforeZone}) async {
     final before = await _bootId();
     final zone = await _zone();
     await adb(['reboot']);
@@ -315,6 +317,7 @@ class Phone {
       final now = await _bootId();
       return now.isNotEmpty && now != before && await _booted() ? true : null;
     });
+    await beforeZone?.call();
     // Емулаторът тръгва всеки път със зоната на компютъра, а телефонът пази своята.
     if (await _zone() != zone) await setZone(zone);
   }

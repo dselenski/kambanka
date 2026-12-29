@@ -53,6 +53,7 @@ Future<int> _check(HttpClient client) async {
   final all = [...dart, ...android];
   final problems = [
     if (dart.isEmpty) 'pubspec.lock е празен.',
+    ...checkSources(File('pubspec.lock').readAsStringSync()),
     if (!android.any((library) => library.use == Use.app))
       'В заключващия файл на Gradle няма библиотеки на приложението.',
     for (final path in ['pubspec.yaml', 'packages/schedule/pubspec.yaml'])
@@ -150,17 +151,22 @@ Future<String?> _pom(HttpClient client, String name, String version) async {
   final saved = File('$_pomFolder/$path');
   if (saved.existsSync()) return saved.readAsStringSync();
   for (final repository in _repositories) {
-    final request = await client.getUrl(Uri.parse('$repository/$path'));
-    final response = await request.close();
-    final text = await response.transform(utf8.decoder).join();
-    if (response.statusCode == HttpStatus.ok) {
+    final (status, text) = await askPatiently(() async {
+      final request = await client.getUrl(Uri.parse('$repository/$path'));
+      final response = await request.close();
+      return (
+        response.statusCode,
+        await response.transform(utf8.decoder).join(),
+      );
+    });
+    if (status == HttpStatus.ok) {
       saved
         ..createSync(recursive: true)
         ..writeAsStringSync(text);
       return text;
     }
-    if (response.statusCode != HttpStatus.notFound) {
-      throw HttpException('$repository отговори с ${response.statusCode}');
+    if (status != HttpStatus.notFound) {
+      throw HttpException('$repository отговори с $status');
     }
   }
   return null;

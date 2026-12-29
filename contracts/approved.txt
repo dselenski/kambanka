@@ -56,8 +56,8 @@ ebd400f68527e9d6ac653fb58a6ef802e266c63f  test/acceptance/when_it_rings_test.dar
 b433211cfd23b2c20d44264bcc4382b5cb48010a  tool/check_acceptance.dart
 a2bdab33a726ff38e4ddcf973feeeaa80e59330b  tool/emulator/builds.dart
 cb253ae173ded5568c07f8822d965b99ee476dc5  tool/emulator/commands.dart
-440799633b476fb84ce67936df00116acf5aa755  tool/emulator/phone.dart
+7a37042cbeb6b0478e2e5b74a9776ddf57a9de0f  tool/emulator/phone.dart
 6c96c4402902412e6b9c10741f97bf72d60774a8  tool/emulator/sdk.dart
 c39f7492f48b998d9608108c77fff38ed8a4b24a  tool/emulator/tools_probe.dart
-07a1b76252af871576657af9a3339ddea0cddfb0  tool/emulator/u1_acceptance.dart
+b6f7c16b11f34f1886107b664847d09b80f5484f  tool/emulator/u1_acceptance.dart
 2935c7cac46df94ae02087fe32942cbe320b9d9c  tool/emulator_tests.dart

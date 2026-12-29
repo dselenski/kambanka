@@ -68,6 +68,25 @@ internal class SchedulingTest {
         assertTrue(!phone.sounds())
     }
 
+    @Test
+    fun `рестартът насрочва резервно преди всичко друго`() {
+        val at = phone.now() + 40 * MINUTE_MS
+        phone.applyMap(RingerOnPhone.ring(at))
+        // След рестарт Android няма насрочено, а процесът спира преди решението.
+        RingAlarms(phone.context).schedule(null)
+        val stopped = CountDownLatch(1)
+        val done = CountDownLatch(1)
+        phone.runtime.onMain { stopped.await(20, TimeUnit.SECONDS) }
+        try {
+            phone.runtime.onSystem(SystemEvent.STARTED, done::countDown)
+            phone.waitFor("резервно", withinMs = 5_000) { phone.nextAlarm()?.let { it - phone.now() in 1..10 * MINUTE_MS } == true }
+        } finally {
+            stopped.countDown()
+        }
+        assertTrue(done.await(20, TimeUnit.SECONDS))
+        phone.waitFor("истинското следващо") { phone.nextAlarm() == at }
+    }
+
     private fun system(event: SystemEvent) {
         val latch = CountDownLatch(1)
         phone.runtime.onSystem(event, latch::countDown)

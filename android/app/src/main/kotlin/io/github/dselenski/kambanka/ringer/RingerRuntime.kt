@@ -33,6 +33,13 @@ internal class RingerRuntime private constructor(
     private val main = Handler(Looper.getMainLooper())
     private val work = Executors.newSingleThreadExecutor()
     private val pressLock = Awake(context, "press")
+
+    /**
+     * Android държи телефона буден само докато приемникът работи. Това го държи
+     * оттам до услугата, която има свое задържане.
+     */
+    private val serviceLock = Awake(context, "service")
+    val isHeldForService: Boolean get() = serviceLock.isHeld
     private val autoStart = AutoStartMemory(context)
     val facts = PhoneFacts(context, alarms, autoStart)
     private val openDisk = FileDisk({ folder(context.createDeviceProtectedStorageContext()) }, ::syncFolder)
@@ -109,12 +116,23 @@ internal class RingerRuntime private constructor(
         plannedAt: Long,
         finished: () -> Unit,
     ) {
+        serviceLock.hold(SERVICE_LOCK_MS)
         problem = null
         if (core.hasMap()) alarms.schedule(WakePlan.backup(facts.now()), isBackup = true)
         variant.onStep(RingPath.WAKE, 1)
         onWork { core.catchUp(plannedAt) }
-        if (alarms.canBeExact() && startService(isBackup)) finished() else ringWithoutService(isBackup, finished)
+        if (alarms.canBeExact() && startService(isBackup)) {
+            finished()
+        } else {
+            ringWithoutService(isBackup) {
+                serviceLock.release()
+                finished()
+            }
+        }
     }
+
+    /** Услугата вече държи телефона буден сама. */
+    fun serviceStarted() = serviceLock.release()
 
     private fun startService(isBackup: Boolean): Boolean =
         try {
@@ -221,7 +239,11 @@ internal class RingerRuntime private constructor(
         if (service != null || next.map != StoredMap.Unreadable && current.all { it in muted }) {
             stopRingingAlone()
         }
-        if (isRinging) isJustSilenced = false
+        // Новото звънене идва пред всяко потвърждение (BR6.4).
+        if (isRinging) {
+            isJustSilenced = false
+            takenMedicine = null
+        }
         showWaiting()
         watchers.toList().forEach { it() }
     }
@@ -267,6 +289,8 @@ internal class RingerRuntime private constructor(
             finished()
             return@onWork
         }
+        // След рестарт Android няма нищо насрочено: резервното е първо (BR4.9).
+        if (event == SystemEvent.STARTED) alarms.schedule(WakePlan.backup(facts.now()), isBackup = true)
         if (event.ringsNow) core.markRingNow()
         if (event == SystemEvent.UNLOCKED) core.gatherReasons() else event.reason?.let(core::addReason)
         decide(isAfterBoot = event == SystemEvent.STARTED || event == SystemEvent.UNLOCKED) { next ->
@@ -474,6 +498,7 @@ internal class RingerRuntime private constructor(
         /** Толкова се чака потвърждението от диска (BR5.2). */
         private const val SAVE_LIMIT_MS = 2000L
         private const val PRESS_LOCK_MS = 10_000L
+        private const val SERVICE_LOCK_MS = 10_000L
 
         @Volatile
         private var instance: RingerRuntime? = null

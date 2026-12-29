@@ -19,8 +19,23 @@ enum Use {
 ///
 /// `flutter_lints` и другите от `dev_dependencies` също се броят: лицензът им
 /// важи, макар да не влизат в приложението.
-List<Library> readPubspecLock(String text) {
-  final libraries = <Library>[];
+List<Library> readPubspecLock(String text) => [
+  for (final (:name, :source, :version) in _lockedPackages(text))
+    if (source == 'hosted')
+      (ecosystem: 'Pub', name: name, version: version!, use: Use.app),
+];
+
+/// Библиотека от друго място, например от git, няма познат лиценз и версия,
+/// затова е пропуск (NFR7.7). `sdk` идва с Flutter.
+List<String> checkSources(String text) => [
+  for (final (:name, :source, version: _) in _lockedPackages(text))
+    if (source != 'hosted' && source != 'sdk')
+      '$name: източникът „${source ?? 'няма'}“ не е позволен.',
+];
+
+Iterable<({String name, String? source, String? version})> _lockedPackages(
+  String text,
+) sync* {
   final entry = RegExp(r'^  (\S+):\n((?:    .*\n?)+)', multiLine: true);
   final packages = text.substring(text.indexOf('packages:'));
   for (final match in entry.allMatches(packages)) {
@@ -29,30 +44,26 @@ List<Library> readPubspecLock(String text) {
       '^    $key: "?([^"\n]+)"?',
       multiLine: true,
     ).firstMatch(body)?[1];
-    if (value('source') != 'hosted') continue;
-    libraries.add((
-      ecosystem: 'Pub',
-      name: match[1]!,
-      version: value('version')!,
-      use: Use.app,
-    ));
+    yield (name: match[1]!, source: value('source'), version: value('version'));
   }
-  return libraries;
 }
 
 /// Преките зависимости в `pubspec.yaml` са с точна версия (NFR7.7).
 List<String> checkExactVersions(String pubspec) {
   final problems = <String>[];
   var inside = false;
+  var package = '';
   for (final line in pubspec.split('\n')) {
     if (RegExp(r'^\S').hasMatch(line)) {
       inside = RegExp(r'^(dev_dependencies|dependencies|dependency_overrides):')
           .hasMatch(line);
     }
-    final match = RegExp(r'^  (\w+):\s*(\S.*)$').firstMatch(line.trimRight());
+    package = RegExp(r'^  (\w+):').firstMatch(line)?[1] ?? package;
+    final match = RegExp(r'^(?:  (\w+)|    version):\s*(\S.*)$')
+        .firstMatch(line.trimRight());
     if (!inside || match == null) continue;
     if (!RegExp(r'^"?\d+\.\d+\.\d+\S*?"?$').hasMatch(match[2]!)) {
-      problems.add('${match[1]}: версията „${match[2]}“ не е точна.');
+      problems.add('$package: версията „${match[2]}“ не е точна.');
     }
   }
   return problems;
@@ -214,4 +225,22 @@ class Policy {
               DateTime.parse('${row['until']}').add(const Duration(days: 1)),
             ),
       );
+}
+
+/// Пита [ask] наново, когато сървърът временно отказва: твърде много заявки
+/// (429) или негова грешка (5xx). Връща последния отговор, какъвто и да е.
+Future<(int, String)> askPatiently(
+  Future<(int, String)> Function() ask, {
+  List<Duration> waits = const [
+    Duration(seconds: 5),
+    Duration(seconds: 20),
+    Duration(seconds: 60),
+  ],
+}) async {
+  for (final wait in waits) {
+    final answer = await ask();
+    if (answer.$1 != 429 && answer.$1 < 500) return answer;
+    await Future<void>.delayed(wait);
+  }
+  return ask();
 }

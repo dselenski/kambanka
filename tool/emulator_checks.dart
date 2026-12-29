@@ -253,7 +253,8 @@ Future<void> _commandAfterKill(Stage stage) async {
 Future<void> _zoneAfterKill(Stage stage) async {
   final phone = stage.phone;
   await stage.fresh();
-  final planned = (await stage.commands.testRings(firstAfterMinutes: 120))
+  // Дубай е 2 часа напред: прием след 2 часа би се паднал точно сега.
+  final planned = (await stage.commands.testRings(firstAfterMinutes: 240))
       .single;
   final time = await stage.localTime(planned.plannedAt);
   await phone.home();

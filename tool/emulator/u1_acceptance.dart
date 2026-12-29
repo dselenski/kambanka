@@ -272,13 +272,19 @@ Future<void> _p27(Stage stage) async {
   // под 10 секунди запас, затова тук са 2.
   final planned = (await stage.commands.testRings(firstAfterMinutes: 2)).single;
   await stage.phone.lock();
-  await stage.phone.reboot();
+  // Android съобщава за рестарта на приложенията едно по едно и понякога бавно.
+  await stage.phone.reboot(
+    beforeZone: () => waitFor(
+      'насрочено само от рестарта',
+      const Duration(seconds: 60),
+      () async => await stage.phone.hasAlarm(probePackage) ? true : null,
+    ),
+  );
   expectThat(
     !await stage.phone.unlockedSinceBoot(),
     'Телефонът е отключен след рестарта.',
   );
 
-  // Android съобщава за рестарта на приложенията едно по едно и понякога бавно.
   await stage.rings(
     planned.plannedAt,
     alarmWithin: const Duration(seconds: 60),
