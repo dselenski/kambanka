@@ -1,0 +1,23 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-schedule-logic",
+  "upstream_ids": ["NFR1.6", "NFR4.5", "NFR4.6", "NFR4.7", "NFR6.3", "NFR7.9", "NFR7.10", "NFR7.11", "NFR8.1", "NFR8.6", "NFR8.7", "NFR12.2", "NFR14.4", "NFR14.5", "NFR14.6", "NFR14.7"],
+  "coverage": [
+    { "id": "NFR1.6", "status": "OK", "target": "logical-components.md: част „Време“ с таблицата за зоната; очаквани моменти от публичната база на зоните" },
+    { "id": "NFR4.5", "status": "OK", "target": "logical-components.md: смятане направо от датата, версиите подредени веднъж; tool/measure_schedule.dart" },
+    { "id": "NFR4.6", "status": "OK", "target": "logical-components.md: приемите се разпределят по план веднъж; същата програма сравнява отговорите" },
+    { "id": "NFR4.7", "status": "OK", "target": "logical-components.md: „Граници за време“, с до 1 секунда при нови часове за частите от деня и при поредица" },
+    { "id": "NFR6.3", "status": "OK", "target": "security-design.md: позволени са три библиотеки на Dart; тест чете файловете" },
+    { "id": "NFR7.9", "status": "OK", "target": "security-design.md: тестът чете pubspec.yaml на пакета" },
+    { "id": "NFR7.10", "status": "OK", "target": "security-design.md: граници на три места, код outOfRange, затворени типове, затворен списък „Какво е дефект“" },
+    { "id": "NFR7.11", "status": "OK", "target": "logical-components.md: търсене до 10 години и причина searchLimit; security-design.md: повторение до една година" },
+    { "id": "NFR8.1", "status": "N/A", "target": "изискване на U1, посочено като източник на NFR8.6; частта не пише в дневник" },
+    { "id": "NFR8.6", "status": "OK", "target": "security-design.md: постоянни съобщения и toString() само с името на типа" },
+    { "id": "NFR8.7", "status": "OK", "target": "security-design.md: данните за тестовете идват от една програма с измислени имена" },
+    { "id": "NFR12.2", "status": "OK", "target": "logical-components.md: тест търси кирилица в низовете на пакета" },
+    { "id": "NFR14.4", "status": "OK", "target": "logical-components.md: „Изпитване“, tool/check_coverage.dart" },
+    { "id": "NFR14.5", "status": "OK", "target": "logical-components.md: всичко идва отвън; втора стъпка с TZ=Asia/Tokyo" },
+    { "id": "NFR14.6", "status": "OK", "target": "logical-components.md: приемни тестове за 26-те случая, писани преди кода" },
+    { "id": "NFR14.7", "status": "OK", "target": "logical-components.md: 1000 случайни редици с граничните стойности от ScheduleLimits" }
+  ]
+}

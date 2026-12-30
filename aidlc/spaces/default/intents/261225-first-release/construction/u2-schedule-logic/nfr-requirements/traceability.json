@@ -1,0 +1,22 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u2-schedule-logic",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7", "NFR8", "NFR9", "NFR10", "NFR11", "NFR12", "NFR13", "NFR14", "NFR15"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.6" },
+    { "id": "NFR2", "status": "N/A", "target": "звъненето без отваряне е от Ringer и Reminders (U1, U7)" },
+    { "id": "NFR3", "status": "N/A", "target": "екранът „Днес“ е от U8; частта дава само времето за смятане по NFR4.5" },
+    { "id": "NFR4", "status": "OK", "target": "NFR4.5, NFR4.6, NFR4.7" },
+    { "id": "NFR5", "status": "N/A", "target": "частта не записва; записът е от U3" },
+    { "id": "NFR6", "status": "OK", "target": "NFR6.3" },
+    { "id": "NFR7", "status": "OK", "target": "NFR7.9, NFR7.10, NFR7.11" },
+    { "id": "NFR8", "status": "OK", "target": "NFR8.6, NFR8.7" },
+    { "id": "NFR9", "status": "N/A", "target": "няма екрани" },
+    { "id": "NFR10", "status": "N/A", "target": "няма екрани" },
+    { "id": "NFR11", "status": "N/A", "target": "чист Dart, без код за Android; версиите се проверяват с приложението (NFR11.1 в U1)" },
+    { "id": "NFR12", "status": "OK", "target": "NFR12.2" },
+    { "id": "NFR13", "status": "N/A", "target": "въвеждането е от U6" },
+    { "id": "NFR14", "status": "OK", "target": "NFR14.4, NFR14.5, NFR14.6, NFR14.7" },
+    { "id": "NFR15", "status": "N/A", "target": "следите за закъсняло звънене са от U1; следите за закъсняло звънене са от U1; частта връща причини в notComputed (NFR7.11), без да записва" }
+  ]
+}
