@@ -22,6 +22,7 @@ final class RingPress {
     required this.action,
     required this.intakes,
     required this.pressedAt,
+    this.elapsedMs,
     this.takenAt,
     this.undoesPressNumber,
   });
@@ -40,6 +41,7 @@ final class RingPress {
         action: PressAction.values.asNameMap()[action],
         intakes: [for (final intake in intakes) _intake(intake)],
         pressedAt: pressedAt,
+        elapsedMs: json['elapsedMs'] as int?,
         takenAt: json['takenAt'] as int?,
         undoesPressNumber: json['undoesPressNumber'] as int?,
       ),
@@ -67,6 +69,9 @@ final class RingPress {
   final PressAction? action;
   final List<PressedIntake> intakes;
   final int pressedAt;
+
+  /// Времето от пускането на телефона до натискането.
+  final int? elapsedMs;
   final int? takenAt;
   final int? undoesPressNumber;
 }

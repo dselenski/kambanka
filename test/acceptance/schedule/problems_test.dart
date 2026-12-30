@@ -301,4 +301,39 @@ void main() {
       {'days', 'count'},
     );
   });
+
+  test('П77.20 „според последния прием“ с две фази или почивка: '
+      'sinceLastPhases', () async {
+    const fiveDays = DraftDays(days: 5);
+    final firstAt = at('5.01 9:00');
+    for (final (index, entered) in [
+      draftOf([
+        DraftIntakes(end: fiveDays, rule: sinceLast(8)),
+        DraftIntakes(end: const DraftNoEnd(), rule: sinceLast(12)),
+      ]),
+      draftOf([
+        DraftIntakes(end: fiveDays, rule: clock(['9:00'])),
+        DraftIntakes(end: const DraftNoEnd(), rule: sinceLast(8)),
+      ]),
+      cycle(21, 7, sinceLast(8)),
+    ].indexed) {
+      const expected = [(ProblemCode.sinceLastPhases, 'phases')];
+      expect(
+        codes(await _refused([entered], firstAt: firstAt)),
+        expected,
+        reason: 'нов план, чернова $index',
+      );
+
+      // И при смяна на записан план.
+      final world = World(_now);
+      final plan = await world.create(draft(clock(['9:00'])));
+      expect(
+        codes(
+          await world.refuse(world.editing(plan, entered, firstAt: firstAt)),
+        ),
+        expected,
+        reason: 'смяна, чернова $index',
+      );
+    }
+  });
 }

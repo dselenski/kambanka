@@ -67,6 +67,7 @@ enum ProblemCode {
   sequenceTooShort,
   sequenceFirstNotClock,
   restInSequence,
+  sinceLastPhases,
   changeDatePassed,
   zoneFromToday,
   outOfRange,

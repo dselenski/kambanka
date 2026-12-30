@@ -5,6 +5,7 @@ import 'dart:io';
 ///
 ///     dart tool/ci_gate.dart changes   има ли код в последната промяна
 ///     dart tool/ci_gate.dart result    минали ли са всички работи
+///     dart tool/ci_gate.dart zone 9    машината е с 9 часа пред UTC
 ///
 /// `changes` пише `code=true|false` в `GITHUB_OUTPUT`. `result` чете работите
 /// от `NEEDS`, както ги дава `toJSON(needs)`.
@@ -31,11 +32,27 @@ void main(List<String> arguments) {
       problems.forEach(stderr.writeln);
       if (problems.isEmpty) stdout.writeln('Всички проверки минаха.');
       exitCode = problems.isEmpty ? 0 : 1;
+    case ['zone', final hours]:
+      final problem = zoneProblem(
+        int.parse(hours),
+        DateTime.now().timeZoneOffset,
+      );
+      if (problem != null) stderr.writeln(problem);
+      exitCode = problem == null ? 0 : 1;
     default:
-      stderr.writeln('Употреба: dart tool/ci_gate.dart changes|result');
+      stderr.writeln(
+        'Употреба: dart tool/ci_gate.dart changes|result|zone <часове>',
+      );
       exitCode = 2;
   }
 }
+
+/// Непознато име в `TZ` не е грешка за системата: тя мълчаливо остава в UTC.
+String? zoneProblem(int hours, Duration offset) =>
+    offset == Duration(hours: hours)
+    ? null
+    : 'Машината е на ${offset.inMinutes} минути от UTC, '
+          'а трябва да е на $hours часа.';
 
 /// Документи, по които има проверки: списъкът с пробите на телефона и 26-те
 /// случая на графика.

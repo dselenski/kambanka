@@ -1345,6 +1345,44 @@ void main() {
       expect(phases([]).phases, isEmpty);
     });
 
+    test('„според последния прием“ има само една фаза и без почивка '
+        '(решение от 30.12.2026)', () {
+      PlanVersion version(List<Phase> phases, {bool repeats = false}) =>
+          _planVersion(
+            timetable: Timetable(
+              startDate: _day,
+              phases: phases,
+              repeats: repeats,
+            ),
+          );
+      IntakePhase since(SlotId slot) => IntakePhase(
+        end: DaysEnd(days: 5),
+        rule: SinceLastRule(everyMinutes: 480, slot: DoseSlot(id: slot)),
+      );
+      final other = IntakePhase(
+        end: DaysEnd(days: 5),
+        rule: AsNeededRule(slot: _otherDoseSlot()),
+      );
+      const first = SlotId('място-а');
+      const second = SlotId('място-б');
+      for (final phases in [
+        [since(first), since(second)],
+        [since(first), _rest()],
+        [_rest(), since(first)],
+        [other, since(first)],
+      ]) {
+        for (final repeats in [false, true]) {
+          _expectDefect(
+            DefectCode.sinceLastPhases,
+            'phases',
+            () => version(phases, repeats: repeats),
+          );
+        }
+      }
+      expect(version([since(first)]).timetable!.phases, hasLength(1));
+      expect(version([other, _rest()]).timetable!.phases, hasLength(2));
+    });
+
     test('едно място два пъти във версията е дефект при всеки вид '
         'правило', () {
       final dated = DatedSlot(slot: _timedSlot(), dates: [_day, _nextDay]);

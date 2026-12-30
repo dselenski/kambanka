@@ -244,6 +244,45 @@ void main() {
         );
       }
     });
+
+    test('П79.19 „според последния прием“ с две фази или с почивка', () {
+      IntakePhase sinceLast(String slot, {PhaseEnd end = const NoEnd()}) =>
+          _phase(
+            rule: SinceLastRule(
+              everyMinutes: 480,
+              countFrom: at('5.01 9:00'),
+              slot: DoseSlot(id: SlotId(slot), dose: storedPills(1)),
+            ),
+            end: end,
+          );
+      PlanSet stored(List<Phase> phases) => _set([
+        _plan(versions: [_version(phases: phases)]),
+      ]);
+
+      for (final phases in [
+        [sinceLast('slot-1', end: DaysEnd(days: 5)), sinceLast('slot-2')],
+        [_phase(end: DaysEnd(days: 5)), sinceLast('slot-2')],
+        [
+          sinceLast('slot-1', end: DaysEnd(days: 21)),
+          RestPhase(end: DaysEnd(days: 7)),
+        ],
+      ]) {
+        _expectDefect(DefectCode.sinceLastPhases, () => stored(phases));
+        expect(
+          () => stored(phases),
+          throwsA(
+            isA<ScheduleDefectError>().having(
+              (one) => one.field,
+              'поле',
+              'phases',
+            ),
+          ),
+        );
+      }
+
+      // С една фаза същият график се приема.
+      expect(stored([sinceLast('slot-1')]).plans, hasLength(1));
+    });
   });
 
   group('П79 число в графика', () {

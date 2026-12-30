@@ -27,6 +27,11 @@ void main() {
     expect(isCodeChange(['docs/vision.md', 'docs/other-cases.md']), isFalse);
   }, tags: 'u2');
 
+  test('друга зона на машината спира проверката при Токио', () {
+    expect(zoneProblem(9, const Duration(hours: 9)), isNull);
+    expect(zoneProblem(9, Duration.zero), contains('0 минути'));
+  }, tags: 'u2');
+
   group('Покритие с --unit u2', () {
     late Directory folder;
 

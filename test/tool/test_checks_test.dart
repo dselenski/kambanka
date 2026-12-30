@@ -69,6 +69,15 @@ void main() {
       expect(totalLimit.check({}).isMet, isFalse, reason: 'празен отчет');
     });
 
+    test('логиката от част 2 се брои към целия график, не към част 1', () {
+      const report = {
+        'packages/schedule/lib/src/daily_schedule.dart': {1: true},
+        'packages/schedule/lib/src/rules/engine.dart': {1: false},
+      };
+      expect(firstRingLimits.first.check(report).isMet, isTrue);
+      expect(strictLimits.first.check(report).isMet, isFalse);
+    });
+
     test('ред, изпълнен в един от отчетите, се брои веднъж', () {
       final computer = readLcov(
         'SF:lib${r'\'}a.dart\nDA:1,1\nDA:2,0\nend_of_record\n'

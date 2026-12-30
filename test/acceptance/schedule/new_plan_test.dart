@@ -31,6 +31,7 @@ Future<void> _expectNew(
 }
 
 /// П37: нов график по таблицата в W3. П53 до П55 и П57 до П60: от историите.
+/// П83: редуване на доза в цикъл (BR4.4).
 void main() {
   group('П37 нов график', () {
     test('П37.1 8:00 за 7 дни, въведен в 21:00: от утре до 5.01', () async {
@@ -115,6 +116,34 @@ void main() {
         ]),
       );
       expect([for (final one in problems) one.code], [ProblemCode.noIntakes]);
+    });
+
+    /// Във вторник през 2 седмици, 9:00, с първи ден вторник, 5.01.
+    PlanDraft everyTwoWeeks() => draft(
+      clock(
+        ['9:00'],
+        days: DraftEveryNWeeks(
+          every: 2,
+          weekdays: {Weekday.tuesday},
+          anchorDate: day('5.01'),
+        ),
+      ),
+    );
+
+    test('П37.7 през 2 седмици от днес, но часът е минал: отказ', () async {
+      final world = World('5.01 10:00');
+      final problems = await world.refuse(world.creating([everyTwoWeeks()]));
+      expect(codes(problems), [(ProblemCode.firstDayPassed, 'anchorDate')]);
+    });
+
+    test('П37.8 през 2 седмици от днес, а часът предстои: започва '
+        'днес', () async {
+      final world = World('5.01 8:30');
+      await world.create(everyTwoWeeks());
+      expect(
+        await world.rings('5.01 0:00', '3.02 0:00'),
+        daily(['5.01', '19.01', '2.02'], ['9:00']),
+      );
     });
   });
 
@@ -236,4 +265,31 @@ void main() {
       );
     },
   );
+
+  test('П83 21 дни прием и 7 почивка, един ден 1, следващия 2: всеки кръг '
+      'започва с 1', () async {
+    final world = World('1.01 0:30');
+    await world.create(
+      cycle(
+        21,
+        7,
+        DraftClock(
+          days: const DraftEveryDay(),
+          slots: [
+            DraftSlot(
+              at: slotTime('9:00'),
+              dose: DraftDoseByDay(doses: [pills(1), pills(2)]),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // Кръговете са от 1.01, 29.01 и 26.02; 21.01 и 18.02 са с 1 таблетка.
+    expect(await world.rings('1.01 0:30', '19.03 0:00'), [
+      for (final start in ['1.01', '29.01', '26.02'])
+        for (final (index, date) in dates(start, 21).indexed)
+          '$date 9:00, доза ${index.isEven ? 1 : 2}',
+    ]);
+  });
 }

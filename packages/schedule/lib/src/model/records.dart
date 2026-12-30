@@ -81,6 +81,14 @@ final class PlanVersion extends PlanRecord {
         if (phase is IntakePhase) phase.rule,
     ];
     checkUnique(rules.expand(_slotIds), DefectCode.repeatedSlot, 'slots.id');
+    // Броенето от последния прием не знае кога започва следваща фаза.
+    checkFact(
+      timetable == null ||
+          timetable!.phases.length == 1 ||
+          !rules.any((rule) => rule is SinceLastRule),
+      DefectCode.sinceLastPhases,
+      'phases',
+    );
     // Първото в поредица идва в началния час, а извън поредица няма
     // предишно: там изчакването не се гледа (BR5.9).
     if ((sequence?.position ?? 1) > 1) {

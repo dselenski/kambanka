@@ -50,13 +50,13 @@ dbc8eb0f31701bac0f2c24dae1e564631d37549a  contracts/what-rings/p15-two-waiting.j
 0b85365935c8e40c6cbb47a36902461ecab58211  contracts/what-rings/p18-off-31-days.json
 3c2112ec729280ca9f150c80401326712999244f  contracts/what-rings/p19-zone-change.json
 b0cf18ea8696c7954942d75cd957d38e0b529ef2  test/acceptance/schedule/cases_test.dart
-7477c13a4a14334470573d1bf8a2e53706b1fb09  test/acceptance/schedule/change_test.dart
-13885b7573b7d9038884526c17d7180611eba3a8  test/acceptance/schedule/day_parts_test.dart
-5635b8f43c35ee154ed004aaaaeca516ea749ae8  test/acceptance/schedule/defects_test.dart
+5ebffb03e2e18637039c275911c70a87e7db8fc0  test/acceptance/schedule/change_test.dart
+b596599f96bed7ea8f15170888cdf7e34992c812  test/acceptance/schedule/day_parts_test.dart
+d239945a1bcbfd23c9c11c2f6b02e15b6a61c651  test/acceptance/schedule/defects_test.dart
 400fd96b84ee59a33c71ea78fa410a37cc54ea35  test/acceptance/schedule/limits_test.dart
-e71f7365649e2cf68e1c8e72f3870603489c42cd  test/acceptance/schedule/new_plan_test.dart
+e047052fa48769cec4645ba28cc94d23880a8f83  test/acceptance/schedule/new_plan_test.dart
 a61280b6c8faabe9443796043bb604c1edc4cc81  test/acceptance/schedule/odd_data_test.dart
-107ccf7af1f94c27ef4dc345fe682dd5f69d1068  test/acceptance/schedule/problems_test.dart
+8d9f952bc09f9e992e926effd2fd63d9ed09e089  test/acceptance/schedule/problems_test.dart
 c81af799d2fcdb784e5ea65909ec9c542d81af1e  test/acceptance/schedule/sequence_test.dart
 b2daf1a2977c8a749a98611f5e9986863f58da1a  test/acceptance/schedule/since_last_test.dart
 fbc75feceb341d7080576c117c5d6c3969ed801d  test/acceptance/schedule/support/drafts.dart
@@ -64,7 +64,7 @@ fbc75feceb341d7080576c117c5d6c3969ed801d  test/acceptance/schedule/support/draft
 65ff9bd8046d7c9ec1c38f3d5dc565e09ab18437  test/acceptance/schedule/support/world.dart
 074da8e6794126b3944aafce2096d546b5ee9b50  test/acceptance/schedule/support/zones.dart
 f3b63dc4b32bd1b7f65960ae8e74dd8bdd437574  test/acceptance/schedule/support/zones.json
-487cfcd1105aaa0d4ba5e7cd2143f15a771b17a0  test/acceptance/schedule/upcoming_test.dart
+9a2adf754570b2414478edabae6217a76c7f89f5  test/acceptance/schedule/upcoming_test.dart
 35220f1529f9bc6934bed0b99251f3179cf769a5  test/acceptance/schedule/zones_test.dart
 fb49e74a387217a598322a57c1871506e4e18efe  test/acceptance/screens_test.dart
 d4157e546f797b73b24eee8b4e1adcd14e1f3c41  test/acceptance/support/fake_phone.dart

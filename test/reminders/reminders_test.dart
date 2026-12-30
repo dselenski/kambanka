@@ -39,8 +39,25 @@ class _Phone implements PhonePort {
   /// Стари натискания, които Ringer дава пак, макар да са прочетени.
   List<JsonMap>? repeated;
 
+  /// Колко време преди всяко натискане е пуснат телефонът; null, когато Ringer
+  /// не го казва. Обикновено е пуснат от предния ден.
+  Duration? uptime = const Duration(days: 1);
+
   @override
   Future<JsonMap> call(String method, [JsonMap arguments = const {}]) async {
+    final answer = await _answer(method, arguments);
+    if (method != 'readPresses') return answer;
+    return {
+      'presses': [
+        for (final press in answer['presses']! as List<Object?>)
+          {...press! as JsonMap}
+            ..remove('elapsedMs')
+            ..addAll({'elapsedMs': ?uptime?.inMilliseconds}),
+      ],
+    };
+  }
+
+  Future<JsonMap> _answer(String method, JsonMap arguments) async {
     calls.add(method);
     if (method == broken) throw StateError('Каналът не отговаря: Примерол');
     switch (method) {
@@ -168,6 +185,19 @@ class _App {
         'intakeKey': today,
         'attempt': attempt,
         'plannedAt': _at(9),
+        'actualAt': hasRung ? at : null,
+        'code': code,
+      });
+
+  /// Ringer оставя следа без прием: картата не се е четяла.
+  void generalTrace(String code, int at, {required bool hasRung}) =>
+      phone.traces.add({
+        'formatVersion': 1,
+        'ringTraceId': ++_traces,
+        'occurredAt': at,
+        'intakeKey': null,
+        'attempt': null,
+        'plannedAt': null,
         'actualAt': hasRung ? at : null,
         'code': code,
       });
@@ -486,6 +516,73 @@ void main() {
       expect(app.events, [('wakeTimeout', null)]);
       expect(app.phone.traces, isEmpty);
     });
+  });
+
+  group('прием без нито една своя следа', () {
+    setUp(() => app.save());
+
+    test('телефон, пуснат след часа, дава код afterBoot', () async {
+      app.phone.uptime = const Duration(minutes: 30);
+      await app.wakeAt(_at(12));
+      expect(app.states, ['noAnswer']);
+      expect(app.events, [('ringMissing', 'afterBoot')]);
+    }, tags: 'u2');
+
+    test('телефон, пуснат преди часа, не дава код', () async {
+      // Третият случай е без време от пускането: тогава не се знае.
+      for (final uptime in [
+        const Duration(hours: 4),
+        const Duration(hours: 3),
+        null,
+      ]) {
+        app = _App();
+        await app.save();
+        app.phone.uptime = uptime;
+        await app.wakeAt(_at(12));
+        expect(app.events, [('ringMissing', null)], reason: '$uptime');
+      }
+    }, tags: 'u2');
+
+    test('звъннал общ екран до границата не е недошло звънене', () async {
+      for (final at in [_at(9), _at(9, 59, 59)]) {
+        app = _App();
+        await app.save();
+        app.generalTrace('rang', at, hasRung: true);
+        await app.wakeAt(_at(12));
+        expect(app.states, ['noAnswer']);
+        expect(app.events, isEmpty);
+        expect(app.phone.traces, isEmpty);
+      }
+      // Преди часа и от границата нататък е звънял за друго.
+      for (final at in [_at(8, 59, 59), _at(10)]) {
+        app = _App();
+        await app.save();
+        app.generalTrace('rang', at, hasRung: true);
+        await app.wakeAt(_at(12));
+        expect(app.events, [('ringMissing', null)]);
+      }
+    }, tags: 'u2');
+
+    test('общият екран се помни, докато „няма отговор“ се запише', () async {
+      app.generalTrace('rang', _at(9, 5), hasRung: true);
+      // Ringer още няма четима карта и отказва натискането.
+      app.phone.pressAnswers.add('otherDataSet');
+      await app.wakeAt(_at(12));
+      expect(app.states, isEmpty);
+      expect(app.phone.traces, hasLength(1));
+
+      await app.wakeAt(_at(12, 5));
+      expect(app.states, ['noAnswer']);
+      expect(app.events, isEmpty);
+      expect(app.phone.traces, isEmpty);
+    }, tags: 'u2');
+
+    test('резервно събуждане без звук не скрива недошлото', () async {
+      app.generalTrace('backupUsed', _at(9, 5), hasRung: false);
+      await app.wakeAt(_at(12));
+      expect(app.events, [('ringMissing', null)]);
+      expect(app.phone.traces, isEmpty);
+    }, tags: 'u2');
   });
 
   group('тихо известие', () {

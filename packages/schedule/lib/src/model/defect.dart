@@ -6,6 +6,7 @@ enum DefectCode {
   repeatedId,
   repeatedSlot,
   endlessPhaseNotLast,
+  sinceLastPhases,
   phaseWithoutSlots,
   noWeekdays,
   numberTooSmall,

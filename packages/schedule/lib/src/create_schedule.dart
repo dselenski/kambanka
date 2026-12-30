@@ -1,3 +1,4 @@
+import 'check/schedule_changes.dart';
 import 'model/change.dart';
 import 'model/forecast.dart';
 import 'model/keys.dart';
@@ -5,6 +6,7 @@ import 'model/last_intakes.dart';
 import 'model/outcome.dart';
 import 'model/plan_set.dart';
 import 'model/zones.dart';
+import 'rules/schedule_rules.dart';
 
 /// Чисто смятане: същите данни и същият момент дават същия отговор (К6).
 abstract interface class Schedule {
@@ -52,13 +54,13 @@ abstract interface class Schedule {
 Schedule createSchedule({required ZoneSource zones, required IdSource ids}) =>
     _Schedule(zones, ids);
 
-// TODO: стъпка 13 от плана свързва проверката, правилата и промените. Дотогава
-// входът е само колкото приемните тестове да се компилират.
+/// Свързва промените с правилата. Не пази нищо между извикванията (BR1.3).
 final class _Schedule implements Schedule {
-  const _Schedule(this.zones, this.ids);
+  _Schedule(this._zones, IdSource ids)
+    : _changes = ScheduleChanges(zones: _zones, ids: ids);
 
-  final ZoneSource zones;
-  final IdSource ids;
+  final ZoneSource _zones;
+  final ScheduleChanges _changes;
 
   @override
   List<ScheduleProblem> check(
@@ -66,7 +68,7 @@ final class _Schedule implements Schedule {
     PlanChange change,
     Moment now,
     LastIntakes last,
-  ) => throw UnimplementedError('check');
+  ) => _changes.check(plans, change, now, last);
 
   @override
   IntakeForecast intakes(
@@ -74,7 +76,7 @@ final class _Schedule implements Schedule {
     Moment from,
     Moment to,
     LastIntakes last,
-  ) => throw UnimplementedError('intakes');
+  ) => _rules(plans, last).intakes(from, to);
 
   @override
   IntakeForecast next(
@@ -82,7 +84,7 @@ final class _Schedule implements Schedule {
     PlanId plan,
     Moment after,
     LastIntakes last,
-  ) => throw UnimplementedError('next');
+  ) => _rules(plans, last).next(plan, after);
 
   @override
   IntakeForecast preview(
@@ -90,7 +92,7 @@ final class _Schedule implements Schedule {
     PlanChange change,
     Moment now,
     LastIntakes last,
-  ) => throw UnimplementedError('preview');
+  ) => _changes.preview(plans, change, now, last);
 
   @override
   ChangeOutcome change(
@@ -98,5 +100,8 @@ final class _Schedule implements Schedule {
     PlanChange change,
     Moment now,
     LastIntakes last,
-  ) => throw UnimplementedError('change');
+  ) => _changes.change(plans, change, now, last);
+
+  ScheduleRules _rules(PlanSet plans, LastIntakes last) =>
+      createRules(plans: plans, last: last, zones: _zones);
 }

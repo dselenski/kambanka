@@ -112,11 +112,26 @@ class Limit {
 }
 
 bool _isSchedule(String file) => file.startsWith('packages/schedule/lib/');
+
+/// Графикът от част 1. Стои в същия пакет като логиката от част 2, но има свои
+/// тестове.
+bool _isFirstSchedule(String file) => const {
+  'packages/schedule/lib/src/daily_schedule.dart',
+  'packages/schedule/lib/src/intake_key.dart',
+  'packages/schedule/lib/src/local_time.dart',
+}.contains(file);
 bool _isWhatRings(String file) => RegExp(r'/WhatRings\w*\.kt$').hasMatch(file);
 
 /// Двете части, в които грешка е най-опасна (NFR14.1).
 const strictLimits = [
   Limit('График (Dart)', 95, _isSchedule),
+  Limit('Какво звъни (Kotlin)', 95, _isWhatRings),
+];
+
+/// Границите само за „Първо звънене“: минават и когато са пуснати само тестовете
+/// с етикет `u1`. Целият пакет се пази от [strictLimits].
+const firstRingLimits = [
+  Limit('График от част 1 (Dart)', 95, _isFirstSchedule),
   Limit('Какво звъни (Kotlin)', 95, _isWhatRings),
 ];
 

@@ -6,13 +6,14 @@ import 'checks/files.dart';
 const _usage = '''
 Употреба:
   dart tool/check_coverage.dart --unit u1
-      след flutter test --coverage: границата от 95% за графика и „Какво звъни“;
+      след flutter test --coverage: границата от 95% за графика от част 1 и
+      „Какво звъни“;
       отчета за Kotlin го прави самият скрипт през Gradle
   dart tool/check_coverage.dart --unit u2
-      след flutter test --coverage: границата от 95% само за графика
+      след flutter test --coverage: границата от 95% за целия пакет с графика
   dart tool/check_coverage.dart --total <lcov.info> <отчет.xml>...
-      същото и 80% за целия код, Dart и Kotlin заедно, от готови отчети:
-      от тестовете на компютъра и от двата емулатора
+      95% за целия пакет и „Какво звъни“ и 80% за целия код, Dart и Kotlin
+      заедно, от готови отчети: от тестовете на компютъра и от двата емулатора
 ''';
 const _lcov = 'coverage/lcov.info';
 const _jacoco = 'build/app/reports/coverage/test/probe/debug/report.xml';
@@ -24,7 +25,12 @@ Future<void> main(List<String> arguments) async {
   switch (arguments) {
     case ['--unit', 'u1']:
       await _reportKotlin();
-      exitCode = _check(_lcov, [_jacoco], limits: strictLimits);
+      exitCode = _check(
+        _lcov,
+        [_jacoco],
+        limits: firstRingLimits,
+        mustBeLoaded: firstRingLimits.first.includes,
+      );
     case ['--unit', 'u2']:
       exitCode = _check(
         _lcov,

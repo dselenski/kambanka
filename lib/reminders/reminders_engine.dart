@@ -349,7 +349,14 @@ class RemindersEngine implements Reminders {
 
   Future<void> _moveTraces(FirstRing before, FirstRing after) async {
     final traces = await _ringer.traces();
-    final report = reportTraces(traces, before: before, after: after);
+    final report = reportTraces(
+      traces,
+      // Приетите в новия запис: Ringer ги пази, докато не вземе картата му.
+      presses: await _newPresses(before),
+      before: before,
+      after: after,
+      offsetAt: _offsetAt,
+    );
     // Незаписано събитие не се губи: следите остават за следващия път.
     if (await _diagnostics.record(report.events) &&
         traces.isNotEmpty &&

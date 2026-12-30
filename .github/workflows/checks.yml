@@ -97,6 +97,21 @@ jobs:
           flutter test --coverage
           --coverage-package kambanka --coverage-package schedule
           --file-reporter json:build/test-reports/flutter.json
+      # Машината е в UTC. Втората зона хваща код, който тайно чете нейната.
+      - name: Графикът при зона Токио
+        if: always()
+        env:
+          TZ: Asia/Tokyo
+        run: |
+          dart tool/ci_gate.dart zone 9
+          flutter test test/schedule test/acceptance/schedule
+      - name: Бързина на графика
+        if: always()
+        # С bash провалът не се губи зад tee.
+        shell: bash
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          dart run tool/measure_schedule.dart 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Kotlin
         if: always()
         run: sh android/gradlew -p android :app:testProbeDebugUnitTest
@@ -105,8 +120,11 @@ jobs:
         run: >-
           dart tool/check_tests.dart build/test-reports/flutter.json
           build/app/test-results/testProbeDebugUnitTest
-      - name: Графикът и „Какво звъни“ са поне 95%
+      - name: Графикът от част 1 и „Какво звъни“ са поне 95%
         run: dart tool/check_coverage.dart --unit u1
+      - name: Целият график е поне 95%
+        if: always()
+        run: dart tool/check_coverage.dart --unit u2
       - name: Покритие за общата сметка
         run: |
           mkdir -p build/coverage-upload

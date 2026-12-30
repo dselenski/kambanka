@@ -92,7 +92,10 @@ void main() {
       expect(rows([today]), ['5.01 9:40, доза 1']);
       expect(today.key, waiting.key);
       expect(today.version, (await world.newest(plan)).id);
-      expect(await world.ringsOn('6.01'), ['6.01 9:40, доза 1']);
+      expect(await world.ringsOn('6.01'), [
+        '5.01 9:40, доза 1',
+        '6.01 9:40, доза 1',
+      ]);
     });
 
     test(
@@ -112,7 +115,10 @@ void main() {
         expect(rows([today]), ['5.01 9:00, доза 1']);
         expect(today.key, waiting.key);
         expect(today.version, waiting.version);
-        expect(await world.ringsOn('6.01'), ['6.01 9:10, доза 2']);
+        expect(await world.ringsOn('6.01'), [
+          '5.01 9:00, доза 1',
+          '6.01 9:10, доза 2',
+        ]);
       },
     );
 
@@ -173,7 +179,59 @@ void main() {
       expect(rows([today]), ['5.01 9:00, доза 1']);
       expect(today.key, snoozed.key);
       expect(today.version, snoozed.version);
-      expect(await world.ringsOn('6.01'), ['6.01 11:00, доза 2']);
+      expect(await world.ringsOn('6.01'), [
+        '5.01 9:00, доза 1',
+        '6.01 11:00, доза 2',
+      ]);
+    });
+
+    test('П38.9 сутрин е взето; в 10:00 вечер (20:00) с 1 става 21:00 с 2: '
+        'днес само 21:00 с 2', () async {
+      final (world, plan) = await _on5January(
+        draft(clock(['сутрин', 'вечер'])),
+        now: '10:00',
+      );
+      await world.take(plan, '5.01 8:00');
+      final evening = await world.due(plan, '5.01 20:00');
+      final outcome = await world.edit(
+        plan,
+        draft(
+          clock(['сутрин', '21:00'], doses: [pills(1), pills(2)]),
+          chosen: _times,
+        ),
+      );
+
+      expect(outcome.effectiveFrom, at('5.01 10:00'));
+      expect(outcome.movedToNextDay, isFalse);
+      expect(await world.ringsOn('5.01'), ['5.01 21:00, доза 2']);
+      expect((await world.due(plan, '5.01 21:00')).key, evening.key);
+      expect(await world.ringsOn('6.01'), [
+        '6.01 8:00, доза 1',
+        '6.01 21:00, доза 2',
+      ]);
+    });
+
+    test('П38.10 сутрин (взето) и 20:00 с 1 стават 9:00 и вечер с 2: днес '
+        '20:00 с 2', () async {
+      final (world, plan) = await _on5January(
+        draft(clock(['сутрин', '20:00'])),
+        now: '10:00',
+      );
+      await world.take(plan, '5.01 8:00');
+      final evening = await world.due(plan, '5.01 20:00');
+      final outcome = await world.edit(
+        plan,
+        draft(clock(['9:00', 'вечер'], dose: pills(2)), chosen: _times),
+      );
+
+      expect(outcome.effectiveFrom, at('5.01 10:00'));
+      expect(outcome.movedToNextDay, isFalse);
+      expect(await world.ringsOn('5.01'), ['5.01 20:00, доза 2']);
+      expect((await world.due(plan, '5.01 20:00')).key, evening.key);
+      expect(
+        await world.ringsOn('6.01'),
+        daily(['6.01'], ['9:00', '20:00'], dose: 'доза 2'),
+      );
     });
   });
 
@@ -319,7 +377,7 @@ void main() {
         draft(clock(['9:00']), chosen: _times),
       );
 
-      expect(outcome.movedToNextDay, isTrue);
+      expect(outcome.movedToNextDay, isFalse);
       expect(await world.ringsOn('5.01'), isEmpty);
       expect(await world.ringsOn('6.01'), ['6.01 9:00, доза 1']);
     });
@@ -444,7 +502,7 @@ void main() {
         draft(clock(['сутрин']), chosen: _times),
       );
 
-      expect(outcome.movedToNextDay, isTrue);
+      expect(outcome.movedToNextDay, isFalse);
       expect(await world.ringsOn('5.01'), ['5.01 9:00, доза 1']);
       expect(await world.ringsOn('6.01'), ['6.01 8:00, доза 1']);
     });
@@ -724,6 +782,52 @@ void main() {
         (timetable.phases.single as IntakePhase).end,
         DaysEnd(days: 7, lastDate: day('5.01')),
       );
+    });
+
+    /// Нощен прием в 0:30 става друг вид място в същия час: всяка нощ от 5.01
+    /// до 10.01 има точно един прием, когато и да е смяната.
+    Future<void> everyNight(String before, String after) async {
+      for (final now in ['0:10', '10:00', '23:50']) {
+        for (final from in const <StartFrom>[FromToday(), _tomorrow]) {
+          final world = World('4.01 12:00');
+          await world.newPerson();
+          await world.hours(
+            hoursSet(fourHours('8:00', '13:00', '20:00', '0:30')),
+          );
+          final plan = await world.create(draft(clock([before])));
+          world.moveTo('5.01 $now');
+          final taken = await world.takeAllFrom('4.01 12:00');
+          await world.edit(
+            plan,
+            draft(clock([after], dose: pills(2)), chosen: _times),
+            from: from,
+          );
+          world.moveTo('10.01 12:00');
+          taken.addAll(await world.takeAllFrom('4.01 12:00'));
+
+          final reason = 'в $now, $from';
+          expect(
+            [for (final one in taken) local(one.plannedAt)],
+            [for (final date in dates('5.01', 6)) '$date 0:30'],
+            reason: reason,
+          );
+          // Започнатата нощ е по стария план, после новата доза остава.
+          final doses = [for (final one in taken) doseText(one.dose)];
+          expect(doses.first, 'доза 1', reason: reason);
+          expect(doses.last, 'доза 2', reason: reason);
+          expect(doses, [...doses]..sort(), reason: reason);
+        }
+      }
+    }
+
+    test('П41.21 преди лягане (0:30) става точен час 0:30: всяка нощ има '
+        'един прием', () async {
+      await everyNight('преди лягане', '0:30');
+    });
+
+    test('П41.22 точен час 0:30 става преди лягане (0:30): всяка нощ има '
+        'един прием', () async {
+      await everyNight('0:30', 'преди лягане');
     });
   });
 

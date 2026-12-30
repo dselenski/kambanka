@@ -8,6 +8,21 @@ import 'support/world.dart';
 
 FourHours _morning(String time) => fourHours(time, '13:00', '20:00', '22:00');
 
+/// „Сутрин“ е 7:00 в делник и 12:00 в почивен ден: от неделя до понеделник има
+/// 19 часа.
+final _lateWeekend = hoursSet(_morning('7:00'), restDay: _morning('12:00'));
+
+/// Поредица от две лекарства, която започва в [first] и трае [minutes].
+Future<List<PlanId>> _lasting(
+  World world,
+  int minutes, {
+  String first = 'сутрин',
+  DraftDaysOf days = const DraftEveryDay(),
+}) => world.createAll([
+  draft(clock([first], days: days)),
+  draft(afterPrevious(minutes)),
+]);
+
 void main() {
   group('П48 нови часове за частите от деня', () {
     test('П48.1 засегнати са само плановете, на които се мести „сутрин“, и '
@@ -109,6 +124,54 @@ void main() {
 
       expect(await world.ringsOn('5.01'), ['5.01 9:00, доза 1']);
       expect(await world.ringsOn('6.01'), ['6.01 8:00, доза 1']);
+    });
+
+    test('П48.5 с новите часове поредица не свършва преди следващото си '
+        'начало: отказ с нейните планове', () async {
+      // 20 часа не се събират в 19; границата е 19 часа без един (BR7.4).
+      for (final minutes in [1200, 1080]) {
+        final world = World('5.01 0:30');
+        await world.newPerson();
+        final plans = await _lasting(world, minutes);
+        // Тези не пречат: без поредица и поредица в точен час.
+        await world.create(draft(clock(['сутрин'])));
+        await _lasting(world, minutes, first: '9:00');
+
+        final problem = (await world.refuse(
+          ChangeHours(
+            person: person,
+            hours: _lateWeekend,
+            phoneZone: world.phoneZone,
+          ),
+        )).single;
+        expect(problem.code, ProblemCode.sequenceTooLong);
+        expect(problem.plans, unorderedEquals(plans), reason: '$minutes');
+      }
+    });
+
+    test('П48.6 със същите часове поредица, която се събира, се мести с '
+        '„сутрин“', () async {
+      final world = World('5.01 0:30');
+      await world.newPerson();
+      final [everyDay, _] = await _lasting(world, 1079);
+      // Само в делник между две начала има 24 часа.
+      final [workday, _] = await _lasting(
+        world,
+        1200,
+        days: onDays(Weekday.values.toSet().difference(weekend)),
+      );
+      await world.hours(_lateWeekend);
+
+      expect(await world.rings('8.01 0:00', '12.01 0:00', plan: everyDay), [
+        '8.01 7:00, доза 1',
+        '9.01 12:00, доза 1',
+        '10.01 12:00, доза 1',
+        '11.01 7:00, доза 1',
+      ]);
+      expect(
+        await world.rings('8.01 0:00', '12.01 0:00', plan: workday),
+        daily(['8.01', '11.01'], ['7:00']),
+      );
     });
   });
 

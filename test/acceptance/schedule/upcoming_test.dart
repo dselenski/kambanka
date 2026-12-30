@@ -20,6 +20,27 @@ Future<(World, PlanId)> _upcoming() async {
   return (world, plan);
 }
 
+/// А в 8:00 и Б в 9:00 са отделни, а от 10.01 е записана поредица: Б в 10:00 и
+/// А 10 минути след него. Сега е 5.01, 12:00, и всичко дотук е взето.
+Future<(World, PlanId, PlanId)> _upcomingSequence() async {
+  final world = World('3.01 0:30');
+  final a = await world.create(draft(clock(['8:00'])));
+  final b = await world.create(draft(clock(['9:00'])));
+  world.moveTo('3.01 12:00');
+  await world.apply(
+    world.editingSequence(b, [
+      (b, draft(clock(['10:00']), chosen: {Chosen.times})),
+      (a, draft(afterPrevious(10), chosen: {Chosen.kind})),
+    ], from: FromDate(date: day('10.01'))),
+  );
+  world.moveTo('5.01 12:00');
+  await world.takeAllFrom('3.01 0:30');
+  expect(await world.ringsOn('10.01', names: {a: 'А', b: 'Б'}), [
+    'Б 10.01 10:00, доза 1',
+  ]);
+  return (world, a, b);
+}
+
 /// Приемите от следващия ден до 14.01 включително.
 Future<List<String>> _rest(World world, String from) =>
     world.rings('$from 10:30', '15.01 0:00');
@@ -164,6 +185,111 @@ void main() {
       world.moveTo('6.01 11:00');
       await world.resume(plan);
       expect(await _rest(world, '4.01'), expected);
+    });
+
+    test('П43.9 преди поредица от 10.01 се сменя едно от двете лекарства: '
+        'поредицата отпада, другото остава', () async {
+      for (final changesFirst in [true, false]) {
+        final (world, a, b) = await _upcomingSequence();
+        final (changed, other, time) = changesFirst
+            ? (b, a, '8:00')
+            : (a, b, '9:00');
+        final outcome = await world.edit(
+          changed,
+          draft(clock(['15:00'], dose: pills(2)), chosen: {Chosen.times}),
+          from: const FromTomorrow(),
+        );
+
+        final reason = 'сменя се първото: $changesFirst';
+        expect(outcome.cancelsUpcomingFrom, at('10.01 0:00'), reason: reason);
+        expect(
+          await world.rings('5.01 12:00', '15.01 0:00', plan: changed),
+          daily(dates('6.01', 9), ['15:00'], dose: 'доза 2'),
+          reason: reason,
+        );
+        expect(
+          await world.rings('5.01 12:00', '15.01 0:00', plan: other),
+          daily(dates('6.01', 9), [time]),
+          reason: reason,
+        );
+      }
+    });
+
+    test('П43.10 преди поредица от 10.01 едно от двете лекарства е на '
+        'пауза: поредицата отпада, другото остава', () async {
+      for (final pausesFirst in [true, false]) {
+        final (world, a, b) = await _upcomingSequence();
+        final (paused, pausedTime, other, time) = pausesFirst
+            ? (b, '9:00', a, '8:00')
+            : (a, '8:00', b, '9:00');
+        final outcome = await world.pause(paused);
+
+        final reason = 'на пауза е първото: $pausesFirst';
+        expect(outcome.cancelsUpcomingFrom, at('10.01 0:00'), reason: reason);
+        expect(
+          await world.rings('5.01 12:00', '15.01 0:00', plan: paused),
+          isEmpty,
+          reason: reason,
+        );
+        expect(
+          await world.rings('5.01 12:00', '15.01 0:00', plan: other),
+          daily(dates('6.01', 9), [time]),
+          reason: reason,
+        );
+
+        // „Продължи“ не връща поредицата.
+        world.moveTo('12.01 12:00');
+        await world.resume(paused);
+        expect(
+          await world.rings('12.01 12:00', '15.01 0:00', plan: paused),
+          daily(['13.01', '14.01'], [pausedTime]),
+          reason: reason,
+        );
+        expect(
+          await world.rings('12.01 12:00', '15.01 0:00', plan: other),
+          daily(['13.01', '14.01'], [time]),
+          reason: reason,
+        );
+      }
+    });
+
+    test('П43.11 спрян с нов график от 10.01, „Пауза“ и смяна на графика: '
+        'не звъни до „Продължи“', () async {
+      for (final from in <StartFrom>[
+        const FromToday(),
+        FromDate(date: day('8.01')),
+      ]) {
+        final world = World('3.01 0:30');
+        final plan = await world.create(draft(clock(['8:00'])));
+        world.moveTo('4.01 10:00');
+        await world.takeAllFrom('3.01 0:30');
+        await world.stop(plan);
+        world.moveTo('4.01 11:00');
+        await world.edit(
+          plan,
+          draft(clock(['9:00'], dose: pills(2)), chosen: {Chosen.times}),
+          from: FromDate(date: day('10.01')),
+        );
+        world.moveTo('5.01 10:00');
+        await world.pause(plan);
+        world.moveTo('5.01 11:00');
+        final outcome = await world.edit(
+          plan,
+          draft(clock(['15:00'], dose: pills(3)), chosen: {Chosen.times}),
+          from: from,
+        );
+
+        expect(outcome.cancelsUpcomingFrom, at('10.01 0:00'));
+        expect((await world.newest(plan)).status, PlanStatus.paused);
+        expect(await _rest(world, '4.01'), isEmpty, reason: '$from');
+        world.moveTo('12.01 10:00');
+        await world.resume(plan);
+        expect(
+          await _rest(world, '4.01'),
+          daily(dates('12.01', 3), ['15:00'], dose: 'доза 3'),
+          reason: '$from',
+        );
+      }
     });
   });
 
