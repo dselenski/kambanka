@@ -1,3 +1,5 @@
+import 'checks.dart';
+import 'defect.dart';
 import 'keys.dart';
 import 'value.dart';
 
@@ -85,9 +87,22 @@ final class NoAnswer extends LastIntakeState {
 }
 
 /// Приемите, нужни за едно смятане. Повече от нужните не променят отговора.
+///
+/// Един прием може да е подаден два пъти, но с едно и също състояние, и с
+/// часа му.
 final class LastIntakes extends Value {
   LastIntakes({required List<LastIntake> intakes})
-    : intakes = List.unmodifiable(intakes);
+    : intakes = List.unmodifiable(intakes) {
+    final states = <DueKey, LastIntakeState>{};
+    for (final LastIntake(:key, :state) in intakes) {
+      if (key == null) continue;
+      checkFact(
+        states.putIfAbsent(key, () => state) == state,
+        DefectCode.twoStatesForKey,
+        'intakes.state',
+      );
+    }
+  }
 
   final List<LastIntake> intakes;
 

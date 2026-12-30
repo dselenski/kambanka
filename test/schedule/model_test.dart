@@ -42,6 +42,10 @@ Phase _phase() => IntakePhase(
   end: const NoEnd(),
   rule: ClockRule(days: const EveryDay(), slots: [_clockSlot()]),
 );
+Phase _fiveDays() => IntakePhase(
+  end: DaysEnd(days: 5),
+  rule: AsNeededRule(slot: _doseSlot()),
+);
 Phase _rest() => RestPhase(end: DaysEnd(days: 7));
 FourHours _hours(LocalTime morning) => FourHours(
   morning: morning,
@@ -320,10 +324,10 @@ Map<String, List<Object>> _samples() => {
   ],
   'DateEnd': [DateEnd(lastDate: _day), DateEnd(lastDate: _nextDay)],
   'Timetable': [
-    Timetable(startDate: _day, phases: [_phase(), _rest()]),
-    Timetable(startDate: _nextDay, phases: [_phase(), _rest()]),
-    Timetable(startDate: _day, phases: [_rest(), _phase()]),
-    Timetable(startDate: _day, phases: [_phase(), _rest()], repeats: true),
+    Timetable(startDate: _day, phases: [_fiveDays(), _rest()]),
+    Timetable(startDate: _nextDay, phases: [_fiveDays(), _rest()]),
+    Timetable(startDate: _day, phases: [_rest(), _fiveDays()]),
+    Timetable(startDate: _day, phases: [_fiveDays(), _rest()], repeats: true),
   ],
 
   // План и записи
@@ -1065,6 +1069,53 @@ PlanSet _planSet({
   List<PersonStop> stops = const [],
 }) => PlanSet(plans: plans, activities: activities, hours: hours, stops: stops);
 
+ElapsedHoursRule _elapsed(int everyMinutes) => ElapsedHoursRule(
+  everyMinutes: everyMinutes,
+  firstTime: _at915,
+  countFrom: _nine,
+  startOrdinal: 1,
+  slot: _doseSlot(),
+);
+
+FixedHoursRule _everyEight(List<TimedSlot> slots) => FixedHoursRule(
+  interval: FixedInterval.h8,
+  firstTime: _at915,
+  countFrom: _nine,
+  slots: slots,
+);
+
+/// Версия с изчакване след предишното; без [position] не е в поредица.
+PlanVersion _waiting(
+  int waitMinutes, {
+  int? position,
+  List<Phase> before = const [],
+}) => _planVersion(
+  sequence: position == null
+      ? null
+      : SequencePlace(id: const SequenceId('поредица-1'), position: position),
+  timetable: Timetable(
+    startDate: _day,
+    phases: [
+      ...before,
+      IntakePhase(
+        end: const NoEnd(),
+        rule: AfterPreviousRule(waitMinutes: waitMinutes, slot: _doseSlot()),
+      ),
+    ],
+  ),
+);
+
+/// Създаването на [broken] е дефект с [code] в полето [field].
+void _expectDefect(DefectCode code, String field, Object Function() broken) =>
+    expect(
+      broken,
+      throwsA(
+        isA<ScheduleDefectError>()
+            .having((one) => one.code, 'код', code)
+            .having((one) => one.field, 'поле', field),
+      ),
+    );
+
 /// Типовете с данни от папката на общите типове, прочетени от кода.
 Set<String> _dataTypes() => {
   for (final file in Directory(
@@ -1226,6 +1277,235 @@ void main() {
     );
     expect(error, isA<Error>());
     expect('$error', 'ScheduleDefectError: numberTooSmall, days');
+  });
+
+  // Всеки ред от „Какво е дефект“ е в П79. Тук е останалото: какво още се
+  // отказва и какво не бива да се отказва.
+  group('дефект при създаване', () {
+    test('1 е позволено за всяко число от графика', () {
+      expect(Fraction(numerator: 1, denominator: 1).numerator, 1);
+      expect(DaysEnd(days: 1).days, 1);
+      expect(CountEnd(count: 1).count, 1);
+      expect(EveryNDays(every: 1, anchorDate: _day).every, 1);
+      expect(
+        EveryNWeeks(
+          every: 1,
+          weekdays: {Weekday.monday},
+          anchorDate: _day,
+        ).every,
+        1,
+      );
+      expect(EveryNMonths(every: 1, anchorDate: _day).every, 1);
+      expect(_elapsed(1).everyMinutes, 1);
+      expect(SinceLastRule(everyMinutes: 1, slot: _doseSlot()).everyMinutes, 1);
+      expect(_waiting(1, position: 2).sequence!.position, 2);
+    });
+
+    test('изчакването се гледа само след първото в поредица', () {
+      for (final wait in [0, -1]) {
+        _expectDefect(
+          DefectCode.numberTooSmall,
+          'waitMinutes',
+          () => _waiting(wait, position: 2),
+        );
+        // И когато не е в първата фаза.
+        _expectDefect(
+          DefectCode.numberTooSmall,
+          'waitMinutes',
+          () => _waiting(wait, position: 3, before: [_rest()]),
+        );
+        expect(_waiting(wait, position: 1).sequence!.position, 1);
+        expect(_waiting(wait).sequence, isNull);
+      }
+    });
+
+    test('„без край“ е дефект само преди друга фаза', () {
+      Timetable phases(List<Phase> phases, {bool repeats = false}) =>
+          Timetable(startDate: _day, phases: phases, repeats: repeats);
+      Phase ending(PhaseEnd end) => IntakePhase(
+        end: end,
+        rule: AsNeededRule(slot: _doseSlot()),
+      );
+      for (final repeats in [false, true]) {
+        _expectDefect(
+          DefectCode.endlessPhaseNotLast,
+          'phases.end',
+          () => phases([ending(const NoEnd()), _rest()], repeats: repeats),
+        );
+        expect(
+          phases([_rest(), ending(const NoEnd())], repeats: repeats).phases,
+          hasLength(2),
+        );
+      }
+      // Краят на опаковката е край, макар че денят му не се знае.
+      expect(
+        phases([ending(const PackageEmptyEnd()), _rest()]).phases,
+        hasLength(2),
+      );
+      expect(phases([]).phases, isEmpty);
+    });
+
+    test('едно място два пъти във версията е дефект при всеки вид '
+        'правило', () {
+      final dated = DatedSlot(slot: _timedSlot(), dates: [_day, _nextDay]);
+      final rules = <TimeRule>[
+        ClockRule(days: const EveryDay(), slots: [_clockSlot()]),
+        _everyEight([_timedSlot()]),
+        _elapsed(300),
+        SinceLastRule(everyMinutes: 480, slot: _doseSlot()),
+        AfterPreviousRule(waitMinutes: 10, slot: _doseSlot()),
+        EventRule(event: const WakeUp(), offsetMinutes: 0, slot: _doseSlot()),
+        AsNeededRule(slot: _doseSlot()),
+        DatesRule(slots: [dated]),
+      ];
+      PlanVersion version(List<TimeRule> rules) => _planVersion(
+        timetable: Timetable(
+          startDate: _day,
+          phases: [
+            for (final rule in rules)
+              IntakePhase(end: DaysEnd(days: 5), rule: rule),
+          ],
+        ),
+      );
+      for (final rule in rules) {
+        // Едно място на няколко дати е едно място.
+        expect(version([rule]).timetable!.phases, hasLength(1));
+        _expectDefect(
+          DefectCode.repeatedSlot,
+          'slots.id',
+          () => version([rule, rules.first]),
+        );
+      }
+      for (final rule in [
+        _everyEight([_timedSlot(), _timedSlot()]),
+        DatesRule(slots: [dated, dated]),
+      ]) {
+        _expectDefect(
+          DefectCode.repeatedSlot,
+          'slots.id',
+          () => version([rule]),
+        );
+      }
+    });
+
+    test('номерът на версия е един за всички планове', () {
+      _expectDefect(
+        DefectCode.repeatedId,
+        'versions.id',
+        () => _planSet(
+          plans: [
+            Plan(head: _head(), versions: [_planVersion()]),
+            Plan(
+              head: _head(id: _otherPlan),
+              versions: [_planVersion(plan: _otherPlan)],
+            ),
+          ],
+        ),
+      );
+    });
+
+    test('версии с еднакъв changeNumber и еднакви места са нормални', () {
+      final timetable = Timetable(startDate: _day, phases: [_phase()]);
+      final set = _planSet(
+        plans: [
+          Plan(
+            head: _head(),
+            versions: [
+              _planVersion(timetable: timetable),
+              _planVersion(id: _otherVersion, timetable: timetable),
+            ],
+          ),
+        ],
+      );
+      expect(set.plans.single.versions, hasLength(2));
+    });
+
+    test('скрити могат да са и двама души, и един човек повторно', () {
+      PersonStop stop(String id, PersonId person, {Moment? resumedFrom}) =>
+          PersonStop(
+            id: PersonStopId(id),
+            person: person,
+            stoppedFrom: _ten,
+            resumedFrom: resumedFrom,
+            recordedAt: _ten,
+          );
+      final set = _planSet(
+        stops: [
+          // Върнат преди да е скрит: преместен часовник.
+          stop('с-1', _person, resumedFrom: _nine),
+          stop('с-2', _person),
+          stop('с-3', _otherPerson),
+        ],
+      );
+      expect(set.stops, hasLength(3));
+    });
+
+    test('приеми с един ключ: еднаквото състояние минава, друг час или '
+        'закъснение не', () {
+      LastIntake entry(
+        LastIntakeState state, {
+        DueKey? key,
+        Moment recordedAt = _nine,
+      }) => LastIntake(
+        plan: _plan,
+        key: key,
+        state: state,
+        recordedAt: recordedAt,
+      );
+      const taken = Taken(takenAt: _nine);
+      const later = Taken(takenAt: _ten);
+      final dated = DatedKey(plan: _plan, date: _day, slot: _slot);
+
+      for (final key in [_key(1), dated]) {
+        final twice = LastIntakes(
+          intakes: [
+            entry(taken, key: key),
+            entry(taken, key: key),
+            entry(taken, key: key, recordedAt: _ten),
+          ],
+        );
+        expect(twice.intakes, hasLength(3));
+        for (final (first, second) in <(LastIntakeState, LastIntakeState)>[
+          (const Waiting(), const Snoozed()),
+          (taken, later),
+          (const NoAnswer(), const NoAnswer(late: true)),
+        ]) {
+          _expectDefect(
+            DefectCode.twoStatesForKey,
+            'intakes.state',
+            () => LastIntakes(
+              intakes: [
+                entry(first, key: key),
+                entry(first, key: _key(2)),
+                entry(second, key: key),
+              ],
+            ),
+          );
+        }
+      }
+      // „Друг прием“ няма ключ: всеки е отделен.
+      expect(
+        LastIntakes(intakes: [entry(taken), entry(later)]).intakes,
+        hasLength(2),
+      );
+    });
+
+    test('каквото не е в списъка, не се проверява', () {
+      expect(MaxPerDay(count: 0).count, 0);
+      expect(MinBetween(minutes: 0).minutes, 0);
+      expect(OnTimeWindow(minutes: 0).minutes, 0);
+      expect(DistanceFromPlan(other: _plan, minutes: 0).minutes, 0);
+      expect(DoseByDay(doses: []).doses, isEmpty);
+      expect(DatedSlot(slot: _timedSlot(), dates: []).dates, isEmpty);
+      expect(
+        ClockSlot(
+          id: _slot,
+          at: const ExactTime(time: _at915),
+          weekdays: {},
+        ).weekdays,
+        isEmpty,
+      );
+    });
   });
 
   group('граници за въвеждане', () {

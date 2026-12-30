@@ -1,10 +1,14 @@
+import 'checks.dart';
 import 'value.dart';
 
 /// Точно дробно число: ½, ⅓ и 0,3 се пазят без закръгляне.
 ///
 /// Сравнява се както е въведено: ½ и 2/4 са различни записи.
 final class Fraction extends Value {
-  Fraction({required this.numerator, required this.denominator});
+  Fraction({required this.numerator, required this.denominator}) {
+    checkNumber(numerator, 'numerator');
+    checkNumber(denominator, 'denominator');
+  }
 
   final int numerator;
   final int denominator;

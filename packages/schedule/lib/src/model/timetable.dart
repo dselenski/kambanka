@@ -1,4 +1,6 @@
 import '../local_time.dart';
+import 'checks.dart';
+import 'defect.dart';
 import 'keys.dart';
 import 'slots.dart';
 import 'value.dart';
@@ -17,7 +19,9 @@ final class EveryDay extends Days {
 
 final class OnWeekdays extends Days {
   OnWeekdays({required Set<Weekday> weekdays})
-    : weekdays = Set.unmodifiable(weekdays);
+    : weekdays = Set.unmodifiable(weekdays) {
+    checkFact(weekdays.isNotEmpty, DefectCode.noWeekdays, 'weekdays');
+  }
 
   final Set<Weekday> weekdays;
 
@@ -27,7 +31,9 @@ final class OnWeekdays extends Days {
 
 /// През [every] дни от [anchorDate].
 final class EveryNDays extends Days {
-  EveryNDays({required this.every, required this.anchorDate});
+  EveryNDays({required this.every, required this.anchorDate}) {
+    checkNumber(every, 'every');
+  }
 
   final int every;
   final LocalDate anchorDate;
@@ -42,7 +48,10 @@ final class EveryNWeeks extends Days {
     required this.every,
     required Set<Weekday> weekdays,
     required this.anchorDate,
-  }) : weekdays = Set.unmodifiable(weekdays);
+  }) : weekdays = Set.unmodifiable(weekdays) {
+    checkNumber(every, 'every');
+    checkFact(weekdays.isNotEmpty, DefectCode.noWeekdays, 'weekdays');
+  }
 
   final int every;
   final Set<Weekday> weekdays;
@@ -54,7 +63,9 @@ final class EveryNWeeks extends Days {
 
 /// През [every] месеца. [anchorDate] дава и числото на месеца.
 final class EveryNMonths extends Days {
-  EveryNMonths({required this.every, required this.anchorDate});
+  EveryNMonths({required this.every, required this.anchorDate}) {
+    checkNumber(every, 'every');
+  }
 
   final int every;
   final LocalDate anchorDate;
@@ -71,7 +82,9 @@ sealed class TimeRule extends Value {
 /// По часовник.
 final class ClockRule extends TimeRule {
   ClockRule({required this.days, required List<ClockSlot> slots})
-    : slots = List.unmodifiable(slots);
+    : slots = List.unmodifiable(slots) {
+    checkFact(slots.isNotEmpty, DefectCode.phaseWithoutSlots, 'slots');
+  }
 
   final Days days;
   final List<ClockSlot> slots;
@@ -105,7 +118,9 @@ final class FixedHoursRule extends TimeRule {
     required this.firstTime,
     required this.countFrom,
     required List<TimedSlot> slots,
-  }) : slots = List.unmodifiable(slots);
+  }) : slots = List.unmodifiable(slots) {
+    checkFact(slots.isNotEmpty, DefectCode.phaseWithoutSlots, 'slots');
+  }
 
   final FixedInterval interval;
   final LocalTime firstTime;
@@ -124,7 +139,9 @@ final class ElapsedHoursRule extends TimeRule {
     required this.countFrom,
     required this.startOrdinal,
     required this.slot,
-  });
+  }) {
+    checkNumber(everyMinutes, 'everyMinutes');
+  }
 
   final int everyMinutes;
   final LocalTime firstTime;
@@ -150,7 +167,9 @@ final class SinceLastRule extends TimeRule {
     required this.everyMinutes,
     this.countFrom,
     required this.slot,
-  });
+  }) {
+    checkNumber(everyMinutes, 'everyMinutes');
+  }
 
   final int everyMinutes;
 
@@ -166,7 +185,8 @@ final class SinceLastRule extends TimeRule {
 final class AfterPreviousRule extends TimeRule {
   AfterPreviousRule({required this.waitMinutes, required this.slot});
 
-  /// Не се гледа, когато лекарството е първото участващо (BR5.9).
+  /// Не се гледа, когато лекарството е първото участващо (BR5.9). Затова
+  /// числото се проверява във версията, която знае мястото му в поредицата.
   final int waitMinutes;
   final DoseSlot slot;
 
@@ -215,7 +235,9 @@ final class AsNeededRule extends TimeRule {
 /// На изброени дати.
 final class DatesRule extends TimeRule {
   DatesRule({required List<DatedSlot> slots})
-    : slots = List.unmodifiable(slots);
+    : slots = List.unmodifiable(slots) {
+    checkFact(slots.isNotEmpty, DefectCode.phaseWithoutSlots, 'slots');
+  }
 
   final List<DatedSlot> slots;
 
@@ -311,7 +333,9 @@ final class NoEnd extends PhaseEnd {
 
 /// Край след [count] приема.
 final class CountEnd extends PhaseEnd {
-  CountEnd({required this.count, this.countFrom});
+  CountEnd({required this.count, this.countFrom}) {
+    checkNumber(count, 'count');
+  }
 
   final int count;
 
@@ -337,7 +361,9 @@ sealed class DayEnd extends PhaseEnd {
 
 /// Край след [days] дни, както са въведени.
 final class DaysEnd extends DayEnd {
-  DaysEnd({required this.days, this.lastDate});
+  DaysEnd({required this.days, this.lastDate}) {
+    checkNumber(days, 'days');
+  }
 
   final int days;
 
@@ -365,7 +391,15 @@ final class Timetable extends Value {
     required this.startDate,
     required List<Phase> phases,
     this.repeats = false,
-  }) : phases = List.unmodifiable(phases);
+  }) : phases = List.unmodifiable(phases) {
+    checkFact(
+      !phases.reversed
+          .skip(1)
+          .any((phase) => phase is IntakePhase && phase.end is NoEnd),
+      DefectCode.endlessPhaseNotLast,
+      'phases.end',
+    );
+  }
 
   /// Ден 1 на първата фаза (BR4.1). Всяка следваща започва след предишната.
   final LocalDate startDate;

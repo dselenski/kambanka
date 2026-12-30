@@ -1,4 +1,6 @@
 import '../local_time.dart';
+import 'checks.dart';
+import 'defect.dart';
 import 'keys.dart';
 import 'slots.dart';
 import 'timetable.dart';
@@ -73,7 +75,20 @@ final class PlanVersion extends PlanRecord {
     List<PlanConstraint> constraints = const [],
     required super.recordedAt,
   }) : cancels = List.unmodifiable(cancels),
-       constraints = List.unmodifiable(constraints);
+       constraints = List.unmodifiable(constraints) {
+    final rules = [
+      for (final phase in timetable?.phases ?? const <Phase>[])
+        if (phase is IntakePhase) phase.rule,
+    ];
+    checkUnique(rules.expand(_slotIds), DefectCode.repeatedSlot, 'slots.id');
+    // Първото в поредица идва в началния час, а извън поредица няма
+    // предишно: там изчакването не се гледа (BR5.9).
+    if ((sequence?.position ?? 1) > 1) {
+      for (final rule in rules.whereType<AfterPreviousRule>()) {
+        checkNumber(rule.waitMinutes, 'waitMinutes');
+      }
+    }
+  }
 
   final PlanVersionId id;
   final PlanId plan;
@@ -109,6 +124,17 @@ final class PlanVersion extends PlanRecord {
     recordedAt,
   ];
 }
+
+Iterable<SlotId> _slotIds(TimeRule rule) => switch (rule) {
+  ClockRule(:final slots) => slots.map((one) => one.id),
+  FixedHoursRule(:final slots) => slots.map((one) => one.id),
+  DatesRule(:final slots) => slots.map((one) => one.slot.id),
+  ElapsedHoursRule(:final slot) ||
+  SinceLastRule(:final slot) ||
+  AfterPreviousRule(:final slot) ||
+  EventRule(:final slot) ||
+  AsNeededRule(:final slot) => [slot.id],
+};
 
 /// Мястото на лекарството в поредица, от 1.
 final class SequencePlace extends Value {
