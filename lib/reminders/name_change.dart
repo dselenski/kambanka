@@ -1,4 +1,4 @@
-import 'package:schedule/schedule.dart';
+import 'package:schedule/schedule.dart' hide IdSource;
 
 import '../app_ports.dart';
 import '../first_ring/first_ring.dart';

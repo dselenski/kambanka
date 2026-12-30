@@ -37,6 +37,10 @@ void main(List<String> arguments) {
   }
 }
 
+/// Документи, по които има проверки: списъкът с пробите на телефона и 26-те
+/// случая на графика.
+const _codeDocuments = {'docs/phone-tests.md', 'docs/schedule-cases.md'};
+
 /// Папки, в които и документът се брои за код.
 const _codeFolders = [
   'contracts/', 'tool/', '.github/', 'lib/', 'packages/', 'android/', //
@@ -48,7 +52,7 @@ bool isCodeChange(List<String> paths) =>
     paths.isEmpty ||
     paths.any(
       (path) =>
-          path == 'docs/phone-tests.md' ||
+          _codeDocuments.contains(path) ||
           _codeFolders.any(path.startsWith) ||
           !RegExp(
             r'\.(md|html|png|jpg|jpeg|svg|webp|gif)$',
