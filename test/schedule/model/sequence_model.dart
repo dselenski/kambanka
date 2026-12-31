@@ -457,7 +457,11 @@ final class SequenceModel {
 
   // Повторенията
 
-  /// Кога е започнало: по часа на първото или по най-ранния запис (BR5.3).
+  /// Откога започналото се спира: по часа на първото или по най-ранния запис
+  /// (BR5.3). Поправен отговор се гледа с момента на поправката, затова пауза
+  /// или скриване, които вече са свършили тогава, не го спират (К6, решение на
+  /// архитекта от 31.12.2026). Към коя версия е, поправката не сменя: виж
+  /// [_hasBegunBefore].
   int _beganAt(Round round) => [
     round.start,
     for (final one in round.plan.meds)
@@ -471,13 +475,14 @@ final class SequenceModel {
   bool _hasBegunBefore(Round round, int moment) =>
       round.start < moment && _isGiven(round) ||
       round.plan.meds.any(
-        (one) => (intakeOf(one.name, round.id)?.recordedAt ?? never) < moment,
+        (one) =>
+            (intakeOf(one.name, round.id)?.firstRecordedAt ?? never) < moment,
       );
 
   /// Дали нов график от [moment] вече не пипа повторението: започналата
   /// поредица се довършва (BR5.3), а отделен прием остава, когато е затворен,
   /// отложен или спрян (BR6.3).
-  bool _isSettledBefore(Round round, int moment) {
+  bool isSettledBefore(Round round, int moment) {
     if (!round.plan.isAlone) return _hasBegunBefore(round, moment);
     final med = round.plan.meds.single.name;
     final intake = intakeOf(med, round.id);
@@ -565,7 +570,7 @@ final class SequenceModel {
       plan = step.plan ?? plan;
       hours = step.hours ?? hours;
       final old = round;
-      if (old != null && _isSettledBefore(old, step.from)) continue;
+      if (old != null && isSettledBefore(old, step.from)) continue;
       final fresh = plan.days.has(day) ? startOn(plan, day, hours) : null;
       // Нови часове не местят ден 1: BR4.2 е само за нова версия.
       final isBeforeFirstDay =

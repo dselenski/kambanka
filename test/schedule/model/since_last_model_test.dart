@@ -29,14 +29,55 @@ const _most = {
 ///
 /// Кратко: `flutter test test/schedule/model/since_last_model_test.dart`.
 /// Дълго: същото с `--dart-define=count=5000`.
-void main() => checkWithModel(
+void main() {
+  _checkUsual();
+  _checkCrossingTwice();
+  _checkEndingSoon();
+}
+
+final _silent = [
+  for (final one in SinceLastGap.values)
+    (label: one.label, silence: one.silence, mostPerThousand: _most[one]!),
+];
+
+void _checkCrossingTwice() => checkWithModel(
+  liveCrossingTwice,
+  name: '„според последния прием“, чакащ през две основи',
+  short: 300,
+  // Намерените 26, 103 и 116 са сред краткото пускане.
+  found: const [7000002, 7000046, 7000080, 7000097],
+  silent: _silent,
+  expected: [
+    'чакащ прием на друг час',
+    'чакащ прием пред две нови основи',
+    'сравнено: next',
+    'сравнено: карта',
+    'сравнено: приеми',
+  ],
+);
+
+void _checkEndingSoon() => checkWithModel(
+  liveEndingSoon,
+  name: '„според последния прием“, чакащ пред края',
+  short: 300,
+  found: const [7000040, 7000142],
+  silent: _silent,
+  expected: [
+    'чакащ прием на друг час',
+    'чакащ прием отпада след последния ден',
+    'сравнено: next',
+    'сравнено: карта',
+    'сравнено: преглед',
+    'сравнено: приеми',
+  ],
+);
+
+void _checkUsual() => checkWithModel(
   liveSinceLast,
   name: '„според последния прием“',
   short: 1000,
-  silent: [
-    for (final one in SinceLastGap.values)
-      (label: one.label, silence: one.silence, mostPerThousand: _most[one]!),
-  ],
+  found: const [1001580, 3001110, 3001688, 3002080, 5001061, 7001965],
+  silent: _silent,
   expected: [
     for (final one in Edit.values) 'смяна: ${one.label}',
     'взет по-късно от часа си',
@@ -51,6 +92,7 @@ void main() => checkWithModel(
     'отговор: taken',
     'отговорен предварително',
     'отказ: noFirstTime',
+    'отказ: noIntakes',
     'отказ: zoneFromToday',
     'поправен отговор',
     'първи час',

@@ -116,11 +116,11 @@ final class ScheduleEdit {
   late final List<PlanId> _companions = context.companionsOf(_existing);
 
   /// „Досегашно“ и „старо“ са без предстоящото, което отпада (BR6.7). План,
-  /// който още не е започнал заради върнат часовник, пази версията си.
+  /// чиято действаща версия още не е започнала, пази нея.
   late final ScheduleRules _old = switch ([
     for (final plan in [..._existing, ..._companions])
-      if (!context.upcomingOf(plan).contains(context.currentOf(plan)))
-        for (final one in context.upcomingOf(plan)) one.id,
+      for (final one in context.upcomingOf(plan))
+        if (one != context.currentOf(plan)) one.id,
   ]) {
     [] => context.rules,
     final cancelled => context.rules.withoutVersions(cancelled, _now),
@@ -171,6 +171,9 @@ final class ScheduleEdit {
     ];
     final main = built.versions[target];
     final rules = _old.withRecords(records);
+    final losing = built.problems.isEmpty
+        ? _losing(frames, built, rules)
+        : const <PlanId>{};
     return Proposal(
       records: records,
       unchanged: {for (final one in dropped) one.id},
@@ -189,6 +192,8 @@ final class ScheduleEdit {
                 staysFinished: frame.staysFinished(one),
                 knownAnchors: frame.knownAnchors,
                 isLaterDay: day.isAfter(today),
+                hasOtherRule: _hasOtherRule(frame, one, built),
+                loses: losing.contains(one.id),
               ),
       ],
       rules: rules,
@@ -228,12 +233,94 @@ final class ScheduleEdit {
       cancelsUpcomingFrom: context.firstUpcomingOf([
         ..._existing,
         ..._companions,
-      ]),
+      ], start: start),
       sequenceFinishesOld: _existing.any(
         (one) => _old.isRepetitionOpen(one, _now),
       ),
     );
   }
+
+  static bool _hasOtherRule(_Frame frame, EditMember one, _Built built) =>
+      built.firstHours.contains(one.id) || frame.hasOtherRule(one);
+
+  /// Лекарствата в поредица с друго правило, които губят всичките си приеми:
+  /// по досегашния график с новия край още има, а по новия няма (К6).
+  Set<PlanId> _losing(List<_Frame> frames, _Built built, ScheduleRules rules) {
+    final silent = [
+      for (final frame in frames)
+        if (frame.group.sequence != null &&
+            frame.group.members.any((one) => _hasOtherRule(frame, one, built)))
+          for (final one in frame.group.members)
+            if (one.before != null &&
+                !frame.restarts(one) &&
+                !rules.bringsIntakes(built.versions[one.id]!))
+              one,
+    ];
+    return {
+      for (final one in silent)
+        if (_wouldRing(one, built.versions[one.id]!)) one.id,
+    };
+  }
+
+  /// Дали по досегашния график, но с края от [version], от началото ѝ нататък
+  /// има прием. Досегашният се записва пак от същия момент, заедно с поредицата
+  /// си: часът и дните ѝ са на първото в нея.
+  bool _wouldRing(EditMember member, PlanVersion version) {
+    PlanVersion again(PlanId plan) {
+      final before = context.currentOf(plan);
+      return PlanVersion(
+        id: PlanVersionId('${before.id.value}|again'),
+        plan: plan,
+        changeNumber: context.nextNumberOf(plan),
+        effectiveFrom: version.effectiveFrom,
+        zone: before.zone,
+        status: before.status,
+        sequence: before.sequence,
+        timetable: plan == member.id
+            ? _withEndsOf(before.timetable!, version.timetable!)
+            : before.timetable,
+        recordedAt: _now,
+      );
+    }
+
+    final all = [for (final plan in context.groupOf(member.id)) again(plan)];
+    return _old
+        .withRecords(all)
+        .bringsIntakes(all.firstWhere((one) => one.plan == member.id));
+  }
+
+  /// Фазите на [old] с краищата от [fresh]; при друг брой фази само последният.
+  static Timetable _withEndsOf(Timetable old, Timetable fresh) {
+    final isSame = old.phases.length == fresh.phases.length;
+    return Timetable(
+      startDate: old.startDate,
+      repeats: old.repeats,
+      phases: [
+        for (final (index, phase) in old.phases.indexed)
+          if (isSame || index == old.phases.length - 1)
+            _withEnd(phase, isSame ? fresh.phases[index] : fresh.phases.last)
+          else
+            phase,
+      ],
+    );
+  }
+
+  static Phase _withEnd(Phase phase, Phase other) => switch ((phase, other)) {
+    (IntakePhase(:final rule), IntakePhase(:final end)) => IntakePhase(
+      end: end,
+      rule: rule,
+    ),
+    (IntakePhase(:final rule), RestPhase(:final end)) => IntakePhase(
+      end: end,
+      rule: rule,
+    ),
+    (
+      RestPhase(),
+      RestPhase(:final end) || IntakePhase(end: final DayEnd end),
+    ) =>
+      RestPhase(end: end),
+    (RestPhase(), IntakePhase()) => phase,
+  };
 
   /// Дали за някое лекарство трябва първи час (BR5.6). Пита се и при непълна
   /// чернова.
@@ -419,6 +506,7 @@ final class ScheduleEdit {
     for (final part in parts) {
       if (part.problem case final problem?) built.problems.add(problem);
       if (part.member.head case final head?) built.heads.add(head);
+      if (part.needsFirstAt) built.firstHours.add(part.member.id);
       built.versions[part.member.id] = part.versionFrom(part.usualStartDate);
     }
     if (built.problems.isNotEmpty) return built;
@@ -496,7 +584,7 @@ final class ScheduleEdit {
       plan: plan,
       changeNumber: context.nextNumberOf(plan),
       effectiveFrom: start,
-      cancels: [for (final one in context.upcomingOf(plan)) one.id],
+      cancels: [for (final one in context.droppedFrom(plan, start)) one.id],
       zone: before.zone,
       status: PlanStatus.stopped,
       mealNote: before.mealNote,
@@ -532,6 +620,9 @@ final class _Built {
   final heads = <PlanHead>[];
   final versions = <PlanId, PlanVersion>{};
   final problems = <ScheduleProblem>[];
+
+  /// Плановете с току-що въведен първи час.
+  final firstHours = <PlanId>{};
 
   List<PlanRecord> get records => [...heads, ...versions.values];
 }
@@ -683,6 +774,25 @@ final class _Frame {
             group.isStructural ||
             _restartsWhole ||
             member.draft != member.was);
+  }
+
+  /// Дали човекът сменя правилото или фазите на лекарството (К6). Часът и дните
+  /// на поредица, която продължава, са на първото в нея, а другият ред сам не
+  /// е друго правило. Влизането е: часът и дните вече са на друга поредица.
+  /// Останалите след излизане пазят своето (BR6.11). Ново лекарство няма
+  /// досегашно правило, но застане ли първо, часът и дните му важат за всички.
+  bool hasOtherRule(EditMember member) {
+    if (group.isRest) return false;
+    final difference = member.difference;
+    if (difference == null) {
+      return member == group.members.first && (_leadDifference?.rule ?? false);
+    }
+    if (isJoining(member)) return true;
+    final sequence = member.before!.sequence?.id;
+    if (sequence == null || sequence != group.sequence) return difference.rule;
+    return member == group.members.first
+        ? _leadDifference!.rule
+        : difference.ownRule;
   }
 
   /// Дали лекарството идва отдругаде: дните и часът вече са на друга поредица.
@@ -1101,7 +1211,10 @@ final class _Part {
     effectiveFrom: start,
     cancels: member.before == null
         ? const []
-        : [for (final one in edit.context.upcomingOf(member.id)) one.id],
+        : [
+            for (final one in edit.context.droppedFrom(member.id, start))
+              one.id,
+          ],
     zone: frame.zone,
     status: frame.status,
     mealNote: _draft.mealNote,

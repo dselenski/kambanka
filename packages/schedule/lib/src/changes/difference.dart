@@ -16,6 +16,8 @@ final class Difference {
     required this.end,
     required this.isOnlyEnd,
     required this.isOnlyPlace,
+    required this.rule,
+    required this.ownRule,
   });
 
   factory Difference.between(PlanDraft before, PlanDraft after) {
@@ -36,6 +38,12 @@ final class Difference {
     final ends = [for (final one in was) _endOf(one)];
     final newEnds = [for (final one in now) _endOf(one)];
     final isOtherEnd = !_areEqual(ends, newEnds);
+    final isOtherPhases =
+        before.repeats != after.repeats ||
+        !_areEqual(
+          [for (final one in was) one.runtimeType],
+          [for (final one in now) one.runtimeType],
+        );
     return Difference._(
       kind:
           any((a, b) => _kindOf(a) != _kindOf(b)) ||
@@ -48,13 +56,7 @@ final class Difference {
       times: any((a, b) => !_haveSameItems(timesIn(a), timesIn(b))),
       days: any((a, b) => !_areEqual(_daysOf(a), _daysOf(b))),
       alternation: any((a, b) => !_areEqual(_turnsOf(a), _turnsOf(b))),
-      shape:
-          before.repeats != after.repeats ||
-          !_areEqual(
-            [for (final one in was) one.runtimeType],
-            [for (final one in now) one.runtimeType],
-          ) ||
-          isMulti && isOtherEnd,
+      shape: isOtherPhases || isMulti && isOtherEnd,
       end: isOtherEnd,
       isOnlyEnd:
           was.isNotEmpty &&
@@ -70,6 +72,10 @@ final class Difference {
           _areEqual(before.constraints, after.constraints) &&
           was.length == now.length &&
           was.indexed.every((one) => _hasSameRest(one.$2, now[one.$1])),
+      rule: isOtherPhases || any(_isOtherTiming),
+      ownRule:
+          isOtherPhases ||
+          any((a, b) => !_isOtherRole((a, b)) && _isOtherTiming(a, b)),
     );
   }
 
@@ -101,6 +107,13 @@ final class Difference {
   /// и „след предишното“ за останалите. И часът, и дните на първото са на
   /// поредицата.
   final bool isOnlyPlace;
+
+  /// Други фази или друго правило за часовете. Краят, дозата, указанията и
+  /// бележката за храненето не са правило (К6).
+  final bool rule;
+
+  /// Същото, без мястото в поредица.
+  final bool ownRule;
 
   /// Не се решава прием по прием, а от незает ден нататък (BR6.4).
   bool get isBig => kind || interval || count;
@@ -152,6 +165,50 @@ bool _isOtherRole((DraftRule, DraftRule) pair) => switch (pair) {
   (DraftAfterPrevious(), DraftClock()) => true,
   _ => false,
 };
+
+/// Дали правилото дава други часове, каквато и да е дозата.
+bool _isOtherTiming(DraftRule was, DraftRule now) => switch ((was, now)) {
+  (DraftClock(), DraftClock()) || (DraftDates(), DraftDates()) =>
+    !_areEqual([_daysIn(was)], [_daysIn(now)]) ||
+        !_haveSameItems(_slotTimesIn(was), _slotTimesIn(now)),
+  _ => !_areEqual(_timingOf(was), _timingOf(now)),
+};
+
+DraftDaysOf? _daysIn(DraftRule rule) => switch (rule) {
+  DraftClock(:final days) => days,
+  _ => null,
+};
+
+/// Местата без дозата и указанията.
+List<Object?> _slotTimesIn(DraftRule rule) => switch (rule) {
+  DraftClock(:final slots) => [
+    for (final one in slots) DraftSlot(at: one.at, weekdays: one.weekdays),
+  ],
+  DraftDates(:final slots) => [
+    for (final one in slots) DraftDatedSlot(time: one.time, dates: one.dates),
+  ],
+  _ => const [],
+};
+
+List<Object?> _timingOf(DraftRule rule) => [
+  rule.runtimeType,
+  ...switch (rule) {
+    DraftEveryHours(:final everyMinutes, :final firstTime) => [
+      everyMinutes,
+      firstTime,
+    ],
+    DraftSinceLast(:final everyMinutes) => [everyMinutes],
+    DraftAfterPrevious(:final waitMinutes) => [waitMinutes],
+    DraftEvent(
+      :final event,
+      :final offsetMinutes,
+      :final windowStart,
+      :final windowEnd,
+    ) =>
+      [event, offsetMinutes, windowStart, windowEnd],
+    DraftClock() || DraftDates() || DraftAsNeeded() => const [],
+  },
+];
 
 Object _kindOf(DraftRule rule) => switch (rule) {
   DraftClock(:final days) => days.runtimeType,

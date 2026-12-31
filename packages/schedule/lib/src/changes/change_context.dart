@@ -42,16 +42,37 @@ final class ChangeContext {
   Plan planOf(PlanId id) =>
       _plans[id] ?? (throw ArgumentError('Планът не е между записаните.'));
 
-  /// Действащата версия. Лекарство, което само чака предстояща поредица, още
-  /// няма нито поредица, нито график: така изглежда и версията му тук.
-  PlanVersion currentOf(PlanId id) {
+  /// Действащата версия, от която тръгва всяка смяна. Без първото си лекарство
+  /// поредицата няма нито час, нито дни: тогава е предстоящата на останалите,
+  /// в която второто ги е поело (BR6.11).
+  PlanVersion currentOf(PlanId id) =>
+      _current[id] ??= isWithoutFirst(id) ? upcomingOf(id).first : actingOf(id);
+  final _current = <PlanId, PlanVersion>{};
+
+  /// Версията, която важи сега. Лекарство, което само чака предстояща поредица,
+  /// още няма нито поредица, нито график: така изглежда и версията му тук.
+  PlanVersion actingOf(PlanId id) {
     planOf(id);
-    return _current[id] ??= isWaiting(id)
+    return _acting[id] ??= isWaiting(id)
         ? withoutSchedule(_versions[id]!.current)
         : _versions[id]!.current;
   }
 
-  final _current = <PlanId, PlanVersion>{};
+  final _acting = <PlanId, PlanVersion>{};
+
+  /// Дали първото в действащата поредица на [id] е излязло от по-късен ден и
+  /// вече е изтрито.
+  bool isWithoutFirst(PlanId id) {
+    final sequence = actingOf(id).sequence?.id;
+    return sequence != null &&
+        upcomingOf(id).isNotEmpty &&
+        !_plans.keys.any(
+          (one) => switch (actingOf(one).sequence) {
+            final place? => place.id == sequence && place.position == 1,
+            null => false,
+          },
+        );
+  }
 
   /// Дали лекарството е ново и само чака предстояща поредица, която още не е
   /// негова (решение на архитекта, 30.12.2026).
@@ -221,10 +242,23 @@ final class ChangeContext {
         : null;
   }
 
-  /// Най-ранното начало на предстоящото за [plans].
-  Moment? firstUpcomingOf(Iterable<PlanId> plans) {
+  /// Предстоящите версии на [plan], които отпадат при смяна от [start]. Поредица
+  /// без първото си лекарство дотогава върви по своята (BR6.11).
+  List<PlanVersion> droppedFrom(PlanId plan, Moment start) => [
+    for (final one in upcomingOf(plan))
+      if (!isWithoutFirst(plan) ||
+          one != currentOf(plan) ||
+          one.effectiveFrom.ms >= start.ms)
+        one,
+  ];
+
+  /// Най-ранното начало на предстоящото за [plans]; при смяна от [start] само
+  /// на онова, което отпада.
+  Moment? firstUpcomingOf(Iterable<PlanId> plans, {Moment? start}) {
     Moment? first;
-    for (final one in plans.expand(upcomingOf)) {
+    for (final one in plans.expand(
+      (plan) => start == null ? upcomingOf(plan) : droppedFrom(plan, start),
+    )) {
       if (first == null || one.effectiveFrom.ms < first.ms) {
         first = one.effectiveFrom;
       }
@@ -286,6 +320,8 @@ final class ProposedSchedule {
     required this.staysFinished,
     required this.knownAnchors,
     required this.isLaterDay,
+    required this.hasOtherRule,
+    required this.loses,
   });
 
   final PlanVersion version;
@@ -311,4 +347,12 @@ final class ProposedSchedule {
 
   /// Човекът е избрал смяната да е от по-късен ден.
   final bool isLaterDay;
+
+  /// Сменени са правилото или фазите, а не само краят, дозата, указанията или
+  /// бележката за храненето (К6).
+  final bool hasOtherRule;
+
+  /// По досегашния график с новия край още щеше да има прием, а по новия няма
+  /// (К6). Попълва се само в поредица с друго правило.
+  final bool loses;
 }

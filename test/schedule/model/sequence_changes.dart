@@ -40,6 +40,20 @@ final class _Form {
     for (final one in [...old.meds, ...meds]) one.name,
   };
 
+  /// Друг час, дни, изчакване или лекарство от друга поредица. Дозата, краят и
+  /// редът не са правило (К6).
+  bool get hasOtherRule =>
+      hasNewTime ||
+      hasNewDays ||
+      sources.isNotEmpty ||
+      meds
+          .skip(1)
+          .any(
+            (one) => old.meds
+                .skip(1)
+                .any((was) => was.name == one.name && was.wait != one.wait),
+          );
+
   /// Нова доза или изчакване на лекарство, което вече е в поредицата.
   bool isTouched(SequenceMed med) {
     final before = old.meds.where((one) => one.name == med.name).firstOrNull;
@@ -49,6 +63,10 @@ final class _Form {
         !isFirst && before.wait > 0 && before.wait != med.wait;
   }
 }
+
+/// Дали смяната оставя лекарство без прием (К6) и кои от непроменените и
+/// променените губят приемите си: номерата им в черновите.
+typedef _Silence = ({bool isRefused, Set<int> losing});
 
 /// Откога важи смяната и минала ли е за друг ден (BR6.2, BR6.4).
 typedef _Start = ({int from, bool moved});
@@ -217,6 +235,7 @@ final class SequenceChanges {
     String what, {
     Set<ProblemCode> mayRefuse = const {},
     ProblemCode? mustRefuse,
+    _Silence? silence,
   }) {
     final plans = life.records.set;
     final now = Moment(life.now);
@@ -237,6 +256,7 @@ final class SequenceChanges {
     if (mustRefuse != null && !codes.contains(mustRefuse)) {
       life.differ('записва се въпреки ${mustRefuse.name}');
     }
+    if (silence != null) _sameSilence(silence, outcome.problems);
     if (codes.isNotEmpty) {
       if (!codes.every((one) => one == mustRefuse || mayRefuse.contains(one))) {
         life.differ('отказът няма причина');
@@ -253,6 +273,24 @@ final class SequenceChanges {
     life.records.append(outcome.records);
     life.remember(outcome.records.whereType<PlanHead>());
     return true;
+  }
+
+  /// Отказът с `noIntakes` е само когато и моделът го чака, и сочи същите
+  /// лекарства. Друг проблем може да го изпревари.
+  void _sameSilence(_Silence expected, List<ScheduleProblem> problems) {
+    final silent = problems.where((one) => one.code == ProblemCode.noIntakes);
+    final (:isRefused, :losing) = expected;
+    if (isRefused ? problems.isEmpty : silent.isNotEmpty) {
+      life.differ('без нито един прием: модел $isRefused, губят $losing');
+    }
+    if (silent.isEmpty) return;
+    _report.seen('сравнено: отказ без нито един прием');
+    if (losing.isEmpty) return;
+    _report.seen('сравнено: кое лекарство губи приемите си');
+    final marked = {for (final one in silent) one.draft};
+    if (marked.length != losing.length || !marked.containsAll(losing)) {
+      life.differ('губят приемите си: модел $losing, пакет $marked');
+    }
   }
 
   /// К6: повече приеми от нужните не променят отговора и при промяна.
@@ -491,6 +529,113 @@ final class SequenceChanges {
     }
   }
 
+  // Смяна без нито един прием (К6)
+
+  /// Какво казва [read], след като [save] е записала смяната в модела. После
+  /// моделът е какъвто е бил.
+  T _tryOut<T>(void Function() save, T Function() read) {
+    final (change, count) = (_change, _model.groups.length);
+    final kept = {
+      for (final group in _model.groups) group: [...group.plans],
+    };
+    save();
+    final result = read();
+    _change = change;
+    for (final one in _model.groups.skip(count)) {
+      one.plans.clear();
+    }
+    _model.groups.removeRange(count, _model.groups.length);
+    kept.forEach(
+      (group, plans) => group.plans
+        ..clear()
+        ..addAll(plans),
+    );
+    return result;
+  }
+
+  /// Дали има такова повторение около [from] и след него. Отбелязаното
+  /// предварително не се гледа.
+  bool _hasRound(int from, bool Function(Round round) isWanted) {
+    final early = {
+      for (final MapEntry(:key, :value) in _model.intakes.entries)
+        if (value.plannedAt >= from) key: value,
+    };
+    early.keys.forEach(_model.intakes.remove);
+    final first = from ~/ dayMs - 2;
+    final result = _model.rounds(first, first + 24).any(isWanted);
+    _model.intakes.addAll(early);
+    return result;
+  }
+
+  /// Дали по новия график [plan] лекарството има прием до последния си ден.
+  /// Моделът вече е със смяната.
+  bool _isRinging(SequenceGroup group, SequencePlan plan, String med) =>
+      _hasRound(
+        plan.from,
+        (one) =>
+            one.id.group == group.id &&
+            one.plan.change == plan.change &&
+            one.has(med),
+      );
+
+  /// Дали от началото на [plan] лекарството щеше да има прием по досегашния си
+  /// график, но с новия край. Моделът още е без смяната.
+  bool _wasRinging(SequencePlan plan, SequenceMed med) {
+    final group = _model.groups.firstWhere(
+      (one) => one.at(life.now)?.has(med.name) ?? false,
+    );
+    final old = group.at(life.now)!;
+    return _tryOut(
+      () {
+        _drop(_upcomingOf({med.name}));
+        group.plans[group.plans.indexOf(old)] = old.withMeds([
+          for (final one in old.meds)
+            one.name == med.name ? one.copyWith(end: med.end) : one,
+        ]);
+      },
+      () => _hasRound(
+        plan.from,
+        (one) =>
+            one.id.group == group.id &&
+            one.has(med.name) &&
+            one.decisive >= plan.from &&
+            !_model.isSettledBefore(one, plan.from),
+      ),
+    );
+  }
+
+  /// Кога смяната към [plan] се отказва. Лекарствата [fresh] започват нов
+  /// график: всяко трябва да има прием (BR7.2). За останалите правилото важи
+  /// само при [hasOtherRule].
+  _Silence _silenceOf(
+    SequenceGroup group,
+    SequencePlan plan,
+    void Function() save, {
+    required Set<String> fresh,
+    required bool hasOtherRule,
+  }) {
+    final ringing = _tryOut(
+      save,
+      () => {
+        for (final one in plan.meds)
+          if (_isRinging(group, plan, one.name)) one.name,
+      },
+    );
+    if (!ringing.containsAll(fresh)) {
+      return (isRefused: true, losing: const {});
+    }
+    if (!hasOtherRule) return (isRefused: false, losing: const {});
+    final losing = {
+      for (final (index, one) in plan.meds.indexed)
+        if (!plan.isAlone &&
+            !fresh.contains(one.name) &&
+            !ringing.contains(one.name) &&
+            _wasRinging(plan, one))
+          index,
+    };
+    return (isRefused: losing.isNotEmpty || ringing.isEmpty, losing: losing);
+  }
+
   // Откога важи смяната
 
   bool _isNight(SequencePlan plan) {
@@ -561,7 +706,9 @@ final class SequenceChanges {
   /// Началото на смяната (BR6.2, BR6.4, BR6.5).
   ///
   /// [old] и [fresh] са графиците на всички засегнати поредици преди и след
-  /// нея, а [isWhole] е смяна по BR6.4.
+  /// нея, а [isWhole] е смяна по BR6.4. [rests] са поредиците, от които влизат
+  /// лекарства, с онези, които остават в тях (BR6.11). [newZone] е зоната на
+  /// новия график на свършило лекарство, което излиза.
   _Start _startOf(
     StartFrom from, {
     required Set<String> meds,
@@ -570,6 +717,8 @@ final class SequenceChanges {
     required bool isWhole,
     required bool isMoving,
     required bool isNew,
+    List<({Set<String> meds, SequencePlan rest})> rests = const [],
+    String? newZone,
   }) {
     final today = life.today;
     final isToday = from is FromToday;
@@ -584,20 +733,29 @@ final class SequenceChanges {
       return (from: startOf(day), moved: false);
     }
     // Избраният ден е по телефона, а зает е денят по плана (К6), а
-    // графикът на свършило лекарство е нов и по телефона (BR6.2).
-    final zone = _model.clock(fresh.first.zone);
-    bool isBusy(int day) => _isBusy(
-      meds,
-      isMoving ? day : zone.dayOf(startOf(day)),
-      isMoving: isMoving,
-    );
+    // графикът на свършило лекарство е нов и по телефона (BR6.2). Началото е
+    // общо, затова денят е свободен и по двата часовника (BR6.11).
+    final clocks = [
+      for (final zone in {fresh.first.zone, ?newZone}) _model.clock(zone),
+    ];
+    bool isBusy(int day) => isMoving
+        ? _isBusy(meds, day, isMoving: true)
+        : clocks.any(
+            (one) => _isBusy(meds, one.dayOf(startOf(day)), isMoving: false),
+          );
+    // Свършил график няма нощен прием, който да се довърши (К6).
+    final running = [
+      for (final plan in old)
+        if (plan.meds.any((one) => !_isFinished(one, plan.zone))) plan,
+    ];
     var moved = false;
     if (isToday && !isMoving && !isNew) {
-      if (_isOverToday(meds, fresh)) {
+      if (_isOverToday(meds, fresh) ||
+          rests.any((one) => _isOverToday(one.meds, [one.rest]))) {
         moved = true;
         day++;
       } else if (!isBusy(day) &&
-          _nightMinutes(_exactNightSwitches(old, fresh))
+          _nightMinutes(_exactNightSwitches(running, fresh))
               .any((one) => life.now <= life.phoneClock.momentOf(today, one))) {
         life.unclear(SequenceGap.beforeMorning);
         moved = true;
@@ -610,7 +768,7 @@ final class SequenceChanges {
     }
     var start = startOf(day);
     if (!isMoving && !isNew && (!isToday || moved)) {
-      final all = _exactNightSwitches(old, fresh);
+      final all = _exactNightSwitches(running, fresh);
       if (all.isNotEmpty) {
         _report.seen('смяна между „преди лягане“ и час преди сутринта');
         for (final minute in _nightMinutes(all)) {
@@ -839,7 +997,7 @@ final class SequenceChanges {
     }
     SequencePlan planFrom(int from, Switching switching) => SequencePlan(
       from: from,
-      change: _change,
+      change: _change + 1,
       switching: switching,
       zone: zone,
       time: form.time,
@@ -865,6 +1023,16 @@ final class SequenceChanges {
       meds: affected,
       old: olds,
       fresh: [draftPlan],
+      rests: [
+        for (final plan in sourcePlans)
+          (
+            meds: {for (final one in plan.meds) one.name},
+            rest: plan.withMeds([
+              for (final one in plan.meds)
+                if (!form.names.contains(one.name)) one,
+            ]),
+          ),
+      ],
       isWhole: isWhole,
       isMoving: isMoving && !isNew,
       isNew: isNew,
@@ -900,34 +1068,11 @@ final class SequenceChanges {
             phoneZone: life.phoneZone,
           );
     final before = _withoutUpcoming(affected, () => _timesOf(affected));
-    final isSaved = _call(
-      change,
-      'смяна ${_when(from)} (${form.what.join(', ')}): '
-      '$meds, ${form.time}, ${form.days}',
-      mayRefuse: _possibleProblems(form.time, form.days, meds),
-      mustRefuse: isMoving && !isNew && from is FromToday
-          ? ProblemCode.zoneFromToday
-          : null,
-    );
-    if (!isSaved) {
-      _meds -= form.added.length;
-      return;
-    }
-    _sameStart(start);
-    _drop(_upcomingOf(affected));
-    _change++;
     final switching = isMoving && !isNew
         ? Switching.zone
         : isWhole || isNew
         ? Switching.whole
         : Switching.perIntake;
-    if (switching == Switching.perIntake && restarted.isNotEmpty) {
-      final today = _model.clock(zone).dayOf(life.now);
-      final hours = _model.hoursAt(life.now);
-      if (_model.startOn(draftPlan, today, hours).start <= life.now) {
-        life.unclear(SequenceGap.returnedAfterHour);
-      }
-    }
     final startDay = _model.clock(zone).dayOf(start.from);
     var plan = planFrom(start.from, switching);
     // Избран брой дни се брои от деня на смяната (BR4.2).
@@ -941,19 +1086,50 @@ final class SequenceChanges {
             one,
       ]);
     }
-    group.plans.add(
-      _withFirstDay(
+    final names = {for (final one in meds) one.name};
+    final fresh = isNew
+        ? names
+        : {...form.added, ...restarted.intersection(names)};
+    plan = _withFirstDay(plan, fresh);
+    void save() {
+      _drop(_upcomingOf(affected));
+      _change++;
+      group.plans.add(plan);
+      for (final (index, source) in form.sources.indexed) {
+        _addRest(source, sourcePlans[index], names, start.from);
+      }
+    }
+
+    final isSaved = _call(
+      change,
+      'смяна ${_when(from)} (${form.what.join(', ')}): '
+      '$meds, ${form.time}, ${form.days}',
+      mayRefuse: _possibleProblems(form.time, form.days, meds),
+      mustRefuse: isMoving && !isNew && from is FromToday
+          ? ProblemCode.zoneFromToday
+          : null,
+      silence: _silenceOf(
+        group,
         plan,
-        isNew
-            ? {for (final one in meds) one.name}
-            : {...form.added, ...restarted},
+        save,
+        fresh: fresh,
+        hasOtherRule: form.hasOtherRule,
       ),
     );
-    if (isFinished) _endPauses({for (final one in meds) one.name}, start.from);
-    final names = {for (final one in meds) one.name};
-    for (final (index, source) in form.sources.indexed) {
-      _addRest(source, sourcePlans[index], names, start.from);
+    if (!isSaved) {
+      _meds -= form.added.length;
+      return;
     }
+    _sameStart(start);
+    save();
+    if (switching == Switching.perIntake && restarted.isNotEmpty) {
+      final today = _model.clock(zone).dayOf(life.now);
+      final hours = _model.hoursAt(life.now);
+      if (_model.startOn(draftPlan, today, hours).start <= life.now) {
+        life.unclear(SequenceGap.returnedAfterHour);
+      }
+    }
+    if (isFinished) _endPauses(names, start.from);
     _seenEdit(form, switching, isNew: isNew, isStopped: isStopped);
     if (!isNew) {
       _sameAffected(before, {
@@ -1031,7 +1207,7 @@ final class SequenceChanges {
     final own = med.copyWith(dose: _anyDose());
     SequencePlan ownFrom(int from) => SequencePlan(
       from: from,
-      change: _change,
+      change: _change + 1,
       switching: isMoving ? Switching.zone : Switching.whole,
       zone: life.phone,
       time: time,
@@ -1051,10 +1227,28 @@ final class SequenceChanges {
       // Свършило лекарство няма какво да довърши: новото му е отделно.
       old: [if (isFinished) rest else old],
       fresh: [if (!isFinished) ownFrom(life.now), rest],
+      newZone: isFinished ? life.phone : null,
       isWhole: true,
       isMoving: isMoving,
       isNew: false,
     );
+    var plan = ownFrom(start.from);
+    if (isFinished) plan = _withFirstDay(plan, {med.name});
+    final group2 = SequenceGroup(_model.groups.length);
+    void save() {
+      _drop(_upcomingOf(names));
+      _change++;
+      _model.groups.add(group2);
+      group2.plans.add(plan);
+      _addRest(
+        group,
+        old,
+        {med.name},
+        start.from,
+        switching: isMoving ? Switching.zone : Switching.whole,
+      );
+    }
+
     final isSaved = _call(
       LeaveSequence(
         plan: life.planIds[med.name]!,
@@ -1073,23 +1267,21 @@ final class SequenceChanges {
       mustRefuse: isMoving && from is FromToday
           ? ProblemCode.zoneFromToday
           : null,
+      silence: _silenceOf(
+        group2,
+        plan,
+        save,
+        fresh: {if (isFinished) med.name},
+        hasOtherRule:
+            med != old.meds.first ||
+            !time.isSame(old.time) ||
+            !days.isSame(old.days),
+      ),
     );
     if (!isSaved) return;
     _sameStart(start);
-    _drop(_upcomingOf(names));
-    _change++;
-    final group2 = SequenceGroup(_model.groups.length);
-    _model.groups.add(group2);
-    final plan = ownFrom(start.from);
-    group2.plans.add(isFinished ? _withFirstDay(plan, {med.name}) : plan);
+    save();
     if (isFinished) _endPauses({med.name}, start.from);
-    _addRest(
-      group,
-      old,
-      {med.name},
-      start.from,
-      switching: isMoving ? Switching.zone : Switching.whole,
-    );
     _report.seen('смяна: излизане');
     life.unclear(SequenceGap.leftThenStopped);
   }

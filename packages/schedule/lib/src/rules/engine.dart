@@ -73,6 +73,16 @@ final class _Collector {
         reason: reason,
       );
 
+  /// Намерените причини, казани за [line].
+  void explainTo(
+    PlanTimeline line,
+    void Function(PlanTimeline, NotComputedReason) explain,
+  ) {
+    for (final one in _reasons.values) {
+      explain(line, one.reason);
+    }
+  }
+
   static List<DueIntake> _sorted(List<(int, DueIntake)> items) {
     items.sort((a, b) {
       final moment = a.$2.plannedAt.ms.compareTo(b.$2.plannedAt.ms);
@@ -754,7 +764,7 @@ final class RulesEngine implements ScheduleRules, PlanSurroundings {
     final it = line(plan);
     final result = _Collector();
     if (it.versions.isEmpty) return result.forecast;
-    final open = openOf(it);
+    final open = openOf(it, explain: result.explain);
     if (open.isNotEmpty) {
       result.intakes.add((it.order, open.first));
     } else {
@@ -774,8 +784,12 @@ final class RulesEngine implements ScheduleRules, PlanSurroundings {
     return result.forecast;
   }
 
-  /// Чакащият и отложените приеми на плана, по час.
-  List<DueIntake> openOf(PlanTimeline line) {
+  /// Чакащият и отложените приеми на плана, по час. Каквото не може да се
+  /// сметне, липсва, а причината се дава на [explain].
+  List<DueIntake> openOf(
+    PlanTimeline line, {
+    void Function(PlanTimeline, NotComputedReason)? explain,
+  }) {
     if (line.openEntries.isEmpty) return const [];
     final keys = {for (final one in line.openEntries) one.key};
     final result = _Collector();
@@ -786,13 +800,12 @@ final class RulesEngine implements ScheduleRules, PlanSurroundings {
         if (_openOwn(line, one) case final open?) _add(result, line, open);
       });
     }
-    if (sinceLastOf(line).open.isNotEmpty) {
-      _guard(
-        result,
-        line,
-        () => _sinceLastIntake(result, line, always, always),
-      );
-    }
+    // И самото подреждане на версиите може да пита за зоната.
+    _guard(result, line, () {
+      if (sinceLastOf(line).open.isNotEmpty) {
+        _sinceLastIntake(result, line, always, always);
+      }
+    });
     if (groupOf(line.id) case final group?) {
       _guard(result, line, () {
         for (final day in group.openDays) {
@@ -810,6 +823,7 @@ final class RulesEngine implements ScheduleRules, PlanSurroundings {
         }
       });
     }
+    if (explain != null) result.explainTo(line, explain);
     return [
       for (final one in result.forecast.intakes)
         if (keys.contains(one.key)) one,
@@ -875,11 +889,7 @@ final class RulesEngine implements ScheduleRules, PlanSurroundings {
     if (found.isEmpty && isLimit) {
       result.explain(line, NotComputedReason.searchLimit);
     }
-    if (explain != null) {
-      for (final one in result._reasons.values) {
-        explain(line, one.reason);
-      }
-    }
+    if (explain != null) result.explainTo(line, explain);
     found.sort((a, b) => a.plannedAt.ms.compareTo(b.plannedAt.ms));
     return found.take(1).toList();
   }
@@ -994,12 +1004,44 @@ final class RulesEngine implements ScheduleRules, PlanSurroundings {
   }
 
   @override
-  bool givesIntakes(PlanVersion version) {
+  bool givesIntakes(PlanVersion version) => _hasIntakes(
+    version,
+    (engine, line, info, day) => [
+      for (final one in line.rawOn(
+        info,
+        engine._hoursFor(line, info.start),
+        day,
+      ))
+        if (one.moment.ms >= info.start.ms) one,
+    ],
+  );
+
+  @override
+  bool bringsIntakes(PlanVersion version) {
+    final passed = [
+      for (final one in data.last)
+        if ((one.plannedAt ?? one.recordedAt).ms < version.effectiveFrom.ms)
+          one,
+    ];
+    return RulesEngine(data.copyWith(last: passed))._hasIntakes(
+      version,
+      (engine, line, info, day) => [
+        for (final one in line.on(day))
+          if (one.info == info && !line.isClosed(one.key)) one,
+      ],
+    );
+  }
+
+  /// Дали [on] намира прием в някой ден от началото на версията до края ѝ.
+  /// Зависимо лекарство участва в повторенията на първото в поредицата си.
+  bool _hasIntakes(
+    PlanVersion version,
+    List<Planned> Function(RulesEngine, PlanTimeline, VersionInfo, int day) on,
+  ) {
     final (engine, line, info) = _withVersion(version);
     if (info.rules.any((one) => one is AsNeededRule || one is EventRule)) {
       return true;
     }
-    final hours = engine._hoursFor(line, info.start);
     if (info.sinceLast != null) {
       return engine.sinceLastOf(line).givesIntakes(info);
     }
@@ -1012,14 +1054,14 @@ final class RulesEngine implements ScheduleRules, PlanSurroundings {
         return false;
       }
       final found = leader == null
-          ? line
-                .rawOn(info, hours, day)
-                .any((one) => one.isInCourse && one.moment.ms >= info.start.ms)
+          ? on(engine, line, info, day).any((one) => one.isInCourse)
           : info.course!.spanAt(day)?.phase is IntakePhase &&
-                engine
-                    .line(leader.version.plan)
-                    .rawOn(leader, hours, day)
-                    .any((one) => one.moment.ms >= info.start.ms);
+                on(
+                  engine,
+                  engine.line(leader.version.plan),
+                  leader,
+                  day,
+                ).isNotEmpty;
       if (found) return true;
     }
     return false;

@@ -3,19 +3,21 @@ import 'package:schedule/schedule.dart';
 import 'walk.dart';
 import 'wall_clock.dart';
 
-/// Лекарствата на всяка поредица, по ред.
+/// Лекарствата на всяка поредица, по ред. Отменена поредица не е започвала и не
+/// се обхожда (BR6.7).
 List<List<Plan>> sequencesOf(PlanSet set) {
   final found = <SequenceId, List<Plan>>{};
   for (final plan in set.plans) {
-    final ids = {for (final one in plan.versions) ?one.sequence?.id};
+    final ids = {for (final one in liveVersions(plan)) ?one.sequence?.id};
     for (final id in ids) {
       (found[id] ??= []).add(plan);
     }
   }
-  int position(Plan plan, SequenceId id) => plan.versions
-      .firstWhere((one) => one.sequence?.id == id)
-      .sequence!
-      .position;
+  int position(Plan plan, SequenceId id) =>
+      liveVersions(plan)
+          .firstWhere((one) => one.sequence?.id == id)
+          .sequence!
+          .position;
   return [
     for (final MapEntry(key: id, value: plans) in found.entries)
       plans..sort((a, b) => position(a, id).compareTo(position(b, id))),
@@ -76,10 +78,23 @@ final class _SequenceWalk {
       if (!_isIntakeDay(timetable, date) || !isDayOf(rule.days, date)) continue;
       final start = clock.momentOf(date, time);
       if (start < first.effectiveFrom.ms) continue;
+      final begun = _begunAt(date, start);
+      // Отговор се дава най-рано от предишния ден (FR10.3), затова правилата не
+      // казват нищо за смяна между отговор отпреди 3 дни и повторението му.
+      if (daysBetween(clock.dateAt(begun), date) >= 3 &&
+          _isChangedBetween(begun, start)) {
+        return Walk(
+          given: const [],
+          planned: const [],
+          doubts: const {
+            'поредица със смяна след отговор за 3 дни напред (FR10.3)',
+          },
+        );
+      }
       final members = [
         for (final plan in plans)
           if (!_isOver(plan, date, counted[plan.head.id] ?? 0))
-            _memberAt(plan, _begunAt(date, start)),
+            _memberAt(plan, begun),
       ];
       for (final one in members) {
         counted.update(
@@ -232,6 +247,10 @@ final class _SequenceWalk {
             ?.recordedAt
             .ms,
   ].reduce((a, b) => a < b ? a : b);
+
+  bool _isChangedBetween(int from, int to) => live.values
+      .expand((one) => one)
+      .any((one) => one.effectiveFrom.ms > from && one.effectiveFrom.ms <= to);
 
   /// Повторението е по версиите, които важат, когато започва.
   _Member _memberAt(Plan plan, int start) {

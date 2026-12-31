@@ -309,39 +309,73 @@ final class SinceLastChanges {
 
   /// Доза, край или пак същият интервал: основата остава, освен при минаване
   /// на местния час (BR3.4, BR5.5).
-  void _editSame(Edit edit, _Start start) {
+  void _editSame(Edit edit, _Start start, {_End? chosenEnd}) {
     final current = start.current;
     // Само със същия интервал зоната става тази на телефона (BR6.5, BR6.6).
     final takesZone = edit == Edit.sameInterval;
     final isMoving = takesZone && start.isAway && !start.isNew;
     final zone = takesZone ? life.phone : current.zone;
-    final from = _isToday(start) ? start.at : _midnight(start.day);
+    // При минаване на местния час началото не е в зает ден (BR6.5).
+    final chosenFrom = _isToday(start) ? start.at : _midnight(start.day);
+    var day = start.day;
+    while (isMoving &&
+        !_isToday(start) &&
+        !_isNewFrom(start, chosenFrom) &&
+        _isBusy(day, isMoving: true)) {
+      day = day.addDays(1);
+    }
+    final from = day == start.day ? chosenFrom : _midnight(day);
     // Смяна, която започва след края на курса, е като нов план и иска първи
     // час (BR6.2 и уточнението към К6).
     final isNew = _isNewFrom(start, from);
     final wantsFirst = isMoving || isNew;
-    final firstAt = wantsFirst && life.chance(80) ? _around(from) : null;
+    final firstAt = wantsFirst && life.chance(80)
+        ? _around(life.chance(50) ? chosenFrom : from)
+        : null;
     var end = _endOf(start);
     var countFrom = current.countFrom;
     if (edit == Edit.end || isNew) {
       final wall = life.clock(zone);
-      end = _chooseEnd(wall.dateAt(isNew ? firstAt ?? from : from), start.day);
+      end =
+          chosenEnd ??
+          _chooseEnd(wall.dateAt(isNew ? firstAt ?? from : from), start.day);
       if (end.count != null) countFrom = from;
-      if (isNew && end.lastDate != null && firstAt != null) {
-        if (wall.dateAt(firstAt).isAfter(end.lastDate!)) return;
-      }
     }
     final dose = edit == Edit.end ? current.dose : _anyDose();
     final lastDate = end.lastDate;
+    final fresh = ModelVersion(
+      number: _nextNumber,
+      from: from,
+      recordedAt: start.at,
+      cancels: _upcoming(start.at),
+      zone: zone,
+      status: isNew ? PlanStatus.active : current.status,
+      kind: PlanKind.sinceLast,
+      everyMinutes: current.everyMinutes,
+      firstAt: firstAt ?? current.firstAt,
+      startsBase: wantsFirst,
+      hasOwnFirst: wantsFirst,
+      dose: dose,
+      lastDate: end.lastDate,
+      count: end.count,
+      countFrom: countFrom,
+    );
     final ProblemCode? problem;
     if (isMoving && _isToday(start)) {
       problem = ProblemCode.zoneFromToday;
-    } else if (wantsFirst && firstAt == null) {
+    } else if (wantsFirst && (firstAt == null || firstAt < from)) {
       problem = ProblemCode.noFirstTime;
+    } else if (wantsFirst) {
+      problem = _emptyCourse(start, fresh);
     } else if (edit == Edit.end &&
         !isNew &&
         lastDate != null &&
-        lastDate.compareTo(start.day.addDays(_isToday(start) ? 0 : -1)) < 0) {
+        // Последният ден е по зоната на плана, а не по телефона (BR4.3).
+        life
+            .clock(zone)
+            .dateAt(from)
+            .addDays(_isToday(start) ? 0 : -1)
+            .isAfter(lastDate)) {
       problem = ProblemCode.endBeforeStart;
     } else {
       problem = null;
@@ -363,27 +397,33 @@ final class SinceLastChanges {
         firstAt: firstAt,
       ),
       problem: problem,
-      movesDay: false,
-      versions: [
-        ModelVersion(
-          number: _nextNumber,
-          from: from,
-          recordedAt: start.at,
-          cancels: _upcoming(start.at),
-          zone: zone,
-          status: isNew ? PlanStatus.active : current.status,
-          kind: PlanKind.sinceLast,
-          everyMinutes: current.everyMinutes,
-          firstAt: firstAt ?? current.firstAt,
-          startsBase: wantsFirst,
-          hasOwnFirst: wantsFirst,
-          dose: dose,
-          lastDate: end.lastDate,
-          count: end.count,
-          countFrom: countFrom,
-        ),
-      ],
+      movesDay: day != start.day,
+      versions: [fresh],
     );
+  }
+
+  /// Проблемът, когато по новото правило до края няма прием (К6, BR7.2).
+  /// Отбелязаното предварително не се гледа.
+  ProblemCode? _emptyCourse(_Start start, ModelVersion fresh) {
+    final wall = life.clock(fresh.zone);
+    if (fresh.lastDate case final last?) {
+      final from = wall.dateAt(fresh.from);
+      final earliest = _isToday(start)
+          ? wall.dateAt(start.at)
+          : from.addDays(start.isNew ? 0 : -1);
+      if (earliest.isAfter(last)) return ProblemCode.endBeforeStart;
+      if (wall.dateAt(fresh.firstAt!).isAfter(last)) {
+        return ProblemCode.noIntakes;
+      }
+    }
+    final passed = [
+      for (final one in life.history)
+        if (one.plannedAt < fresh.from) one,
+    ];
+    final count = fresh.count;
+    return count != null && _model.countedIn(fresh, passed).length >= count
+        ? ProblemCode.noIntakes
+        : null;
   }
 
   int _anyDose() => 1 + life.random.nextInt(9);
@@ -414,13 +454,11 @@ final class SinceLastChanges {
         if (edit == Edit.sinceLast || one * 60 != current.everyMinutes) one,
     ]);
     final isMoving = start.isAway && !start.isNew;
-    // Няма стари приеми, които да пази зает ден (BR6.2).
-    final (:day, :from, :moved) = start.isNew
-        ? (
-            day: start.day,
-            from: _isToday(start) ? start.at : _midnight(start.day),
-            moved: false,
-          )
+    // Няма стари приеми, които да пази зает ден (BR6.2), и когато курсът
+    // свършва преди избрания ден (К6).
+    final chosenFrom = _isToday(start) ? start.at : _midnight(start.day);
+    final (:day, :from, :moved) = _isNewFrom(start, chosenFrom)
+        ? (day: start.day, from: chosenFrom, moved: false)
         : _freeDay(start, isMoving: isMoving);
     final isNew = _isNewFrom(start, from);
     final kind = edit == Edit.sinceLast ? Chosen.kind : Chosen.interval;
@@ -445,12 +483,24 @@ final class SinceLastChanges {
       end = _chooseEnd(wall.dateAt(isNew ? firstAt ?? from : from), day);
       if (end.count != null) countFrom = from;
     }
-    if (isFirstValid &&
-        end.lastDate != null &&
-        life.clock(life.phone).dateAt(firstAt).isAfter(end.lastDate!)) {
-      return;
-    }
     final dose = _anyDose();
+    final fresh = ModelVersion(
+      number: _nextNumber,
+      from: from,
+      recordedAt: start.at,
+      cancels: _upcoming(start.at),
+      zone: life.phone,
+      status: isNew ? PlanStatus.active : current.status,
+      kind: PlanKind.sinceLast,
+      everyMinutes: hours * 60,
+      firstAt: firstAt,
+      startsBase: true,
+      hasOwnFirst: true,
+      dose: dose,
+      lastDate: end.lastDate,
+      count: end.count,
+      countFrom: countFrom,
+    );
     if (isNew) _report.seen('смяна: свършило лекарство');
     _apply(
       edit,
@@ -467,28 +517,10 @@ final class SinceLastChanges {
       problem: isMoving && _isToday(start)
           ? ProblemCode.zoneFromToday
           : isFirstValid
-          ? null
+          ? _emptyCourse(start, fresh)
           : ProblemCode.noFirstTime,
       movesDay: moved,
-      versions: [
-        ModelVersion(
-          number: _nextNumber,
-          from: from,
-          recordedAt: start.at,
-          cancels: _upcoming(start.at),
-          zone: life.phone,
-          status: isNew ? PlanStatus.active : current.status,
-          kind: PlanKind.sinceLast,
-          everyMinutes: hours * 60,
-          firstAt: firstAt,
-          startsBase: true,
-          hasOwnFirst: true,
-          dose: dose,
-          lastDate: end.lastDate,
-          count: end.count,
-          countFrom: countFrom,
-        ),
-      ],
+      versions: [fresh],
     );
   }
 
@@ -667,9 +699,19 @@ final class SinceLastChanges {
       return _setStatus(PlanStatus.paused, '„Пауза“', (firstAt: null));
     }
     final isSinceLast = current.kind == PlanKind.sinceLast;
-    final firstAt = isSinceLast && life.chance(60)
+    var firstAt = isSinceLast && life.chance(60)
         ? _around(life.now) - (life.chance(10) ? 40 * hourMs : 0)
         : null;
+    // Във всяка четвърта редица е въведен същият час, щом още не е минал
+    // (BR5.5): случайният избор рядко го уцелва.
+    final same = current.firstAt;
+    if (life.seed % 4 == 3 &&
+        firstAt != null &&
+        same != null &&
+        same > life.now + 1000) {
+      firstAt = same;
+      _report.seen('„Продължи“ със същия първи час');
+    }
     _setStatus(
       PlanStatus.active,
       firstAt == null && isSinceLast
@@ -677,6 +719,85 @@ final class SinceLastChanges {
           : '„Продължи“',
       (firstAt: firstAt),
     );
+  }
+
+  /// Докато прием чака, краят става днес или утре: новият му час често е след
+  /// последния ден и той отпада (К6). Невярно, когато не може.
+  bool endSoon() {
+    final at = life.now + 1000;
+    final current = _model.effective(at);
+    if (_model.isStillHidden ||
+        current.kind != PlanKind.sinceLast ||
+        current.status != PlanStatus.active ||
+        _isFinished(current, at)) {
+      return false;
+    }
+    final last = life
+        .clock(current.zone)
+        .dateAt(at)
+        .addDays(life.pick([0, 0, 0, 1]));
+    // Край преди ден 1, когато прием е отбелязан предварително, е отделен
+    // въпрос (7001340): пакетът смята курса за свършил още в последния ден.
+    final first = current.firstAt;
+    if (first != null && life.clock(current.zone).dateAt(first).isAfter(last)) {
+      return false;
+    }
+    _editSame(
+      Edit.end,
+      (
+        from: const FromToday(),
+        day: life.clock(life.phone).dateAt(at),
+        at: at,
+        current: current,
+        isNew: false,
+        isAway:
+            life.clock(life.phone).offsetAt(at) !=
+            life.clock(current.zone).offsetAt(at),
+      ),
+      chosenEnd: (
+        draft: DraftDate(lastDate: last),
+        lastDate: last,
+        count: null,
+      ),
+    );
+    return true;
+  }
+
+  /// Чакащ прием минава през две нови основи (BR5.7): „Пауза“, друг интервал
+  /// от утре и „Продължи“ с първи час, в който важи вече вторият. Случайният
+  /// избор не стига дотук, докато приемът още чака. Невярно, когато не може.
+  bool resumeBeyondUpcoming() {
+    final at = life.now + 1000;
+    final current = _model.effective(at);
+    if (_model.isStillHidden ||
+        current.kind != PlanKind.sinceLast ||
+        current.status != PlanStatus.active ||
+        _isFinished(current, at)) {
+      return false;
+    }
+    _setStatus(PlanStatus.paused, '„Пауза“', (firstAt: null));
+    final changedAt = life.now + 1000;
+    final today = life.clock(life.phone).dateAt(changedAt);
+    final paused = _model.effective(changedAt);
+    _editInterval(Edit.interval, (
+      from: const FromTomorrow(),
+      day: today.addDays(1),
+      at: changedAt,
+      current: paused,
+      isNew: false,
+      isAway:
+          life.clock(life.phone).offsetAt(changedAt) !=
+          life.clock(paused.zone).offsetAt(changedAt),
+    ));
+    final coming = _model.upcoming(life.now + 1000).firstOrNull;
+    if (coming?.firstAt case final first?) {
+      final minutes = life.pick([0, 0, 1, 90]);
+      _setStatus(PlanStatus.active, '„Продължи“', (
+        firstAt: first + minutes * minuteMs,
+      ));
+      _report.seen('чакащ прием пред две нови основи');
+    }
+    return true;
   }
 
   /// Въвежда първи час, когато планът го чака; невярно, когато не го чака.
@@ -862,7 +983,12 @@ final class SinceLastChanges {
           (one) => one.$2 == all.intakes[one.$1 + 1],
         );
     if (!isOnlyLastOldMissing) {
-      life.differ('прегледът е друг само с приемите по К6');
+      String line(IntakeForecast of) =>
+          of.intakes.map((one) => life.text(one.plannedAt.ms)).join(', ');
+      life.differ(
+        'прегледът е друг само с приемите по К6: [${line(all)}], '
+        'а с тях [${line(needed)}]',
+      );
     }
     _report.gap(
       SinceLastGap.lastOldNotGiven.label,
@@ -985,6 +1111,8 @@ final class SinceLastChanges {
     for (var step = 0; step < 200 && fresh < 2; step++) {
       final forecast = _model.forecast(history, now, now + 40 * dayMs);
       gaps.addAll(forecast.gaps);
+      // Отпадналият вече не е прием и в прегледа (К6).
+      history.removeWhere(forecast.dropped.contains);
       final due = forecast.dues.firstOrNull;
       if (due == null) break;
       now = max(now, due.at);

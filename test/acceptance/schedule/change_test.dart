@@ -1158,4 +1158,101 @@ void main() {
       );
     });
   });
+
+  group('П84 смяна, след която до края няма нито един прием', () {
+    /// Всеки ден в 8:00 от понеделник, 4.01, до петък, 8.01; сега е сряда и
+    /// приемът в 8:00 е взет.
+    Future<(World, PlanId)> onWednesday() async {
+      final world = World('4.01 0:30');
+      final plan = await world.create(
+        draft(clock(['8:00']), end: const DraftDays(days: 5)),
+      );
+      world.moveTo('6.01 9:00');
+      await world.takeAllFrom('4.01 0:30');
+      return (world, plan);
+    }
+
+    final onSundays = clock(['8:00'], days: onDays({Weekday.sunday}));
+    const refused = [(ProblemCode.noIntakes, 'phases')];
+
+    test('П84.1 дните стават само неделя, а краят остава петък: '
+        'отказ', () async {
+      final (world, plan) = await onWednesday();
+      final problems = await world.refuse(
+        world.editing(plan, draft(onSundays, end: const DraftDays(days: 5))),
+      );
+      expect(codes(problems), refused);
+      expect(
+        await world.rings('6.01 9:00', '1.02 0:00'),
+        daily(['7.01', '8.01'], ['8:00']),
+        reason: 'старият график остава',
+      );
+    });
+
+    test('П84.2 същото с край в неделя: записва се и звъни на 10.01', () async {
+      final (world, plan) = await onWednesday();
+      await world.edit(
+        plan,
+        draft(
+          onSundays,
+          end: DraftDate(lastDate: day('10.01')),
+          chosen: {Chosen.end},
+        ),
+      );
+      expect(
+        await world.rings('6.01 9:00', '1.02 0:00'),
+        daily(['10.01'], ['8:00']),
+      );
+    });
+
+    test('П84.3 само краят става днес, след последния прием: записва се и '
+        'повече не звъни', () async {
+      final (world, plan) = await onWednesday();
+      await world.edit(
+        plan,
+        draft(
+          clock(['8:00']),
+          end: DraftDate(lastDate: day('6.01')),
+          chosen: {Chosen.end},
+        ),
+      );
+      expect(await world.rings('6.01 9:00', '1.02 0:00'), isEmpty);
+    });
+
+    test('П84.4 цикъл с по 3 приема и 2 дни почивка става обикновен курс '
+        'без нов край: отказ', () async {
+      const threeIntakes = DraftCount(count: 3);
+      final world = World('1.01 0:30');
+      final plan = await world.create(
+        draftOf([
+          DraftIntakes(end: threeIntakes, rule: clock(['9:00'])),
+          const DraftRest(end: DraftDays(days: 2)),
+        ], repeats: true),
+      );
+      world.moveTo('12.01 10:00');
+      await world.takeAllFrom('1.01 0:30');
+      final problems = await world.refuse(
+        world.editing(plan, draft(clock(['9:00']), end: threeIntakes)),
+      );
+      expect(codes(problems), refused);
+    });
+
+    test('П84.5 поредица за 5 дни, дните стават само неделя: отказ', () async {
+      const fiveDays = DraftDays(days: 5);
+      final world = World('4.01 0:30');
+      final plans = await world.createAll([
+        draft(clock(['8:00']), end: fiveDays),
+        draft(afterPrevious(10), end: fiveDays),
+      ]);
+      world.moveTo('6.01 9:00');
+      await world.takeAllFrom('4.01 0:30');
+      final problems = await world.refuse(
+        world.editingSequence(plans.first, [
+          (plans.first, draft(onSundays, end: fiveDays)),
+          (plans.last, draft(afterPrevious(10), end: fiveDays)),
+        ]),
+      );
+      expect(codes(problems).toSet(), refused.toSet());
+    });
+  });
 }

@@ -110,6 +110,12 @@ final class PlanTimeline {
 
   final byKey = <DueKey, LastIntake>{};
 
+  /// Дали приемът има отговор; чакащият и отложеният нямат.
+  bool isClosed(DueKey key) => switch (byKey[key]?.state) {
+    null || Waiting() || Snoozed() => false,
+    Taken() || Skipped() || NoAnswer() => true,
+  };
+
   /// Неотменените версии по начало, после по номер.
   final versions = <VersionInfo>[];
   final _all = <PlanVersionId, VersionInfo>{};
@@ -304,10 +310,21 @@ final class PlanTimeline {
     bool Function(SequenceId?) where,
   ) => versions.any(
     (one) =>
-        one.version.status != PlanStatus.active &&
+        _isHalt(one) &&
         where(one.version.sequence?.id) &&
         _isWithin(one.start, from, until),
   );
+
+  /// Дали версията спира плана. Смяна по време на пауза също е на пауза, но
+  /// нищо не спира (BR5.3).
+  static bool _isHalt(VersionInfo info) {
+    final before = info.previous?.version.status ?? PlanStatus.active;
+    return switch (info.version.status) {
+      PlanStatus.active => false,
+      PlanStatus.paused => before == PlanStatus.active,
+      PlanStatus.stopped => before != PlanStatus.stopped,
+    };
+  }
 
   /// Дали в периода има момент, в който планът е активен.
   bool isActiveWithin(Moment from, Moment to) => [
@@ -682,11 +699,18 @@ final class PlanTimeline {
   /// е приключил: тя го продължава. „Пауза“ и „Продължи“ записват предстоящото
   /// пак, затова се гледа първата от така отменените (BR6.8). Отменените може да
   /// са при друга версия от същия запис.
+  ///
+  /// Нова смяна на графика от човека важи от своя запис (BR5.5). Тя прави само
+  /// една версия, а действието върху състоянието записва и действащата; остане
+  /// ли само предстоящата, друго в нея е единствено състоянието.
   Moment recordedAtOf(VersionInfo info) {
     var version = info.version;
     while (true) {
-      final before = plan.versions
-          .where((one) => one.changeNumber == version.changeNumber)
+      final together = [
+        for (final one in plan.versions)
+          if (one.changeNumber == version.changeNumber) one,
+      ];
+      final before = together
           .expand((one) => one.cancels)
           .map((id) => infoOf(id)?.version)
           .whereType<PlanVersion>()
@@ -696,8 +720,11 @@ final class PlanTimeline {
                 one.changeNumber < version.changeNumber &&
                 one.effectiveFrom == version.effectiveFrom &&
                 one.zone == version.zone &&
-                (one.timetable == version.timetable ||
-                    _haveSameInterval(one, version)),
+                (together.length > 1
+                    ? one.timetable == version.timetable ||
+                          _haveSameInterval(one, version)
+                    : one.timetable == version.timetable &&
+                          one.status != version.status),
           )
           .firstOrNull;
       if (before == null) return version.recordedAt;
@@ -848,6 +875,10 @@ final class PlanTimeline {
   bool _isOlder(LastIntake entry, VersionInfo info) {
     final by = infoOf(entry.version);
     if (by == null) {
+      // Версията я няма: решава часът. Прием след началото не е стар.
+      if ((entry.plannedAt ?? entry.recordedAt).ms >= info.start.ms) {
+        return false;
+      }
       return switch (entry.key) {
         DatedKey(:final slot) => !info.slots.contains(slot),
         _ => true,

@@ -309,6 +309,250 @@ void main() {
     });
   });
 
+  group('смяна без нито един прием до края (К6, решение от 30.12.2026)', () {
+    const noIntakes = [(ProblemCode.noIntakes, 'phases')];
+    final sundays = onDays({Weekday.sunday});
+    DraftDate until(String last) => DraftDate(lastDate: day(last));
+
+    /// Всеки ден в 9:00 от понеделник, 4.01, до петък, 8.01; сега е [now] и
+    /// всичко дотогава е взето.
+    Future<(Desk, PlanId)> weekAt(String now) async {
+      final desk = Desk('4.01 0:30');
+      final [plan] = await desk.create([
+        draft(clock(['9:00']), end: until('8.01')),
+      ]);
+      await desk.takeUntil(now);
+      return (desk, plan);
+    }
+
+    test('други дни: отказ от днес, от утре и от избран ден, а с по-късен '
+        'край не', () async {
+      final (desk, plan) = await weekAt('6.01 10:00');
+      for (final from in [
+        const FromToday(),
+        const FromTomorrow(),
+        FromDate(date: day('8.01')),
+      ]) {
+        EditPlan to(String last) => desk.editing(
+          plan,
+          draft(clock(['9:00'], days: sundays), end: until(last)),
+          from: from,
+        );
+        expect(codes(await desk.refuse(to('8.01'))), noIntakes);
+        expect((await desk.ask(to('10.01'))).problems, isEmpty);
+      }
+    });
+
+    test('в последния ден след последния прием: доза, хранене и край минават, '
+        'а друг час не', () async {
+      final (desk, plan) = await weekAt('8.01 10:00');
+      for (final from in [const FromToday(), const FromTomorrow()]) {
+        Future<ChangeOutcome> ask(PlanDraft entered) =>
+            desk.ask(desk.editing(plan, entered, from: from));
+        for (final entered in [
+          draft(clock(['9:00'], dose: pills(2)), end: until('8.01')),
+          draft(clock(['9:00']), end: until('8.01'), meal: MealNote.after),
+          draft(clock(['9:00']), end: until('8.01'), chosen: {Chosen.end}),
+          draft(clock(['9:00']), end: until('9.01'), chosen: {Chosen.end}),
+        ]) {
+          expect((await ask(entered)).problems, isEmpty);
+        }
+        final earlier = draft(clock(['8:00']), end: until('8.01'));
+        expect(codes((await ask(earlier)).problems), noIntakes);
+      }
+    });
+
+    test('прием, който още предстои в стария си час с новата доза, е прием '
+        '(BR6.3)', () async {
+      final (desk, plan) = await weekAt('8.01 8:30');
+      await desk.apply(
+        desk.editing(
+          plan,
+          draft(clock(['8:00'], dose: pills(2)), end: until('8.01')),
+        ),
+      );
+      expect(await desk.rings('8.01 8:30', '1.02 0:00'), ['8.01 9:00, доза 2']);
+    });
+
+    test('излизане от поредица със свой график', () async {
+      final desk = Desk('4.01 0:30');
+      final [_, second] = await desk.create([
+        draft(clock(['9:00'])),
+        draft(afterPrevious(10), end: until('8.01')),
+      ]);
+      await desk.takeUntil('6.01 10:00');
+      LeaveSequence to(DraftDaysOf days) => desk.leaving(
+        second,
+        draft(clock(['12:00'], days: days), end: until('8.01')),
+      );
+      expect(codes(await desk.refuse(to(sundays))), noIntakes);
+      await desk.apply(to(const DraftEveryDay()));
+    });
+
+    test('свършило лекарство в поредица не спира смяната, докато друго '
+        'звъни', () async {
+      final desk = Desk('4.01 0:30');
+      final [first, second, third] = await desk.create([
+        draft(clock(['9:00']), end: until('5.01')),
+        draft(afterPrevious(10), end: until('5.01')),
+        draft(afterPrevious(10), end: until('8.01')),
+      ]);
+      await desk.takeUntil('6.01 10:00');
+      EditSequence to(DraftClock lead) => desk.arranging(first, [
+        (first, draft(lead, end: until('5.01'))),
+        (second, draft(afterPrevious(10), end: until('5.01'))),
+        (third, draft(afterPrevious(10), end: until('8.01'))),
+      ]);
+      // Часът и дните са на поредицата: без прием за никое е отказ.
+      expect(
+        codes(await desk.refuse(to(clock(['9:00'], days: sundays)))),
+        noIntakes,
+      );
+      await desk.apply(to(clock(['12:00'])));
+      expect(await desk.rings('7.01 0:00', '1.02 0:00'), [
+        '7.01 12:00, доза 1',
+        '8.01 12:00, доза 1',
+      ]);
+    });
+
+    test('непипнато лекарство в поредица, което новите дни махат, спира '
+        'смяната', () async {
+      final desk = Desk('4.01 0:30');
+      final [first, second] = await desk.create([
+        draft(clock(['9:00'])),
+        draft(afterPrevious(10), end: until('8.01')),
+      ]);
+      await desk.takeUntil('6.01 10:00');
+      final lead = draft(clock(['9:00'], days: sundays));
+      final whole = await desk.refuse(
+        desk.arranging(first, [
+          (first, lead),
+          (second, draft(afterPrevious(10), end: until('8.01'))),
+        ]),
+      );
+      expect(whole, [
+        ScheduleProblem(code: ProblemCode.noIntakes, field: 'phases', draft: 1),
+      ]);
+      // Второто няма чернова: сочи го планът.
+      final alone = await desk.refuse(desk.editing(first, lead));
+      expect(alone, [
+        ScheduleProblem(
+          code: ProblemCode.noIntakes,
+          field: 'phases',
+          plans: [second],
+        ),
+      ]);
+      // С нов край до неделя прием има.
+      await desk.apply(
+        desk.arranging(first, [
+          (first, lead),
+          (second, draft(afterPrevious(10), end: until('10.01'))),
+        ]),
+      );
+    });
+
+    test('лекарство в поредица, на което и по досегашния график не остава '
+        'прием, не спира смяната', () async {
+      final desk = Desk('4.01 0:30');
+      final [first, second] = await desk.create([
+        draft(clock(['9:00']), end: until('6.01')),
+        draft(afterPrevious(10)),
+      ]);
+      await desk.takeUntil('6.01 10:00');
+      EditSequence to(StartFrom from) => desk.arranging(first, [
+        (first, draft(clock(['12:00']), end: until('6.01'))),
+        (second, draft(afterPrevious(10))),
+      ], from: from);
+      expect((await desk.ask(to(const FromTomorrow()))).problems, isEmpty);
+      await desk.apply(to(const FromToday()));
+      expect(await desk.rings('6.01 10:00', '8.01 0:00'), [
+        '7.01 12:00, доза 1',
+      ]);
+    });
+
+    test('в поредица се гледа досегашният график с новия край', () async {
+      final desk = Desk('4.01 0:30');
+      final [first, second] = await desk.create([
+        draft(clock(['9:00'])),
+        draft(afterPrevious(10)),
+      ]);
+      await desk.takeUntil('6.01 10:00');
+      EditSequence to(String last) => desk.arranging(first, [
+        (first, draft(clock(['9:00'], days: sundays))),
+        (second, draft(afterPrevious(10), end: until(last))),
+      ]);
+      expect((await desk.refuse(to('8.01'))).single.draft, 1);
+      // До края днес и по досегашния график прием няма.
+      await desk.apply(to('6.01'));
+    });
+
+    test('в последния ден по-късен час: взетият прием не идва пак, а чакащият '
+        'минава на него (BR6.3)', () async {
+      for (final isTaken in [true, false]) {
+        final (desk, plan) = await weekAt('8.01 8:00');
+        final due = await desk.ring(plan);
+        if (isTaken) {
+          desk.history.removeLast();
+          desk.hold(due, Taken(takenAt: desk.now));
+        }
+        desk.moveTo('8.01 9:30');
+        final later = desk.editing(
+          plan,
+          draft(clock(['20:00']), end: until('8.01')),
+        );
+        expect(codes((await desk.ask(later)).problems), [
+          if (isTaken) ...noIntakes,
+        ]);
+        if (isTaken) continue;
+        await desk.apply(later);
+        expect(
+          (await desk.rules)
+              .next(plan, desk.now)
+              .intakes
+              .map((one) => local(one.plannedAt)),
+          ['8.01 20:00'],
+        );
+      }
+    });
+
+    test('паузата и отговорите не решават', () async {
+      for (final isPaused in [true, false]) {
+        final (desk, plan) = await weekAt('8.01 8:00');
+        if (isPaused) {
+          await desk.apply(desk.pausing(plan));
+        } else {
+          await desk.take(plan, '8.01 9:00');
+        }
+        desk.moveTo('8.01 8:30');
+        // В 9:00 още предстои по стария час (BR6.3).
+        final earlier = draft(clock(['8:00']), end: until('8.01'));
+        expect((await desk.ask(desk.editing(plan, earlier))).problems, isEmpty);
+        final other = draft(clock(['9:00'], days: sundays), end: until('8.01'));
+        expect(codes(await desk.refuse(desk.editing(plan, other))), noIntakes);
+      }
+    });
+
+    test('„според последния прием“ с първи час след края', () async {
+      final (desk, plan) = await weekAt('6.01 10:00');
+      EditPlan at_(String first) => desk.editing(
+        plan,
+        draft(sinceLast(8), end: until('8.01')),
+        from: const FromTomorrow(),
+        firstAt: at(first),
+      );
+      expect(codes(await desk.refuse(at_('9.01 9:00'))), noIntakes);
+      await desk.apply(at_('8.01 9:00'));
+      // Нов интервал с първи час след същия край.
+      final longer = desk.editing(
+        plan,
+        draft(sinceLast(12), end: until('8.01')),
+        from: const FromTomorrow(),
+        firstAt: at('9.01 9:00'),
+      );
+      expect(codes(await desk.refuse(longer)), noIntakes);
+    });
+  });
+
   group('нови часове за частите от деня', () {
     test('два приема в един час: планът и двете места (BR7.3)', () async {
       final desk = Desk('5.01 0:30');

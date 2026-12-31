@@ -50,7 +50,7 @@ dbc8eb0f31701bac0f2c24dae1e564631d37549a  contracts/what-rings/p15-two-waiting.j
 0b85365935c8e40c6cbb47a36902461ecab58211  contracts/what-rings/p18-off-31-days.json
 3c2112ec729280ca9f150c80401326712999244f  contracts/what-rings/p19-zone-change.json
 b0cf18ea8696c7954942d75cd957d38e0b529ef2  test/acceptance/schedule/cases_test.dart
-5ebffb03e2e18637039c275911c70a87e7db8fc0  test/acceptance/schedule/change_test.dart
+75b57661dcf17c1593ab0f6452f29d284f576ff4  test/acceptance/schedule/change_test.dart
 b596599f96bed7ea8f15170888cdf7e34992c812  test/acceptance/schedule/day_parts_test.dart
 d239945a1bcbfd23c9c11c2f6b02e15b6a61c651  test/acceptance/schedule/defects_test.dart
 400fd96b84ee59a33c71ea78fa410a37cc54ea35  test/acceptance/schedule/limits_test.dart

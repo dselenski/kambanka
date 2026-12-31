@@ -100,7 +100,10 @@ final class ScheduleProblem extends Value {
   /// Двете граници при [ProblemCode.outOfRange].
   final AllowedRange? range;
 
-  /// Засегнатите планове при [ProblemCode.sameTime] от смяна на часовете.
+  /// Засегнатите планове: при [ProblemCode.sameTime] и
+  /// [ProblemCode.sequenceTooLong] от смяна на часовете, а при
+  /// [ProblemCode.noIntakes] лекарството, което губи приемите си и няма
+  /// чернова.
   final List<PlanId> plans;
 
   /// Двете места при [ProblemCode.sameTime] от смяна на часовете.

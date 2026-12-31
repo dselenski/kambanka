@@ -120,7 +120,11 @@ List<PlanVersion> _rerecorded(
   bool keepsUpcoming = true,
   bool keepsCurrent = false,
 }) {
-  final current = context.currentOf(plan);
+  // Състоянието важи веднага, и когато поредицата е без първото си лекарство;
+  // остава ли само една версия, тя е онази с часа и дните.
+  final current = keepsUpcoming
+      ? context.actingOf(plan)
+      : context.currentOf(plan);
   final upcoming = context.upcomingOf(plan);
   final cancels = _upcomingIds(context, plan);
   final isOnlyUpcoming =

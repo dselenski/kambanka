@@ -211,6 +211,9 @@ final class ModelForecast {
   /// По момент. Час в миналото е на прием без запис: който пита оттогава, го
   /// получава.
   final dues = <ModelDue>[];
+
+  /// Чакащите, които отпадат: новият им час е след последния ден.
+  final dropped = Set<ModelIntake>.identity();
   bool needsFirstTime = false;
 
   /// Мълчащите правила, през които е минал отговорът.
@@ -401,13 +404,16 @@ final class SinceLastModel {
 
   /// BR4.3: след последния ден или последния преброен прием няма друг.
   bool _isPastEnd(ModelVersion version, int moment, List<ModelIntake> history) {
-    final lastDate = version.lastDate;
-    if (lastDate != null &&
-        clock(version.zone).dateAt(moment).isAfter(lastDate)) {
-      return true;
-    }
+    if (_isPastLastDay(version, moment)) return true;
     final count = version.count;
     return count != null && countedIn(version, history).length >= count;
+  }
+
+  /// Последният ден е включително и е по зоната на плана.
+  bool _isPastLastDay(ModelVersion version, int moment) {
+    final lastDate = version.lastDate;
+    return lastDate != null &&
+        clock(version.zone).dateAt(moment).isAfter(lastDate);
   }
 
   /// Часовете на преброените приеми, всеки ключ веднъж (BR4.3).
@@ -420,18 +426,41 @@ final class SinceLastModel {
   ModelForecast forecast(List<ModelIntake> history, int now, int to) {
     final forecast = ModelForecast();
     final bases = _bases;
+    final byOrdinal = [
+      for (final one in history)
+        if (one.isOpen &&
+            one.ordinal != null &&
+            version(one.version!).kind == PlanKind.sinceLast)
+          one,
+    ]..sort((a, b) => a.ordinal!.compareTo(b.ordinal!));
+    // Мести се последният номер. Чийто нов час е след последния ден, отпада:
+    // „както при всеки план след края му“ (К6, решение от 31.12.2026).
+    // Докато прием чака, следващ няма (BR5.7): има ли отговорен след него, той е
+    // отпаднал преди това и не се връща.
+    final answered = [
+      for (final one in history)
+        if (!one.isOpen &&
+            one.ordinal != null &&
+            version(one.version!).kind == PlanKind.sinceLast)
+          one.ordinal!,
+    ].fold(0, max);
+    forecast.dropped.addAll(byOrdinal.where((one) => one.ordinal! < answered));
+    byOrdinal.removeWhere(forecast.dropped.contains);
     ModelIntake? waiting;
-    for (final one in history.where((one) => one.isOpen)) {
-      final isSinceLast =
-          one.ordinal != null &&
-          version(one.version!).kind == PlanKind.sinceLast;
-      if (isSinceLast && one.ordinal! > (waiting?.ordinal ?? -1)) waiting = one;
+    while (waiting == null && byOrdinal.isNotEmpty) {
+      final last = byOrdinal.removeLast();
+      final due = _waiting(last, history, bases, now, forecast.gaps);
+      if (due.at != last.plannedAt && _isPastLastDay(due.version, due.at)) {
+        forecast.dropped.add(last);
+      } else {
+        waiting = last;
+        forecast.dues.add(due);
+      }
     }
     for (final one in history.where((one) => one.isOpen)) {
+      if (identical(one, waiting) || forecast.dropped.contains(one)) continue;
       forecast.dues.add(
-        identical(one, waiting)
-            ? _waiting(one, history, bases, now, forecast.gaps)
-            : ModelDue(one.plannedAt, version(one.version!), open: one),
+        ModelDue(one.plannedAt, version(one.version!), open: one),
       );
     }
     // Докато прием чака, следващ няма (BR5.7). Един прием наведнъж е и когато
@@ -544,23 +573,29 @@ final class SinceLastModel {
       gaps.add(SinceLastGap.waitingWhileHidden);
       return stays;
     }
+    // Прием с час, докато човекът е бил скрит, не се дава, а чакащият остава до
+    // границата си (BR6.10): в такъв час той не се мести.
+    if (isHidden(next)) return stays;
     var moved = ModelDue(next, own, open: one);
-    final later = effective(next);
-    if (later.number > own.number && later.from > own.from) {
+    var by = base;
+    var later = effective(next);
+    // „Като незвънял по нея“: и новият час може да е по още по-късна версия,
+    // която тогава решава часа и дозата (BR5.7).
+    while (later.number > moved.version.number &&
+        later.from > moved.version.from) {
       if (later.kind != PlanKind.sinceLast ||
           later.status != PlanStatus.active) {
         return stays;
       }
-      if (base.versions.contains(later)) {
-        moved = ModelDue(next, later, open: one);
-      } else {
-        final laterBase = bases.firstWhere(
-          (base) => base.versions.contains(later),
-        );
-        final first = _nextOf(laterBase, others);
-        if (first == null) return stays;
-        moved = ModelDue(first, effective(first), open: one);
+      if (by.versions.contains(later)) {
+        moved = ModelDue(moved.at, later, open: one);
+        break;
       }
+      by = bases.firstWhere((base) => base.versions.contains(later));
+      final first = _nextOf(by, others);
+      if (first == null) return stays;
+      moved = ModelDue(first, later, open: one);
+      later = effective(first);
     }
     if (_isBlocked(moved.at, moved.version)) {
       gaps.add(SinceLastGap.waitingToBlockedHour);

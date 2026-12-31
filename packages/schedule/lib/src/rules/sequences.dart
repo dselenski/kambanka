@@ -161,14 +161,23 @@ final class SequenceGroup {
   bool hasEntryBefore(Planned first, Stage stage) => _placesOf(first).any((it) {
     final (line, info) = it;
     final entry = _keysOf(line, info, first).map((key) => line.byKey[key]);
-    return entry.any((one) {
-      if (one == null) return false;
-      final version = line.infoOf(one.version);
-      return stage.isNewVersion && version != null
-          ? version.start.ms < stage.start.ms
-          : one.recordedAt.ms < stage.start.ms;
-    });
+    return entry.any((one) => one != null && _isBefore(line, one, stage));
   });
+
+  /// Дали приемът е отпреди [stage]. Решава версията му, защото поправка мести
+  /// записа му напред. Докато планът не звъни, прием не се дава и отбелязаният
+  /// носи версия отпреди това: тогава решава кога е отбелязан (BR5.3).
+  static bool _isBefore(PlanTimeline line, LastIntake entry, Stage stage) {
+    final version = line.infoOf(entry.version);
+    if (!stage.isNewVersion || version == null) {
+      return entry.recordedAt.ms < stage.start.ms;
+    }
+    if (version.start.ms >= stage.start.ms) return false;
+    final since = Moment(
+      min(entry.recordedAt.ms, entry.plannedAt?.ms ?? entry.recordedAt.ms),
+    );
+    return since.ms < stage.start.ms || line.isActiveAt(since);
+  }
 
   /// Другите лекарства в [sequence] точно преди [start] или от [start] нататък,
   /// с версията на всяко преди него.

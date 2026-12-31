@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:schedule/schedule.dart';
 
 import 'wall_clock.dart';
@@ -268,6 +270,56 @@ final class _PlanWalk {
 
   bool _isUntouched(DueKey key) => answers[key] == null;
 
+  /// Спрян или приключил план с нов дневен интервал: кой е последният стар
+  /// прием, който вече е звънял или има отговор. Новите часове на по-малко от
+  /// интервала след него не идват (BR3.5). Важи, докато местата са същите.
+  int? _lastBeforeNew;
+
+  void _measureNew(PlanVersion version, PlanVersion? before, bool isNew) {
+    // Само нови часове за частите от деня.
+    if (version == before) return;
+    if (!isNew) {
+      if (before != null && !_hasSameSlots(before, version)) {
+        _lastBeforeNew = null;
+      }
+      return;
+    }
+    final own = live.indexOf(version);
+    _lastBeforeNew = null;
+    for (final key in answers.keys) {
+      final LastIntake(version: by, :plannedAt) = answers[key]!;
+      if (plannedAt == null) continue;
+      final index = live.indexWhere((one) => one.id == by);
+      // Без позната версия решава часът.
+      final isOld = index < 0
+          ? plannedAt.ms < version.effectiveFrom.ms
+          : index < own;
+      if (isOld) {
+        _lastBeforeNew = max(_lastBeforeNew ?? plannedAt.ms, plannedAt.ms);
+      }
+    }
+  }
+
+  static bool _hasSameSlots(PlanVersion a, PlanVersion b) {
+    Set<SlotId> slotsOf(PlanVersion one) => switch (_firstRule(one)) {
+      FixedHoursRule(:final slots) => {for (final slot in slots) slot.id},
+      _ => const {},
+    };
+    return slotsOf(a).intersection(slotsOf(b)).isNotEmpty;
+  }
+
+  /// Дали нов прием по [version] в [moment] е твърде близо след последния стар.
+  bool isTooSoon(int moment, PlanVersion version) {
+    final last = _lastBeforeNew;
+    final rule = _firstRule(version);
+    if (last == null || rule is! FixedHoursRule || rule.interval.hours >= 24) {
+      return false;
+    }
+    final clock = zones.clockOf(version.zone);
+    return clock.wallAt(moment) - clock.wallAt(last) <
+        rule.interval.hours * hourMs;
+  }
+
   /// Версиите и новите часове за частите от деня, по начало.
   List<({int start, PlanVersion? version})> _changes() {
     final first = live.first.effectiveFrom.ms;
@@ -440,6 +492,7 @@ final class _Step {
   final bool isByMoment;
 
   Map<DueKey, Walked> run() {
+    walk._measureNew(version, before, before != null && _startsAnew);
     final timetable = version.status == PlanStatus.stopped
         ? null
         : version.timetable;
@@ -460,7 +513,8 @@ final class _Step {
       final phase = course?.phaseOn(date);
       final fresh = {
         if (phase is IntakePhase)
-          for (final one in _on(date, phase.rule, course!)) one.key: one,
+          for (final one in _on(date, phase.rule, course!))
+            if (!walk.isTooSoon(one.at, version)) one.key: one,
       };
       final before = {
         for (final one in oldByDate[date] ?? const <Walked>[]) one.key: one,

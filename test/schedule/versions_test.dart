@@ -635,6 +635,39 @@ void main() {
     }
   });
 
+  test('прием по версия, която я няма, е стар само с час преди началото '
+      '(BR3.5)', () {
+    final old = single(atTimes(['14:00']));
+    final versions = [
+      version(old),
+      version(old, number: 2, from: '5.01 14:30', status: PlanStatus.stopped),
+      version(
+        single(
+          fixed(
+            FixedInterval.h8,
+            ['7:00', '15:00', '23:00'],
+            from: '6.01 7:00',
+            prefix: 'нови',
+          ),
+          start: '6.01',
+        ),
+        number: 3,
+        from: '6.01 0:00',
+      ),
+    ];
+    for (final (planned, first) in [
+      // На 7:30 часа преди 7:00: близкият не идва.
+      ('5.01 23:30', <String>[]),
+      ('6.01 6:00', ['6.01 7:00']),
+    ]) {
+      final unknown = entry(numbered(50), planned, taken(planned), number: 9);
+      expect(
+        times(rulesOf(versions, last: [unknown]), '6.01 0:00', '7.01 0:00'),
+        [...first, '6.01 15:00', '6.01 23:00'],
+      );
+    }
+  });
+
   test('чакащ, минал на нов час, остава там при пауза и скриване (BR6.3)', () {
     final fresh = single(atTimes(['9:40'], dose: 2));
     final moved = [_nine, version(fresh, number: 2, from: '5.01 9:20')];

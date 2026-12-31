@@ -22,6 +22,7 @@ FixedHoursRule storedHours(
   String first, {
   required String countFrom,
   String mark = '',
+  Dose? dose,
 }) {
   final start = hour(first);
   final count = interval.hours < 24 ? 24 ~/ interval.hours : 1;
@@ -34,7 +35,7 @@ FixedHoursRule storedHours(
         TimedSlot(
           id: SlotId('$mark$i'),
           time: LocalTime((start.hour + i * interval.hours) % 24, start.minute),
-          dose: storedPills(1),
+          dose: dose ?? storedPills(1),
         ),
     ],
   );

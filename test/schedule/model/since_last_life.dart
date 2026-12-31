@@ -14,8 +14,45 @@ import 'since_last_model.dart';
 /// Най-дългият интервал тук е 48 часа: следващият винаги е в този срок.
 const _farMs = 40 * dayMs;
 
-void liveSinceLast(int seed, ScheduleMaker create, ModelReport report) {
-  final life = SinceLastLife(seed, create: create, report: report);
+void liveSinceLast(int seed, ScheduleMaker create, ModelReport report) =>
+    _live(SinceLastLife(seed, create: create, report: report), report);
+
+/// Какво често става преди „Друг прием“, докато прием чака. Случайният избор
+/// рядко го уцелва, а новото действие в самите редици би сменило вече намерените
+/// начала.
+enum WhileWaiting {
+  usual,
+
+  /// Приемът минава през две нови основи (BR5.7).
+  crossesTwice,
+
+  /// Краят става днес или утре (BR4.3, К6).
+  endsSoon,
+}
+
+void liveCrossingTwice(int seed, ScheduleMaker create, ModelReport report) =>
+    _live(
+      SinceLastLife(
+        seed,
+        create: create,
+        report: report,
+        whileWaiting: WhileWaiting.crossesTwice,
+      ),
+      report,
+    );
+
+void liveEndingSoon(int seed, ScheduleMaker create, ModelReport report) =>
+    _live(
+      SinceLastLife(
+        seed,
+        create: create,
+        report: report,
+        whileWaiting: WhileWaiting.endsSoon,
+      ),
+      report,
+    );
+
+void _live(SinceLastLife life, ModelReport report) {
   try {
     life.run();
   } on SilentRule catch (gap) {
@@ -33,10 +70,15 @@ final _zones = KnownZones(const TestZones());
 /// отговарят, графикът се сменя. След всяка стъпка пакетът се сравнява с
 /// модела.
 final class SinceLastLife {
-  SinceLastLife(this.seed, {required this.create, required this.report})
-    : random = Random(seed);
+  SinceLastLife(
+    this.seed, {
+    required this.create,
+    required this.report,
+    this.whileWaiting = WhileWaiting.usual,
+  }) : random = Random(seed);
 
   final int seed;
+  final WhileWaiting whileWaiting;
   final ScheduleMaker create;
   final ModelReport report;
   final Random random;
@@ -51,6 +93,7 @@ final class SinceLastLife {
   final versionIds = <int, PlanVersionId>{};
   final _log = <String>[];
   final _rung = <Object>{};
+  final _dropped = Set<ModelIntake>.identity();
   int _snoozedUntil = 0;
 
   late PlanId plan;
@@ -407,6 +450,10 @@ final class SinceLastLife {
           next == expected?.at &&
           (next == null || numberOf(version) == expected!.version.number);
       if (isSame) continue;
+      if (_isBeforeLater(answer, others, next, numberOf(version), at)) {
+        report.seen('карта преди по-късен отговор: важи новата');
+        continue;
+      }
       // „След всеки отговор се прави нова карта“ (К6): с предстояща смяна,
       // при отговор не точно в часа, следващият може да липсва или да е
       // по-късен.
@@ -429,6 +476,47 @@ final class SinceLastLife {
         unclear: forecast.gaps,
       );
     }
+  }
+
+  /// Има ли отговор с по-късен час от [answer], следващият идва с нова карта
+  /// (К1, FR9.4): правилото брои само от своя прием. Затова се очаква онова,
+  /// което би дошло, ако по-късните бяха отпреди всичко; в края по брой те пак
+  /// се броят.
+  bool _isBeforeLater(
+    ModelIntake answer,
+    List<ModelIntake> others,
+    int? next,
+    int version,
+    int at,
+  ) {
+    bool isLater(ModelIntake one) =>
+        !one.isOpen && one.countedFrom > answer.countedFrom;
+    if (!others.any(isLater)) return false;
+    final alone = [
+      for (final one in others)
+        if (!isLater(one))
+          one
+        else if (one.key != null)
+          ModelIntake(
+            key: one.key,
+            version: one.version,
+            plannedAt: one.plannedAt,
+            state: IntakeState.taken,
+            takenAt: 0,
+            recordedAt: one.recordedAt,
+            ordinal: one.ordinal,
+          ),
+      answer,
+    ];
+    final expected = model
+        .forecast(alone, at, at + _farMs)
+        .dues
+        .where(
+          (one) => one.open == null && one.version.kind == PlanKind.sinceLast,
+        )
+        .firstOrNull;
+    return next == expected?.at &&
+        (next == null || version == expected!.version.number);
   }
 
   /// Правилото в картата, както го чете Ringer (К1, `IntervalFollow`).
@@ -472,8 +560,11 @@ final class SinceLastLife {
       final next = given.intakes
           .where((one) => !hasIntake(one.key))
           .firstOrNull;
-      final open = [...history.where((one) => one.isOpen)]
-        ..sort((a, b) => a.plannedAt.compareTo(b.plannedAt));
+      _forget(expected.dropped);
+      final open = [
+        for (final one in history)
+          if (one.isOpen && !expected.dropped.contains(one)) one,
+      ]..sort((a, b) => a.plannedAt.compareTo(b.plannedAt));
       if (open.firstOrNull case final waiting?) {
         final due = given.intakes
             .where((one) => one.key == waiting.key)
@@ -487,6 +578,16 @@ final class SinceLastLife {
       }
     }
     now = max(now, until);
+  }
+
+  /// Отпадналият не звъни и не става „няма отговор“ (К6). Записът му се подава и
+  /// нататък: без него номерът му би се паднал и на следващия прием.
+  void _forget(Set<ModelIntake> dropped) {
+    for (final one in dropped) {
+      if (!_dropped.add(one)) continue;
+      report.seen('чакащ прием отпада след последния ден');
+      note('${one.key} отпада: новият му час е след последния ден');
+    }
   }
 
   /// Чакащият се мести, пропуска се без отговор или още чака. Невярно, когато
@@ -700,7 +801,20 @@ final class SinceLastLife {
   }
 
   void _act() {
-    final waiting = history.where((one) => one.isOpen).firstOrNull;
+    // На отпаднал прием вече няма какво да се отговори.
+    final gone = model.forecast(history, now, now + 1).dropped;
+    final waiting = history
+        .where((one) => one.isOpen && !gone.contains(one))
+        .firstOrNull;
+    final before = switch (whileWaiting) {
+      WhileWaiting.usual => null,
+      WhileWaiting.crossesTwice => changes.resumeBeyondUpcoming,
+      WhileWaiting.endsSoon => changes.endSoon,
+    };
+    final often = whileWaiting == WhileWaiting.endsSoon ? 80 : 30;
+    if (before != null && waiting != null && chance(often) && before()) {
+      return _addOther();
+    }
     final choice = random.nextInt(100);
     if (waiting != null && choice < 30) return _answerWaiting(waiting);
     if (choice < 45) return changes.edit();

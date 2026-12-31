@@ -767,6 +767,170 @@ void main() {
       }
     });
 
+    group('първото е излязло от утре и е изтрито (BR6.11)', () {
+      /// А, Б и В от 20:00 през 10 минути; на 5.01 в 12:10 А вече е изтрито.
+      Future<_Shelf> beheaded([String time = '20:00']) async {
+        final shelf = await _Shelf.sequence(
+          '1.01 7:00',
+          clock([time]),
+          others: 2,
+        );
+        shelf.desk.moveTo('5.01 12:00');
+        await shelf.apply(shelf.desk.leaving(shelf['А'], null));
+        shelf.desk
+          ..store.delete(shelf['А'])
+          ..moveTo('5.01 12:10');
+        return shelf;
+      }
+
+      List<String> both(List<String> days, {String dose = 'доза 1'}) => [
+        for (final one in days) ...[
+          'Б $one 20:00, $dose',
+          'В $one 20:10, $dose',
+        ],
+      ];
+
+      /// Прегледът и проверката минават, а после се записва.
+      Future<ChangeOutcome> save(_Shelf shelf, PlanChange change) async {
+        final Desk(:changes, :store, :now, :last) = shelf.desk;
+        expect(
+          changes.check(await store.load(null), change, now, last),
+          isEmpty,
+        );
+        await shelf.desk.preview(change);
+        return shelf.apply(change);
+      }
+
+      PlanDraft next(int dose) => draft(afterPrevious(10, dose: pills(dose)));
+
+      test('излиза и второто', () async {
+        final shelf = await beheaded();
+        await save(
+          shelf,
+          shelf.desk.leaving(shelf['Б'], draft(clock(['9:00']))),
+        );
+        expect(await shelf.ringing('7.01 0:00'), [
+          'Б 6.01 9:00, доза 1',
+          'В 6.01 20:00, доза 1',
+        ]);
+      });
+
+      test('изтрива се и второто', () async {
+        final shelf = await beheaded();
+        await save(shelf, shelf.desk.leaving(shelf['Б'], null));
+        shelf.desk.store.delete(shelf['Б']);
+        expect(await shelf.ringing('7.01 0:00'), ['В 6.01 20:00, доза 1']);
+      });
+
+      test('нова доза от утре и за по-късен ден', () async {
+        final first = draft(clock(['20:00'], dose: pills(2)));
+        for (final isWhole in [true, false]) {
+          for (final (from, old) in [
+            (_tomorrow, <String>[]),
+            // Дотогава важи графикът без А, а не тишина.
+            (FromDate(date: day('7.01')), ['6.01']),
+          ]) {
+            final shelf = await beheaded();
+            final outcome = await save(
+              shelf,
+              isWhole
+                  ? shelf.arranging([('Б', first), ('В', next(2))], from: from)
+                  : shelf.desk.editing(shelf['Б'], first, from: from),
+            );
+            final reason = 'цяла: $isWhole, стари дни: $old';
+            expect(outcome.affectedPlans, isEmpty, reason: reason);
+            final rings = await shelf.ringing('8.01 0:00');
+            expect(rings, [
+              ...both(old),
+              for (final one in ['6.01', '7.01'])
+                if (!old.contains(one)) ...[
+                  'Б $one 20:00, доза 2',
+                  'В $one 20:10, доза ${isWhole ? 2 : 1}',
+                ],
+            ], reason: reason);
+          }
+        }
+      });
+
+      test('„Пауза“ и „Продължи“', () async {
+        final shelf = await beheaded();
+        await save(shelf, shelf.desk.pausing(shelf['В']));
+        expect(await shelf.desk.rings('5.01 12:10', '8.01 0:00'), isEmpty);
+        shelf.desk.moveTo('5.01 12:20');
+        await save(shelf, shelf.desk.resuming(shelf['Б']));
+        expect(await shelf.ringing('8.01 0:00'), both(['6.01', '7.01']));
+      });
+
+      test('смяна в пауза остава на пауза', () async {
+        final shelf = await beheaded();
+        await save(shelf, shelf.desk.pausing(shelf['Б']));
+        await save(
+          shelf,
+          shelf.arranging([
+            ('Б', draft(clock(['20:00'], dose: pills(2)))),
+            ('В', next(2)),
+          ]),
+        );
+        expect(await shelf.desk.rings('5.01 12:10', '8.01 0:00'), isEmpty);
+        await save(shelf, shelf.desk.resuming(shelf['Б']));
+        expect(
+          await shelf.ringing('7.01 0:00'),
+          both(['6.01'], dose: 'доза 2'),
+        );
+      });
+
+      test('„Спри“, а после излизане и нов график', () async {
+        for (final isLeaving in [true, false]) {
+          final shelf = await beheaded();
+          await save(shelf, shelf.desk.stopping(shelf['В']));
+          expect(await shelf.desk.rings('5.01 12:10', '8.01 0:00'), isEmpty);
+          await save(
+            shelf,
+            isLeaving
+                ? shelf.desk.leaving(shelf['Б'], draft(clock(['9:00'])))
+                : shelf.arranging([
+                    ('Б', draft(clock(['20:00']))),
+                    ('В', next(1)),
+                  ]),
+          );
+          expect(
+            await shelf.ringing('7.01 0:00'),
+            isLeaving ? ['Б 6.01 9:00, доза 1'] : both(['6.01']),
+          );
+        }
+      });
+
+      test('влиза ново лекарство, а после „Пауза“ го връща', () async {
+        final shelf = await beheaded();
+        await shelf.apply(
+          shelf.arranging([
+            ('Б', draft(clock(['20:00']))),
+            ('Г', next(1)),
+            ('В', next(1)),
+          ]),
+          fresh: ['Г'],
+        );
+        await save(shelf, shelf.desk.pausing(shelf['Б']));
+        await save(shelf, shelf.desk.resuming(shelf['Б']));
+        expect(await shelf.ringing('7.01 0:00'), both(['6.01']));
+      });
+
+      test('нови часове за частите от деня', () async {
+        final shelf = await beheaded('вечер');
+        final outcome = await save(
+          shelf,
+          shelf.desk.hoursOf(
+            hoursSet(fourHours('8:00', '13:00', '19:00', '22:00')),
+          ),
+        );
+        expect(outcome.affectedPlans, [shelf['Б'], shelf['В']]);
+        expect(await shelf.ringing('7.01 0:00'), [
+          'Б 6.01 19:00, доза 1',
+          'В 6.01 19:10, доза 1',
+        ]);
+      });
+    });
+
     test('излизане със свой нощен час', () async {
       final shelf = await _Shelf.sequence(
         '1.01 0:05',
@@ -986,37 +1150,44 @@ void main() {
 
   test('курс, който още върви, не е „приключил“ и когато свършва преди '
       'новото (BR6.3, BR7.5)', () async {
-    for (final end in <DraftEnd>[
-      const DraftDays(days: 5),
-      DraftDate(lastDate: day('5.01')),
-      const DraftCount(count: 5),
+    for (final (end, dayLater) in <(DraftEnd, DraftEnd)>[
+      (const DraftDays(days: 5), const DraftDays(days: 6)),
+      (DraftDate(lastDate: day('5.01')), DraftDate(lastDate: day('6.01'))),
+      (const DraftCount(count: 5), const DraftCount(count: 6)),
     ]) {
       for (final others in [0, 1]) {
         final shelf = _Shelf(Desk('1.01 0:35'));
         await shelf.desk.apply(shelf.desk.hoursOf(_lateHours));
         final plans = await shelf.desk.create([
           draft(clock(['15:30']), end: end),
-          if (others > 0) draft(afterPrevious(10), end: end),
+          if (others > 0) draft(afterPrevious(10), end: dayLater),
         ]);
         for (final (index, plan) in plans.indexed) {
           shelf.names[plan] = 'АБ'[index];
         }
         await shelf.ringing('5.01 12:00');
         shelf.desk.moveTo('5.01 12:00');
+        // Друг час без нито един прием се отказва, затова сам А е с друга доза,
+        // а в поредицата утре остава Б (К6).
         final change = shelf.desk.editing(
           shelf['А'],
-          draft(clock(['преди лягане']), end: end, chosen: _times),
+          others > 0
+              ? draft(clock(['преди лягане']), end: end, chosen: _times)
+              : draft(clock(['15:30'], dose: pills(2)), end: end),
           from: _tomorrow,
         );
         final expected = [
           'А 5.01 15:30, доза 1',
-          if (others > 0) 'Б 5.01 15:40, доза 1',
+          if (others > 0) ...['Б 5.01 15:40, доза 1', 'Б 7.01 0:30, доза 1'],
         ];
-        // Последният по старата версия, а по новата няма нито един.
-        expect(await shelf.desk.preview(change), [expected.last.substring(2)]);
+        // Последният по старата версия и каквото има по новата.
+        expect(await shelf.desk.preview(change), [
+          for (final one in expected.skip(others)) one.substring(2),
+        ]);
         await shelf.apply(change);
         expect(await shelf.desk.rings('5.01 12:00', '9.01 0:00'), [
           '5.01 15:30, доза 1',
+          if (others > 0) '7.01 0:30, доза 1',
         ]);
         // „Пауза“ и „Продължи“ записват предстоящото пак.
         shelf.desk.moveTo('5.01 13:00');
@@ -1257,7 +1428,7 @@ void main() {
       );
       await shelf.ringing('5.01 10:00');
       shelf.desk.moveTo('5.01 10:00');
-      final outcome = await shelf.apply(
+      final problems = await shelf.desk.refuse(
         shelf.desk.editing(
           shelf['А'],
           draft(
@@ -1268,8 +1439,8 @@ void main() {
           from: const FromToday(),
         ),
       );
+      expect(codes(problems), [(ProblemCode.noIntakes, 'phases')]);
       expect(await shelf.ringing('9.01 0:00'), isEmpty);
-      expect(outcome.affectedPlans, isEmpty);
     });
 
     test(
@@ -1280,7 +1451,8 @@ void main() {
           clock(['20:00']),
           ends: [
             const DraftNoEnd(),
-            DraftDate(lastDate: day('5.01')),
+            // Последният му ден е петък: дотогава остава прием (К6).
+            DraftDate(lastDate: day('8.01')),
           ],
         );
         await shelf.ringing('5.01 7:00');
@@ -1345,15 +1517,17 @@ void main() {
         );
         await shelf.ringing('5.01 10:00');
         shelf.desk.moveTo('5.01 10:00');
-        final outcome = await shelf.apply(
+        final problems = await shelf.desk.refuse(
           shelf.desk.editing(
             shelf['А'],
             draft(clock(['19:15']), end: last, chosen: _times),
             from: const FromToday(),
           ),
         );
+        expect(codes(problems), [
+          (ProblemCode.noIntakes, 'phases'),
+        ], reason: '$others');
         expect(await shelf.ringing('9.01 0:00'), isEmpty);
-        expect(outcome.affectedPlans, isEmpty, reason: '$others');
       }
     });
 
@@ -1432,5 +1606,347 @@ void main() {
         );
       }
     });
+  });
+
+  // А в 9:00 и Б 60 минути след него; „Пауза“ в 7:00 на 6.01.
+  group('отбелязано по време на пауза (BR5.3, BR6.8):', () {
+    Future<_Shelf> paused() async {
+      final shelf = await _Shelf.sequence(
+        '4.01 7:00',
+        clock(['9:00']),
+        wait: 60,
+      );
+      await shelf.desk.takeUntil('6.01 7:00');
+      await shelf.apply(shelf.desk.pausing(shelf['А']));
+      return shelf;
+    }
+
+    /// Взето в [when] преди часа си, по версията отпреди паузата или по
+    /// последната.
+    Future<void> takeEarly(
+      _Shelf shelf,
+      String name,
+      String when, {
+      bool isByNewest = false,
+    }) async {
+      final desk = shelf.desk..moveTo(when);
+      final old = desk.history.lastWhere((one) => one.plan == shelf[name]);
+      desk.history = [
+        ...desk.history,
+        LastIntake(
+          plan: old.plan,
+          key: DatedKey(
+            plan: old.plan,
+            date: day('6.01'),
+            slot: (old.key! as DatedKey).slot,
+          ),
+          version: isByNewest ? (await desk.newest(old.plan)).id : old.version,
+          plannedAt: at(name == 'А' ? '6.01 9:00' : '6.01 10:00'),
+          state: Taken(takenAt: desk.now),
+          recordedAt: desk.now,
+        ),
+      ];
+    }
+
+    Future<void> change(_Shelf shelf, String when, String what) async {
+      shelf.desk.moveTo(when);
+      final isDose = what == 'доза';
+      await shelf.apply(
+        shelf.arranging([
+          (
+            'А',
+            draft(
+              clock([isDose ? '9:00' : '11:00'], dose: pills(isDose ? 3 : 1)),
+              chosen: isDose ? const {} : _times,
+            ),
+          ),
+          ('Б', draft(afterPrevious(60, dose: pills(isDose ? 2 : 1)))),
+        ], from: const FromToday()),
+      );
+    }
+
+    Future<void> resume(_Shelf shelf, String when) async {
+      shelf.desk.moveTo(when);
+      await shelf.apply(shelf.desk.resuming(shelf['А']));
+    }
+
+    const tomorrow = {
+      'доза': ['А 7.01 9:00, доза 3', 'Б 7.01 10:00, доза 2'],
+      'час': ['А 7.01 11:00, доза 1', 'Б 7.01 12:00, доза 1'],
+    };
+
+    for (final MapEntry(key: what, value: later) in tomorrow.entries) {
+      for (final (early, left) in [
+        ('А', 'Б 6.01 8:10, доза 1'),
+        ('Б', 'А 6.01 9:00, доза 1'),
+      ]) {
+        for (final isByNewest in [false, true]) {
+          final by = isByNewest
+              ? 'последната версия'
+              : 'версията преди паузата';
+          test('$early по $by, после $what: другото идва по започнатото '
+              'повторение', () async {
+            final shelf = await paused();
+            await takeEarly(shelf, early, '6.01 7:10', isByNewest: isByNewest);
+            await change(shelf, '6.01 7:20', what);
+            await resume(shelf, '6.01 7:30');
+            final all = (await shelf.desk.rules).intakes(
+              shelf.desk.now,
+              at('7.01 0:00'),
+            );
+            expect([...all.expired, ...all.notComputed], isEmpty);
+            expect(await shelf.ringing('8.01 0:00'), [left, ...later]);
+          });
+        }
+      }
+    }
+
+    for (final (early, dose, time) in [
+      ('А', 'Б 6.01 8:10, доза 2', 'Б 6.01 8:10, доза 1'),
+      ('Б', 'А 6.01 9:00, доза 3', 'А 6.01 11:00, доза 1'),
+    ]) {
+      for (final isByNewest in [false, true]) {
+        final by = isByNewest ? 'последната версия' : 'версията преди паузата';
+        test('смяна, после $early по $by: другото е с новата доза и час '
+            '(901412)', () async {
+          for (final MapEntry(key: what, value: later) in tomorrow.entries) {
+            final shelf = await paused();
+            await change(shelf, '6.01 7:05', what);
+            await takeEarly(shelf, early, '6.01 7:10', isByNewest: isByNewest);
+            await resume(shelf, '6.01 7:30');
+            expect(await shelf.ringing('8.01 0:00'), [
+              what == 'доза' ? dose : time,
+              ...later,
+            ]);
+          }
+        });
+      }
+    }
+
+    test('приемът е по версията на паузата, а не по онази преди нея '
+        '(901412)', () async {
+      final shelf = await paused();
+      final version = (await shelf.desk.newest(shelf['Б'])).id;
+      await takeEarly(shelf, 'А', '6.01 7:10');
+      await resume(shelf, '6.01 7:30');
+      final due = (await shelf.desk.rules)
+          .intakes(shelf.desk.now, at('7.01 0:00'))
+          .intakes
+          .single;
+      expect((due.version, due.plannedAt), (version, at('6.01 8:10')));
+    });
+
+    test('втора пауза, скриване и „Спри“ след отговора спират повторението, и '
+        'със смяна в паузата', () async {
+      for (final early in ['А', 'Б']) {
+        for (final isChanged in [false, true]) {
+          final reason = '$early, със смяна: $isChanged';
+          final later = isChanged
+              ? tomorrow['доза']!
+              : ['А 7.01 9:00, доза 1', 'Б 7.01 10:00, доза 1'];
+          final again = await paused();
+          await takeEarly(again, early, '6.01 7:10');
+          await resume(again, '6.01 7:30');
+          again.desk.moveTo('6.01 7:40');
+          await again.apply(again.desk.pausing(again['А']));
+          if (isChanged) await change(again, '6.01 7:45', 'доза');
+          await resume(again, '6.01 7:50');
+          expect(await again.ringing('8.01 0:00'), later, reason: reason);
+
+          final hidden = await paused();
+          await takeEarly(hidden, early, '6.01 7:10');
+          if (isChanged) await change(hidden, '6.01 7:15', 'доза');
+          final desk = hidden.desk..moveTo('6.01 7:20');
+          final phoneZone = desk.phoneZone;
+          await hidden.apply(HidePerson(person: person, phoneZone: phoneZone));
+          desk.moveTo('6.01 7:25');
+          await hidden.apply(ShowPerson(person: person, phoneZone: phoneZone));
+          await resume(hidden, '6.01 7:30');
+          expect(await hidden.ringing('8.01 0:00'), later, reason: reason);
+
+          final stopped = await paused();
+          await takeEarly(stopped, early, '6.01 7:10');
+          if (isChanged) await change(stopped, '6.01 7:15', 'доза');
+          stopped.desk.moveTo('6.01 7:20');
+          await stopped.apply(stopped.desk.stopping(stopped['А']));
+          expect(await stopped.ringing('8.01 0:00'), isEmpty, reason: reason);
+        }
+      }
+    });
+
+    test('пауза, „Продължи“ и нова пауза със смяна в нея преди отговора: '
+        'другото идва с новата доза', () async {
+      final shelf = await paused();
+      await resume(shelf, '6.01 7:01');
+      shelf.desk.moveTo('6.01 7:02');
+      await shelf.apply(shelf.desk.pausing(shelf['А']));
+      await change(shelf, '6.01 7:05', 'доза');
+      await takeEarly(shelf, 'А', '6.01 7:10');
+      await resume(shelf, '6.01 7:30');
+      expect(await shelf.ringing('7.01 0:00'), ['Б 6.01 8:10, доза 2']);
+    });
+
+    test('пауза след началото спира повторението, и със смяна в нея', () async {
+      final shelf = await _Shelf.sequence(
+        '4.01 7:00',
+        clock(['9:00']),
+        wait: 60,
+      );
+      final desk = shelf.desk;
+      await desk.takeUntil('6.01 8:00');
+      final due = await desk.ring(shelf['А']);
+      desk.moveTo('6.01 9:05');
+      await shelf.apply(desk.pausing(shelf['А']));
+      await change(shelf, '6.01 9:10', 'доза');
+      desk
+        ..moveTo('6.01 9:15')
+        ..history.removeLast()
+        ..hold(due, Taken(takenAt: due.plannedAt));
+      await resume(shelf, '6.01 9:20');
+      expect(await shelf.ringing('8.01 0:00'), tomorrow['доза']);
+    });
+  });
+
+  // Решение на архитекта, 31.12.2026: пакетът знае само последния запис.
+  group('поправен отговор се гледа с момента на поправката (9000942):', () {
+    for (final isHidden in [false, true]) {
+      final what = isHidden ? 'скрит и върнат човек' : '„Пауза“ и „Продължи“';
+      test(
+        '$what: отпадналото за днес пак звъни, когато часът му е напред',
+        () async {
+          final shelf = await _Shelf.sequence('4.01 7:00', clock(['16:00']));
+          final desk = shelf.desk;
+          final phoneZone = desk.phoneZone;
+          await desk.takeUntil('6.01 8:06');
+          final before = desk.history;
+          final old = before.lastWhere((one) => one.plan == shelf['Б']);
+          void mark(String recordedAt) => desk
+            ..moveTo(recordedAt)
+            ..history = [
+              ...before,
+              LastIntake(
+                plan: old.plan,
+                key: DatedKey(
+                  plan: old.plan,
+                  date: day('6.01'),
+                  slot: (old.key! as DatedKey).slot,
+                ),
+                version: old.version,
+                plannedAt: at('6.01 16:10'),
+                state: Taken(takenAt: at('6.01 8:06')),
+                recordedAt: desk.now,
+              ),
+            ];
+          Future<List<String>> rings() =>
+              desk.rings(local(desk.now), '8.01 0:00', plan: shelf['А']);
+
+          mark('6.01 8:06');
+          desk.moveTo('6.01 9:57');
+          await shelf.apply(
+            isHidden
+                ? HidePerson(person: person, phoneZone: phoneZone)
+                : desk.pausing(shelf['А']),
+          );
+          desk.moveTo('6.01 13:17');
+          await shelf.apply(
+            isHidden
+                ? ShowPerson(person: person, phoneZone: phoneZone)
+                : desk.resuming(shelf['А']),
+          );
+          expect(await rings(), ['7.01 16:00, доза 1']);
+          mark('6.01 14:00');
+          expect(await rings(), ['6.01 16:00, доза 1', '7.01 16:00, доза 1']);
+        },
+      );
+    }
+  });
+
+  group('ново първо лекарство с други дни (К6, 8001947):', () {
+    // А и Б са в 13:15 всеки ден, а от 6.01, сряда, пред тях влиза В.
+    const chosen = {Chosen.kind, Chosen.times};
+    final thursdays = clock(['13:15'], days: onDays({Weekday.thursday}));
+    DraftEnd until(String last) => DraftDate(lastDate: day(last));
+
+    Future<ChangeOutcome> ask(
+      DraftRule first, {
+      required List<DraftEnd> ends,
+      List<DraftEnd>? newEnds,
+      int wait = 10,
+      int dose = 1,
+    }) async {
+      final shelf = await _Shelf.sequence(
+        '4.01 7:00',
+        clock(['13:15']),
+        ends: ends,
+      );
+      await shelf.desk.takeUntil('5.01 14:00');
+      final later = newEnds ?? ends;
+      return shelf.desk.ask(
+        shelf.arranging([
+          ('В', draft(first, chosen: chosen)),
+          for (final (index, name) in ['А', 'Б'].indexed)
+            (
+              name,
+              draft(
+                afterPrevious(wait, dose: pills(dose)),
+                end: later[index],
+                chosen: {if (newEnds != null) Chosen.end},
+              ),
+            ),
+        ]),
+      );
+    }
+
+    const none = DraftNoEnd();
+    ScheduleProblem silent(int draft) => ScheduleProblem(
+      code: ProblemCode.noIntakes,
+      field: 'phases',
+      draft: draft,
+    );
+
+    test(
+      'непипнато лекарство, което губи последния си прием, е отказ',
+      () async {
+        final last = until('6.01');
+        for (final (ends, expected) in [
+          ([last, none], [silent(1)]),
+          ([none, last], [silent(2)]),
+          ([last, last], [silent(1), silent(2)]),
+        ]) {
+          final outcome = await ask(thursdays, ends: ends);
+          expect(outcome.problems, expected);
+          expect(outcome.records, isEmpty);
+        }
+      },
+    );
+
+    test(
+      'без друго правило, или когато всяко още има прием, се записва',
+      () async {
+        final daily = clock(['13:15']);
+        final last = until('6.01');
+        for (final (name, outcome) in [
+          ('само ново първо', await ask(daily, ends: [last, last])),
+          ('и друга доза', await ask(daily, ends: [last, last], dose: 2)),
+          (
+            'и край, след който няма прием',
+            await ask(
+              daily,
+              ends: [none, none],
+              newEnds: [until('5.01'), none],
+            ),
+          ),
+          ('друг час', await ask(clock(['9:00']), ends: [last, last])),
+          (
+            'прием в новия ден',
+            await ask(thursdays, ends: [until('7.01'), none]),
+          ),
+          ('вече свършило', await ask(thursdays, ends: [until('4.01'), none])),
+          ('без край', await ask(thursdays, ends: [none, none])),
+        ]) {
+          expect(outcome.problems, isEmpty, reason: name);
+        }
+      },
+    );
   });
 }

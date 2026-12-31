@@ -19,6 +19,10 @@ const _seed = int.fromEnvironment('seed', defaultValue: -1);
 const _count = int.fromEnvironment('count', defaultValue: 1);
 const _sequences = 1000;
 
+/// Начала, при които дълго пускане е намерило грешка в пакета или в самите
+/// проверки. Пускат се винаги, след хилядата.
+const _found = [901412, 1000112, 1000231, 1001191, 3000593, 3001223, 10000446];
+
 /// Каквото хилядата редици трябва да са проверили поне веднъж.
 final _expected = [
   for (final one in Kind.values) 'вид: ${one.label}',
@@ -60,6 +64,8 @@ final _expected = [
     'последен ден при край по брой',
   ])
     'сравнено: $one',
+  'празен курс: записано с прием',
+  'празен курс: отказ',
   'сгрешено въвеждане',
   'изтрито лекарство',
   'скриване',
@@ -102,6 +108,10 @@ void main() {
       _seed < 0 ? _sequences : _count,
       create: createSchedule,
     );
+    if (_seed >= 0) return;
+    for (final seed in _found) {
+      report.add(await watchLives(seed, 1, create: createSchedule));
+    }
   });
 
   for (final check in Check.values) {

@@ -272,7 +272,10 @@ final class PreviewFinder {
 
     if (!isAwaited) {
       // Отговорен прием остава в часа си, а чакащ минава на местения (BR1.2).
+      // Отпадналият след последния ден вече не е прием (К6).
+      final dropped = engine.sinceLastOf(line).dropped;
       for (final one in line.byKey.values) {
+        if (dropped.contains(one.key)) continue;
         if (line.openPlanned(one) case final planned?) offer(planned);
       }
     }

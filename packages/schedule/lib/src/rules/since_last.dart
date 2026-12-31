@@ -95,7 +95,10 @@ final class SinceLastPlan {
     for (final info in line.versions) {
       if (info.sinceLast == null) continue;
       final before = info.previous;
-      final isSame = before?.sinceLast != null && _isSameBase(before!, info);
+      final isSame =
+          before?.sinceLast != null &&
+          !_isRestarted(info) &&
+          _isSameBase(before!, info);
       final isCut = isSame && line.isFinished(before, line.recordedAtOf(info));
       if (isSame && !isCut) {
         bases.last.versions.add(info);
@@ -107,6 +110,20 @@ final class SinceLastPlan {
 
   final PlanTimeline line;
   final bases = <CountingBase>[];
+
+  /// Дали планът тръгва пак след „Пауза“ или „Спри“. Дотогава първият час е
+  /// празен, затова часът в такава версия е въведен за нея и основата е нова, и
+  /// когато е същият момент (BR5.5, BR5.6).
+  static bool _isRestarted(VersionInfo info) =>
+      info.version.status == PlanStatus.active &&
+      info.previous != null &&
+      info.previous!.version.status != PlanStatus.active;
+
+  /// Кога е решена основата. Въведеният при „Продължи“ час е от самото
+  /// действие, и когато то само записва предстоящата версия пак (BR5.5).
+  Moment _recordedAt(CountingBase base) => _isRestarted(base.first)
+      ? base.first.version.recordedAt
+      : line.recordedAtOf(base.first);
 
   /// Мястото остава, докато местният час е същият: друго име на зоната не
   /// сменя основата (BR6.6).
@@ -121,8 +138,50 @@ final class SinceLastPlan {
       if (one.state is! Waiting && one.state is! Snoozed) one,
   ];
 
+  /// Чакащите и отложените, без отпадналите ([dropped]).
+  late final List<LastIntake> open = () {
+    // Докато прием чака, следващ няма: отговорен по-голям номер значи, че този
+    // вече е отпаднал, и по-късният отговор не го връща.
+    final answered = _answers
+        .where(
+          (one) =>
+              one.key is NumberedKey &&
+              line.infoOf(one.version)?.sinceLast != null,
+        )
+        .fold(0, (largest, one) => max(largest, _ordinalOf(one)));
+    final all = [
+      for (final one in _unanswered)
+        if (_ordinalOf(one) > answered) one,
+    ];
+    // Мести се само последният номер; отпадне ли, последен е онзи преди него.
+    while (all.isNotEmpty && _isDropped(all.last)) {
+      all.removeLast();
+    }
+    return all;
+  }();
+
+  /// Отпадналите: новият им час е след последния ден (BR4.3, К6).
+  late final Set<DueKey> dropped = {
+    for (final one in _unanswered)
+      if (!open.contains(one)) one.key!,
+  };
+
+  /// Дали преместеният час е след последния ден на версията, по която би дошъл.
+  /// Чакащ, който не се мести, остава до границата си, а при край по брой той
+  /// вече е преброен.
+  bool _isDropped(LastIntake entry) {
+    if (bases.isEmpty) return false;
+    final SinceLastTime(:info, :moment) = _movedTime(
+      entry,
+      line.infoOf(entry.version)!,
+    );
+    if (moment == entry.plannedAt || !info.isZoneKnown) return false;
+    final last = _lastMomentOf(info);
+    return last != null && moment.ms > last;
+  }
+
   /// Чакащите и отложените с номер, без онези от изминало време.
-  late final List<LastIntake> open = [
+  late final List<LastIntake> _unanswered = [
     for (final one in line.byKey.values)
       if (one.key is NumberedKey &&
           (one.state is Waiting || one.state is Snoozed) &&
@@ -172,7 +231,7 @@ final class SinceLastPlan {
     if (moment == null) return true;
     if (moment.ms >= info.start.ms) {
       info.clock.dayAt(moment);
-      return _spanAt(info, moment)?.phase is IntakePhase;
+      return !_isEnded(info, moment, null);
     }
     final before = base.at(moment);
     return before.start.ms < info.start.ms &&
@@ -215,7 +274,7 @@ final class SinceLastPlan {
     // Само последният взет, и то вписан след основата (FR9.4).
     if (earlier != null &&
         _countedFrom(earlier).ms + every > countFrom.ms &&
-        earlier.recordedAt.ms > line.recordedAtOf(base.first).ms) {
+        earlier.recordedAt.ms > _recordedAt(base).ms) {
       return (
         moment: Moment(_countedFrom(earlier).ms + every),
         startedBy: earlier.key,
@@ -534,15 +593,36 @@ final class SinceLastPlan {
         startedBy: time.startedBy,
       );
     }
-    final fresh = bases.firstWhere((one) => one.versions.contains(next));
-    final moved = _movableBy(fresh);
-    if (moved == null) return stays;
-    return SinceLastTime(
-      base: fresh,
-      info: fresh.at(moved.moment),
-      moment: moved.moment,
-      startedBy: moved.startedBy,
-    );
+    return _movedTo(next) ?? stays;
+  }
+
+  /// Часът и версията на чакащия, който минава към [next] и е като незвънял по
+  /// нея. Новият час може вече да е по още по-късна версия: тогава важат
+  /// нейният час и доза (BR5.7). Празно, когато стигне до версия, която не е
+  /// действаща „според последния прием“ или чака първи час.
+  SinceLastTime? _movedTo(VersionInfo next) {
+    VersionInfo? info = next;
+    // Всяка следваща започва не по-рано от края на предишната основа, затова
+    // повторенията са най-много колкото основите.
+    while (info != null &&
+        info.sinceLast != null &&
+        info.version.status == PlanStatus.active) {
+      final base = bases.firstWhere((one) => one.versions.contains(info));
+      final time = _movableBy(base);
+      if (time == null) return null;
+      final (:moment, :startedBy) = time;
+      if (base.end case final end? when moment.ms >= end.ms) {
+        info = line.versionAt(moment);
+        continue;
+      }
+      return SinceLastTime(
+        base: base,
+        info: base.at(moment),
+        moment: moment,
+        startedBy: startedBy,
+      );
+    }
+    return null;
   }
 
   /// Правилото и следващият, сякаш приемът е взет в [countedFrom] (BR5.8).
@@ -671,8 +751,9 @@ final class SinceLastPlan {
 
   /// Последната милисекунда, в която по основата още може да има прием: краят е
   /// по [info], версията на следващия, а версия след нея го сменя само докато
-  /// курсът още тече.
-  static Moment? _endOf(CountingBase base, VersionInfo info) {
+  /// курсът още тече. След спиране, което още трае, прием няма, и когато
+  /// отговорът закъснее (BR5.8, BR6.8).
+  Moment? _endOf(CountingBase base, VersionInfo info) {
     var end = _lastMomentOf(info);
     for (final one in base.after(info)) {
       if (end != null && one.start.ms > end + 1) break;
@@ -682,7 +763,26 @@ final class SinceLastPlan {
     if (base.end case final next? when end == null || next.ms <= end) {
       end = next.ms - 1;
     }
+    if (_stoppedAfter(base, info) case final stop?
+        when end == null || stop.ms <= end) {
+      end = stop.ms - 1;
+    }
     return end == null ? null : Moment(end);
+  }
+
+  /// Кога след началото на [info] планът е спрял и още не е пуснат: на пауза,
+  /// със „Спри“ или защото човекът е скрит. Отминало спиране не е край.
+  Moment? _stoppedAfter(CountingBase base, VersionInfo info) {
+    // Пуснатият пак план е с друга основа.
+    var stopped = base
+        .after(info)
+        .where((one) => one.version.status != PlanStatus.active)
+        .firstOrNull
+        ?.start;
+    for (final one in line.stops) {
+      if (one.resumedFrom == null) stopped = _earlier(stopped, one.stoppedFrom);
+    }
+    return stopped;
   }
 
   /// Краят по дата или дни; при край по брой решава колко приема остават.

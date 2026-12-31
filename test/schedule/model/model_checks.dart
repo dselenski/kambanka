@@ -22,14 +22,16 @@ typedef SilentCase = ({String label, String silence, int mostPerThousand});
 /// Пуска [life] и сравнява пакета с модела.
 ///
 /// Краткото пускане е [short] редици. [expected] са видовете, които то трябва
-/// да е проверило поне веднъж.
+/// да е проверило поне веднъж. [found] са начала, при които дълго пускане е
+/// намерило разлика: без избрано начало се пускат и те.
 void checkWithModel(
   ModelLife life, {
   required String name,
   required int short,
   required List<SilentCase> silent,
   required List<String> expected,
-}) {
+  List<int> found = const [],
+}) => group(name, () {
   const isRepeated = _seed >= 0;
   const first = isRepeated ? _seed : 0;
   final lives = _count > 0
@@ -41,6 +43,11 @@ void checkWithModel(
 
   setUpAll(() async {
     report = await watchModel(life, first, lives, create: createSchedule);
+    if (!isRepeated) {
+      for (final seed in found) {
+        report.add(await watchModel(life, seed, 1, create: createSchedule));
+      }
+    }
     stdout.writeln(
       '$name, $lives редици от начало $first. Проверено:\n'
       '${ModelReport.table(report.counts)}\n'
@@ -54,7 +61,7 @@ void checkWithModel(
     }
   });
 
-  test('$name: пакетът отговаря като модела', () {
+  test('пакетът отговаря като модела', () {
     expect(
       report.differences.length,
       0,
@@ -67,7 +74,7 @@ void checkWithModel(
     );
   });
 
-  test('$name: пропуснатото е само там, където правилата мълчат, и не '
+  test('пропуснатото е само там, където правилата мълчат, и не '
       'расте', () {
     final known = {for (final one in silent) one.label: one};
     expect(report.gaps.keys.toSet().difference(known.keys.toSet()), isEmpty);
@@ -79,10 +86,10 @@ void checkWithModel(
     }
   }, skip: isRepeated ? 'за едно начало броят не казва нищо' : null);
 
-  test('$name: проверен е всеки вид', () {
+  test('проверен е всеки вид', () {
     expect([
       for (final one in expected)
         if (!report.counts.containsKey(one)) one,
     ], isEmpty);
   }, skip: lives < short ? 'за малко начала броят не казва нищо' : null);
-}
+});

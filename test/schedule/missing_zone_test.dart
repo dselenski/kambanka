@@ -335,4 +335,107 @@ void main() {
     );
     expect(times(rules, '6.01 9:30', '6.01 12:00'), contains('6.01 9:00'));
   });
+
+  group('отворен прием „според последния прием“ с край по брой, а от утре е '
+      'сменено нещо (NFR7.11, 1000231):', () {
+    for (final MapEntry(key: state, value: isSnoozed) in {
+      'чака': false,
+      'отложен е': true,
+    }.entries) {
+      for (final (what, dose, count) in [('дозата', 2, 10), ('краят', 1, 12)]) {
+        test('$state, $what', () async {
+          final desk = Desk('5.01 7:00', phone: tokyo);
+          final [broken] = await desk.create([
+            draft(sinceLast(8), end: const DraftCount(count: 10)),
+          ], firstAt: at('5.01 8:00', zone: tokyo));
+          final due = await desk.ring(broken);
+          if (isSnoozed) {
+            desk.history.removeLast();
+            desk.hold(due, const Snoozed());
+          }
+          await desk.apply(
+            desk.editing(
+              broken,
+              draft(
+                sinceLast(8, dose: pills(dose)),
+                end: DraftCount(count: count),
+                chosen: count == 10 ? const {} : {Chosen.end},
+              ),
+              from: const FromTomorrow(),
+            ),
+          );
+          desk.phone = sofia;
+          final [healthy] = await desk.create([
+            draft(clock(['9:00'])),
+          ]);
+
+          final set = await desk.store.load(null);
+          final schedule = createSchedule(zones: _noTokyo, ids: CountingIds());
+          final reason = [
+            NotComputed(plan: broken, reason: NotComputedReason.unknownZone),
+          ];
+          final next = schedule.next(set, broken, desk.now, desk.last);
+          expect(next.intakes, isEmpty);
+          expect(next.notComputed, reason);
+          final all = schedule.intakes(
+            set,
+            desk.now,
+            at('7.01 0:00'),
+            desk.last,
+          );
+          expect(rows(all.intakes), ['5.01 9:00, доза 1', '6.01 9:00, доза 1']);
+          expect(all.notComputed, reason);
+          final other = schedule.next(set, healthy, desk.now, desk.last);
+          expect(rows(other.intakes), ['5.01 9:00, доза 1']);
+          expect(other.notComputed, isEmpty);
+
+          // И останалите входове дават отговор, а не изключение.
+          for (final PlanChange change in [
+            desk.pausing(broken),
+            desk.stopping(broken),
+            desk.editing(
+              broken,
+              draft(sinceLast(8), end: const DraftCount(count: 10)),
+              from: const FromTomorrow(),
+            ),
+            desk.pausing(healthy),
+            HidePerson(person: person, phoneZone: desk.phoneZone),
+          ]) {
+            final outcome = schedule.change(set, change, desk.now, desk.last);
+            expect(
+              schedule.check(set, change, desk.now, desk.last),
+              outcome.problems,
+            );
+            expect(
+              () => schedule.preview(set, change, desk.now, desk.last),
+              returnsNormally,
+            );
+          }
+        });
+      }
+    }
+  });
+
+  test('next казва и какво липсва след отворения прием, като intakes', () {
+    // Чакащият е по познатата версия, а следващият е в непозната зона.
+    final rules = rulesOf(
+      [
+        version(single(atTimes(['9:00'])), from: '4.01 0:00'),
+        version(
+          single(atTimes(['9:00'], prefix: 'ново')),
+          number: 2,
+          from: '6.01 0:00',
+          recorded: '5.01 12:00',
+          zone: tokyo,
+        ),
+      ],
+      last: [entry(dated('5.01'), '5.01 9:00', const Waiting())],
+      zones: _noTokyo,
+    );
+    final all = rules.intakes(at('5.01 9:30'), at('5.01 12:00'));
+    final next = rules.next(plan1, at('5.01 9:30'));
+    expect(shown(next), ['5.01 9:00']);
+    expect(all.notComputed, [_unknown]);
+    expect(next, all);
+  });
 }

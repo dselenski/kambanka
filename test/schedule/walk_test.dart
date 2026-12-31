@@ -583,6 +583,56 @@ void main() {
       ]);
     });
 
+    test('след „Спри“ не идва час на по-малко от интервала след последния '
+        'отговорен, а доза после не го връща (BR3.5)', () {
+      TimeRule every(String first, String mark, {int dose = 1}) => storedHours(
+        FixedInterval.h8,
+        first,
+        countFrom: '6.01 $first',
+        mark: mark,
+        dose: storedPills(dose),
+      );
+      final old = timetable('5.01', every('7:30', 'a'));
+      final versions = [
+        storedVersion(1, '5.01 0:30', old),
+        storedVersion(2, '5.01 20:56', old, status: PlanStatus.stopped),
+        storedVersion(3, '5.01 20:58', timetable('6.01', every('5:25', 'b'))),
+      ];
+      // Приемът в 3:30 е пропуснат след „Спри“: до 5:25 са под 2 часа.
+      final history = [
+        LastIntake(
+          plan: versions.first.plan,
+          key: DatedKey(
+            plan: versions.first.plan,
+            date: day('6.01'),
+            slot: const SlotId('missing-slot'),
+          ),
+          version: versions.first.id,
+          plannedAt: at('6.01 3:30'),
+          state: const Skipped(),
+          recordedAt: at('5.01 20:57'),
+        ),
+      ];
+      expect(_rings(versions, '6.01 4:00', '7.01 14:00', history: history), [
+        ...daily(['6.01'], ['13:25', '21:25']),
+        ...daily(['7.01'], ['5:25', '13:25']),
+      ]);
+      final dosed = storedVersion(
+        4,
+        '5.01 21:30',
+        timetable('6.01', every('5:25', 'b', dose: 2)),
+      );
+      expect(
+        _rings(
+          [...versions, dosed],
+          '6.01 4:00',
+          '6.01 22:00',
+          history: history,
+        ),
+        ['6.01 13:25, доза 2', '6.01 21:25, доза 2'],
+      );
+    });
+
     test('пауза, скриване и „Спри“ (П43)', () {
       final all = timetable('4.01', nineOnly);
       expect(

@@ -16,9 +16,13 @@ import '../time/zone_clock.dart';
 /// човекът не е сменил, само участва в сбора на поредицата.
 List<ScheduleProblem> checkPossible(ChangeContext context, Proposal proposal) {
   final rules = proposal.rules!;
-  return {
+  final found = {
     for (final one in proposal.schedules)
       if (one.index != null) ..._checkOne(context, rules, one),
+  };
+  return {
+    ...found,
+    ..._silentSequences(rules, proposal.schedules, found),
     ..._checkSequences(rules, proposal.schedules),
   }.toList();
 }
@@ -51,7 +55,7 @@ Iterable<ScheduleProblem> _checkOne(
   }
   final impossible = one.isNew
       ? _impossibleNew(context, rules, one, timetable, clock, today)
-      : _impossibleChange(one, timetable, clock, today);
+      : _impossibleChange(rules, one, timetable, clock, today);
   if (impossible != null) yield impossible;
 }
 
@@ -147,39 +151,73 @@ ScheduleProblem? _impossibleNew(
       : problem(ProblemCode.noIntakes, 'phases');
 }
 
+ScheduleProblem _noIntakes(ProposedSchedule one) => ScheduleProblem(
+  code: ProblemCode.noIntakes,
+  field: 'phases',
+  draft: one.index,
+  plans: [if (one.index == null) one.version.plan],
+);
+
+/// Поредици с друго правило, в които няма да звъни никое лекарство или някое
+/// губи приемите си, и когато човекът не го е пипал (К6). [found] са вече
+/// намерените проблеми: за същото лекарство не се добавя втори.
+Iterable<ScheduleProblem> _silentSequences(
+  ScheduleRules rules,
+  List<ProposedSchedule> schedules,
+  Set<ScheduleProblem> found,
+) sync* {
+  for (final group in _sequencesIn(schedules)) {
+    if (!group.any((one) => one.hasOtherRule)) continue;
+    final losing = group.where((one) => one.loses);
+    if (losing.isNotEmpty) {
+      for (final one in losing) {
+        final isKnown =
+            one.index != null && found.any((each) => each.draft == one.index);
+        if (!isKnown) yield _noIntakes(one);
+      }
+    } else if (found.isEmpty &&
+        !group.any((one) => rules.bringsIntakes(one.version))) {
+      yield _noIntakes(group.firstWhere((one) => one.hasOtherRule));
+    }
+  }
+}
+
 /// Смяна: краят може да е и днес, а при избран по-късен ден най-рано денят
-/// пред него (BR7.2).
+/// пред него (BR7.2). Друго правило, по което до края няма нито един прием, се
+/// отказва (К6); за поредица решава [_silentSequences].
 ScheduleProblem? _impossibleChange(
+  ScheduleRules rules,
   ProposedSchedule one,
   Timetable timetable,
   ZoneClock clock,
   LocalDate today,
 ) {
   if (!timetable.phases.any((phase) => phase is IntakePhase)) {
-    return ScheduleProblem(
-      code: ProblemCode.noIntakes,
-      field: 'phases',
-      draft: one.index,
-    );
+    return _noIntakes(one);
   }
-  final last = _lastDateOf(timetable);
-  if (last == null) return null;
-  if (last.isAfter(ScheduleLimits.storedDates.max)) {
-    return ScheduleProblem(
-      code: ProblemCode.outOfRange,
-      field: 'days',
-      draft: one.index,
-      range: ScheduleLimits.storedDates,
-    );
+  if (_lastDateOf(timetable) case final last?) {
+    if (last.isAfter(ScheduleLimits.storedDates.max)) {
+      return ScheduleProblem(
+        code: ProblemCode.outOfRange,
+        field: 'days',
+        draft: one.index,
+        range: ScheduleLimits.storedDates,
+      );
+    }
+    final start = clock.dateAt(one.version.effectiveFrom);
+    final earliest = one.isLaterDay ? start.addDays(-1) : today;
+    if (earliest.isAfter(last)) {
+      return ScheduleProblem(
+        code: ProblemCode.endBeforeStart,
+        field: 'lastDate',
+        draft: one.index,
+      );
+    }
   }
-  final start = clock.dateAt(one.version.effectiveFrom);
-  final earliest = one.isLaterDay ? start.addDays(-1) : today;
-  return earliest.isAfter(last)
-      ? ScheduleProblem(
-          code: ProblemCode.endBeforeStart,
-          field: 'lastDate',
-          draft: one.index,
-        )
+  return one.version.sequence == null &&
+          one.hasOtherRule &&
+          !rules.bringsIntakes(one.version)
+      ? _noIntakes(one)
       : null;
 }
 
@@ -240,19 +278,25 @@ Iterable<ScheduleProblem> _sameTimes(
   }
 }
 
-/// Всяка поредица, в която има въведено, трябва да свършва преди следващото си
-/// начало (BR7.4).
-Iterable<ScheduleProblem> _checkSequences(
-  ScheduleRules rules,
+Iterable<List<ProposedSchedule>> _sequencesIn(
   List<ProposedSchedule> schedules,
-) sync* {
+) {
   final groups = <SequenceId, List<ProposedSchedule>>{};
   for (final one in schedules) {
     if (one.version.sequence case final place?) {
       (groups[place.id] ??= []).add(one);
     }
   }
-  for (final group in groups.values) {
+  return groups.values;
+}
+
+/// Всяка поредица, в която има въведено, трябва да свършва преди следващото си
+/// начало (BR7.4).
+Iterable<ScheduleProblem> _checkSequences(
+  ScheduleRules rules,
+  List<ProposedSchedule> schedules,
+) sync* {
+  for (final group in _sequencesIn(schedules)) {
     if (group.every((one) => one.index == null)) continue;
     final lead = group.first;
     if (isSequenceTooLong([

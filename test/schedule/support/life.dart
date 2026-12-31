@@ -289,6 +289,7 @@ final class Life {
           '„$what“: ${problems.length} проблема и '
           '${outcome.records.length} записа.',
     );
+    if (change is EditPlan) _verifyEmptyCourse(change, outcome, history, what);
     if (problems.isNotEmpty) {
       report.skip('отказ: ${problems.first.code.name}');
       _note('$what: отказ ${problems.map((one) => one.code.name).join(', ')}');
@@ -303,6 +304,241 @@ final class Life {
     }
     return true;
   }
+
+  // Смяна без нито един прием до края (К6, BR7.2)
+
+  /// Друго правило, по което до края няма прием, се отказва, а друго не.
+  ///
+  /// Отказаната смяна няма версия. Затова пакетът прави същата без край, краят
+  /// се слага тук, а дали има прием, казва обхождането.
+  void _verifyEmptyCourse(
+    EditPlan change,
+    ChangeOutcome outcome,
+    LastIntakes history,
+    String what,
+  ) {
+    final codes = {for (final one in outcome.problems) one.code};
+    final isRefused = codes.contains(ProblemCode.noIntakes);
+    if (_isClockMoved || codes.isNotEmpty && !isRefused) return;
+    final plan = records.set.plans.firstWhere(
+      (one) => one.head.id == change.plan,
+    );
+    final current = effectiveVersion(plan, now);
+    final before = draftOfVersion(plan, current, _phoneZone);
+    final PlanDraft(:phases, :repeats) = change.draft;
+    if (plan.versions.any((one) => one.sequence != null)) return;
+    if (phases.length != 1 || repeats) {
+      return report.skip('не е сравнено: празен курс с няколко фази');
+    }
+    final phase = phases.single;
+    if (phase is! DraftIntakes) return;
+    // Изброените дати свършват и без край.
+    final isEndless = phase.end is DraftNoEnd || phase.end is DraftPackageEmpty;
+    if (isEndless && phase.rule is! DraftDates) {
+      return _expect(!isRefused, () => '„$what“: отказ без край на курса.');
+    }
+
+    final endless = create(zones: zones, ids: Ids(ids.count)).change(
+      records.set,
+      EditPlan(
+        plan: change.plan,
+        draft: PlanDraft(
+          plan: change.plan,
+          person: _person,
+          zone: _phoneZone,
+          mealNote: change.draft.mealNote,
+          phases: [DraftIntakes(end: const DraftNoEnd(), rule: phase.rule)],
+          constraints: change.draft.constraints,
+          chosen: change.draft.chosen,
+        ),
+        from: change.from,
+        firstAt: change.firstAt,
+        phoneZone: change.phoneZone,
+      ),
+      Moment(now),
+      history,
+    );
+    final version = (isRefused ? endless : outcome).records
+        .whereType<PlanVersion>()
+        .where((one) => one.plan == change.plan)
+        .firstOrNull;
+    if (version == null) {
+      return report.skip('не е сравнено: празен курс без версия');
+    }
+    final timetable = version.timetable!;
+    final hasIntake = _givesIntake(plan, version, switch (phase.end) {
+      _ when !isRefused => (timetable.phases.single as IntakePhase).end,
+      final end => _endFrom(end, before, current, version, change.draft.chosen),
+    });
+    if (hasIntake == null) return;
+    final isOver =
+        current.status == PlanStatus.stopped ||
+        (current.timetable?.phases.isEmpty ?? true) ||
+        !_isRunning(plan, current);
+    if (isRefused) {
+      _expect(!hasIntake, () => '„$what“: отказ, а прием има.');
+      _expect(
+        isOver || _isOtherRule(before, change.draft),
+        () => '„$what“: отказ без друго правило.',
+      );
+      report.seen('празен курс: отказ');
+    } else if (_isOtherRule(before, change.draft)) {
+      _expect(hasIntake, () => '„$what“: записва се, а прием няма.');
+      report.seen('празен курс: записано с прием');
+    }
+  }
+
+  /// Краят на отказаната смяна: избраният се брои от началото ѝ, а непипнатият
+  /// остава (BR4.2).
+  PhaseEnd _endFrom(
+    DraftEnd end,
+    PlanDraft before,
+    PlanVersion current,
+    PlanVersion version,
+    Set<Chosen> chosen,
+  ) {
+    final from = zones.clockOf(version.zone).dateAt(version.effectiveFrom.ms);
+    final old = current.timetable?.phases.singleOrNull;
+    if (old is IntakePhase && !chosen.contains(Chosen.end)) {
+      final isSame = switch ((old.end, end)) {
+        (CountEnd(count: final was), DraftCount(:final count)) => was == count,
+        (DaysEnd(days: final was), DraftDays(:final days)) => was == days,
+        _ => false,
+      };
+      // Преместен първи ден не започва броенето отначало (BR4.2).
+      if (old.end case CountEnd(:final count, countFrom: null)
+          when isSame &&
+              version.timetable!.startDate.isAfter(
+                current.timetable!.startDate,
+              )) {
+        final counted = zones
+            .clockOf(current.zone)
+            .momentOf(current.timetable!.startDate, const LocalTime(0, 0));
+        return CountEnd(count: count, countFrom: Moment(counted));
+      }
+      if (isSame) return old.end;
+    }
+    return switch (end) {
+      DraftDate(:final lastDate) => DateEnd(lastDate: lastDate!),
+      DraftDays(:final days) => DaysEnd(
+        days: days!,
+        lastDate: from.addDays(days - 1),
+      ),
+      DraftCount(:final count) => CountEnd(
+        count: count!,
+        countFrom: version.effectiveFrom,
+      ),
+      DraftNoEnd() || DraftPackageEmpty() => const NoEnd(),
+    };
+  }
+
+  /// Дали по [version] с край [end] има прием от началото ѝ нататък; празно,
+  /// когато обхождането не може да каже. Състоянието и отбелязаното
+  /// предварително не се гледат.
+  bool? _givesIntake(Plan plan, PlanVersion version, PhaseEnd end) {
+    final timetable = version.timetable!;
+    final rule = (timetable.phases.single as IntakePhase).rule;
+    final start = version.effectiveFrom;
+    final fresh = PlanVersion(
+      id: version.id,
+      plan: version.plan,
+      changeNumber: version.changeNumber,
+      effectiveFrom: start,
+      cancels: version.cancels,
+      zone: version.zone,
+      status: PlanStatus.active,
+      timetable: Timetable(
+        startDate: timetable.startDate,
+        phases: [IntakePhase(end: end, rule: rule)],
+      ),
+      recordedAt: version.recordedAt,
+    );
+    final last = switch ((end, rule)) {
+      (DaysEnd(:final lastDate?) || DateEnd(:final lastDate), _) => lastDate,
+      (_, DatesRule(:final slots)) =>
+        slots.expand((one) => one.dates).reduce((a, b) => a.isAfter(b) ? a : b),
+      _ => null,
+    };
+    final walk = walkPlan(
+      Plan(head: plan.head, versions: [...plan.versions, fresh]),
+      set: PlanSet(
+        plans: records.set.plans,
+        activities: records.set.activities,
+        hours: records.set.hours,
+        stops: const [],
+      ),
+      history: [
+        for (final one in _history)
+          if ((one.plannedAt ?? one.recordedAt).ms < start.ms) one,
+      ],
+      zones: zones,
+      lastDate: last ?? _dateAfter(start.ms).addDays(60),
+    );
+    if (!_isSure(walk)) return null;
+    if (walk.planned.any((one) => one.version == fresh.id)) return true;
+    if (last != null) return false;
+    report.skip('не е сравнено: празен курс с рядък прием');
+    return null;
+  }
+
+  /// Дали по досегашния график още има прием след сега.
+  bool _isRunning(Plan plan, PlanVersion current) {
+    final walk = walkPlan(
+      Plan(
+        head: plan.head,
+        versions: [
+          for (final one in plan.versions)
+            if (one.effectiveFrom.ms <= now) one,
+        ],
+      ),
+      set: records.set,
+      history: _history,
+      zones: zones,
+      lastDate: _dateAfter(now).addDays(60),
+    );
+    return walk.planned.any((one) => one.at > now);
+  }
+
+  /// Други часове, дни, интервал или вид. Дозата, указанията и краят не са
+  /// правило (К6).
+  static bool _isOtherRule(PlanDraft before, PlanDraft after) {
+    if (before.repeats != after.repeats ||
+        before.phases.length != after.phases.length) {
+      return true;
+    }
+    return before.phases.indexed.any((one) {
+      final (index, was) = one;
+      return switch ((was, after.phases[index])) {
+        (DraftIntakes(rule: final a), DraftIntakes(rule: final b)) =>
+          _withoutDose(a) != _withoutDose(b),
+        (DraftRest(), DraftRest()) => false,
+        _ => true,
+      };
+    });
+  }
+
+  static DraftRule _withoutDose(DraftRule rule) => switch (rule) {
+    DraftClock(:final days, :final slots) => DraftClock(
+      days: days,
+      slots: [
+        for (final one in slots) DraftSlot(at: one.at, weekdays: one.weekdays),
+      ],
+    ),
+    DraftEveryHours(:final everyMinutes, :final firstTime) => DraftEveryHours(
+      everyMinutes: everyMinutes,
+      firstTime: firstTime,
+    ),
+    DraftSinceLast(:final everyMinutes) => DraftSinceLast(
+      everyMinutes: everyMinutes,
+    ),
+    DraftDates(:final slots) => DraftDates(
+      slots: [
+        for (final one in slots)
+          DraftDatedSlot(time: one.time, dates: one.dates),
+      ],
+    ),
+    _ => rule,
+  };
 
   // Каквото вижда човекът преди „Запази“, се и случва (BR7.5)
 
@@ -469,6 +705,7 @@ final class Life {
         continue;
       }
       final id = plan.head.id;
+      _catchUp(id);
       final first = _following(id, (_) => true)!.firstOrNull;
       final draft = PlanDraft(
         plan: id,
@@ -502,11 +739,18 @@ final class Life {
         records.set.plans.firstWhere((one) => one.head.id == id),
       ).last;
       final start = version.effectiveFrom.ms;
-      final every = (phase.rule as SinceLastRule).everyMinutes * minuteMs;
+      final rule = phase.rule as SinceLastRule;
+      final every = rule.everyMinutes * minuteMs;
+      // След „Продължи“ без час, а и когато следващият е, докато човекът е
+      // скрит, се чака първи час: след вече звънелия няма друг (BR5.6).
+      bool isAwaited(int moment) =>
+          moment > first.plannedAt.ms &&
+          (rule.countFrom == null || isHiddenAt(records.set, _person, moment));
       final expected = [
         for (
           var moment = first.plannedAt.ms;
           moment < start &&
+              !isAwaited(moment) &&
               (moment <= now || !isTooClose(zones, moment, before, version));
           moment += every
         )
@@ -528,6 +772,32 @@ final class Life {
       );
       report.seen('от „според последния прием“ към „през няколко часа“');
     }
+  }
+
+  /// При „Пауза“ и „Продължи“ на другото лекарство времето скача, а приемите на
+  /// [plan] са звънели и тогава: чакащият свършва след час (FR1.11), а
+  /// следващите са взети в часа си. Иначе прием би чакал с дни.
+  void _catchUp(PlanId plan) {
+    final open = [
+      for (final one in _forecast(now, now + 1).intakes)
+        if (one.key.plan == plan &&
+            _answers.containsKey(one.key) &&
+            one.plannedAt.ms + hourMs <= now)
+          one,
+    ];
+    for (final one in open) {
+      _put(one, const NoAnswer(), one.plannedAt.ms + hourMs);
+    }
+    for (var round = 0; round < 3000; round++) {
+      final due = _forecast(now - 5 * dayMs, now).intakes
+          .where(
+            (one) => one.key.plan == plan && !_answers.containsKey(one.key),
+          )
+          .firstOrNull;
+      if (due == null || due.plannedAt.ms >= now) return;
+      _put(due, Taken(takenAt: due.plannedAt), due.plannedAt.ms);
+    }
+    throw StateError('Взетите приеми се дават отново и отново.');
   }
 
   /// Смяна от утре, а през нощта човекът е скрит: прием, който после звънне по
@@ -553,9 +823,26 @@ final class Life {
     _answer(before - dayMs);
     _put(due, const Waiting(), due.plannedAt.ms);
     _note('чака ${_text(due.plannedAt.ms)}');
+    // При върнат часовник може да чака и по-ранен: `next` дава първия (W2).
+    final waiting = [
+      for (final one in _history)
+        if (one.plan == plan.head.id &&
+            (one.state is Waiting || one.state is Snoozed))
+          one,
+    ]..sort((a, b) => a.plannedAt!.ms.compareTo(b.plannedAt!.ms));
+    final next = _schedule.next(
+      records.set,
+      plan.head.id,
+      Moment(now),
+      _needed(now),
+    );
+    _expect(
+      next.intakes.firstOrNull?.key == waiting.first.key,
+      () => 'next не дава първия чакащ ${waiting.first.key}, а ${_rows(next)}.',
+    );
     for (final answer in [
       _forecast(now, now + 1),
-      _schedule.next(records.set, plan.head.id, Moment(now), _needed(now)),
+      if (waiting.first.key == due.key) next,
     ]) {
       final same = answer.intakes
           .where((one) => one.key == due.key)
